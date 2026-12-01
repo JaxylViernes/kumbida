@@ -2,6 +2,16 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { setInvitation, type InvitationConfig, type InvitationMeta } from './config/invitation';
 import { applyTheme } from './lib/theme';
+import type { LayoutKey } from '../templates/registry';
+
+/** Each layout is its own bundle, so guests only download the one they're shown. */
+const LAYOUTS: Record<LayoutKey, () => Promise<{ default: React.ComponentType }>> = {
+  garden: () => import('./InvitationApp'),
+  capiz: () => import('../templates/capiz/CapizApp'),
+  starlight: () => import('../templates/starlight/StarlightApp'),
+  editorial: () => import('../templates/the-edit/EditApp'),
+  patisserie: () => import('../templates/patisserie/PatisserieApp'),
+};
 
 /** Device hints used by the CSS to keep phones smooth, plus the ?fps=1 debug meter. */
 function deviceHints() {
@@ -40,11 +50,17 @@ function deviceHints() {
  * Show one invitation full-screen. The config is set *before* the invitation's
  * code loads, so everything it computes on load sees the right couple.
  */
-export async function bootInvitation(root: HTMLElement, config: InvitationConfig, meta: InvitationMeta | null = null) {
+export async function bootInvitation(
+  root: HTMLElement,
+  config: InvitationConfig,
+  meta: InvitationMeta | null = null,
+  layout: LayoutKey = 'garden',
+) {
   setInvitation(config, meta);
   applyTheme();
   deviceHints();
-  const { default: InvitationApp } = await import('./InvitationApp');
+  document.documentElement.dataset.layout = layout;
+  const { default: InvitationApp } = await LAYOUTS[layout]();
   ReactDOM.createRoot(root).render(
     <React.StrictMode>
       <InvitationApp />

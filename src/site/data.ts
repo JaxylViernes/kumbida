@@ -1,0 +1,143 @@
+/**
+ * Catalog data for the storefront. Prices come from the database (edited in the
+ * admin); the fallbacks below match the seed so the site still renders offline.
+ */
+import { useEffect, useState } from 'react';
+import { select } from '../lib/rest';
+
+export interface Package {
+  slug: string;
+  name: string;
+  description: string | null;
+  price: number;
+  features: string[];
+  revision_limit: number;
+  includes_video: boolean;
+  includes_guestbook: boolean;
+}
+
+export interface Addon {
+  slug: string;
+  name: string;
+  description: string | null;
+  price: number;
+}
+
+const FALLBACK_PACKAGES: Package[] = [
+  {
+    slug: 'essential',
+    name: 'Essential',
+    description: 'Everything you need to invite and collect RSVPs.',
+    price: 1499,
+    features: ['Live invitation link', 'RSVP tracking', 'Personal guest links', 'Save-the-date calendar', '1 revision after publishing'],
+    revision_limit: 1,
+    includes_video: false,
+    includes_guestbook: false,
+  },
+  {
+    slug: 'premium',
+    name: 'Premium',
+    description: 'Our most loved package: your story, photos and guestbook.',
+    price: 2499,
+    features: ['Everything in Essential', 'Photo scrapbook & film strip', 'Digital guestbook', 'Background music', '3 revisions after publishing'],
+    revision_limit: 3,
+    includes_video: false,
+    includes_guestbook: true,
+  },
+  {
+    slug: 'luxe',
+    name: 'Luxe',
+    description: 'The full cinematic keepsake.',
+    price: 3999,
+    features: ['Everything in Premium', 'Cinematic intro video', 'Hidden secret notes', 'Wedding-day & thank-you modes', 'Unlimited revisions until the event'],
+    revision_limit: 99,
+    includes_video: true,
+    includes_guestbook: true,
+  },
+];
+
+const FALLBACK_ADDONS: Addon[] = [
+  { slug: 'rush', name: 'Rush delivery', description: 'Published within 48 hours of your complete details.', price: 500 },
+  { slug: 'extra-revision', name: 'Extra revision', description: 'One more round of changes after publishing.', price: 300 },
+  { slug: 'qr-cards', name: 'Printable QR cards', description: 'Print-ready cards with a QR code to your invitation.', price: 400 },
+  { slug: 'video-edit', name: 'Intro video editing', description: 'We edit your clips into a 10–20 second intro film.', price: 1200 },
+];
+
+/** The package we highlight as most popular. */
+export const FEATURED_PACKAGE = 'premium';
+
+// one request per page load, shared by every component that asks
+let catalog: Promise<{ packages: Package[]; addons: Addon[] }> | null = null;
+function loadCatalog() {
+  catalog ??= Promise.all([
+    select<Package>('packages', 'select=slug,name,description,price,features,revision_limit,includes_video,includes_guestbook&active=eq.true&order=sort'),
+    select<Addon>('addons', 'select=slug,name,description,price&active=eq.true&order=sort'),
+  ])
+    .then(([packages, addons]) => ({
+      packages: packages.length ? packages.map((p) => ({ ...p, price: Number(p.price) })) : FALLBACK_PACKAGES,
+      addons: addons.length ? addons.map((a) => ({ ...a, price: Number(a.price) })) : FALLBACK_ADDONS,
+    }))
+    .catch(() => ({ packages: FALLBACK_PACKAGES, addons: FALLBACK_ADDONS }));
+  return catalog;
+}
+
+export function useCatalog() {
+  const [data, setData] = useState({ packages: FALLBACK_PACKAGES, addons: FALLBACK_ADDONS, loaded: false });
+  useEffect(() => {
+    let alive = true;
+    loadCatalog().then((d) => alive && setData({ ...d, loaded: true }));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return data;
+}
+
+export const peso = (n: number) => '₱' + n.toLocaleString('en-PH', { maximumFractionDigits: 0 });
+
+export const FAQS: { q: string; a: string }[] = [
+  {
+    q: 'What exactly do I get?',
+    a: 'A private link (and QR code) to your own animated invitation. Guests open it on their phone, read your details, and RSVP right inside it. You see every reply in your dashboard as it comes in.',
+  },
+  {
+    q: 'How long does it take?',
+    a: 'Once your payment is verified and your details are complete, we review and publish within 3–5 days. Rush delivery publishes within 48 hours.',
+  },
+  {
+    q: 'How do I pay?',
+    a: 'Through GCash, Maya or bank transfer. Send the amount shown on your order, then upload a screenshot of the receipt. We verify it, usually within the day, and you’re notified.',
+  },
+  {
+    q: 'Do I fill in the details myself?',
+    a: 'Yes — a guided editor walks you through names, date, venues, story, photos, entourage and dress code, with a live preview as you type. Our team then checks everything and polishes it before it goes live.',
+  },
+  {
+    q: 'Can I change things after it’s published?',
+    a: 'Yes. Each package includes revisions after publishing (Luxe is unlimited until the event). Extra revisions can be added anytime.',
+  },
+  {
+    q: 'Can each guest get a personal invitation?',
+    a: 'Yes. Add your guest list and each guest gets their own link that greets them by name and knows how many seats are reserved for them.',
+  },
+  {
+    q: 'Do my guests need to download anything?',
+    a: 'No. It opens in any phone browser — including from Messenger, Viber and Instagram — with no app and no sign-up.',
+  },
+  {
+    q: 'Can I use my own music, photos and video?',
+    a: 'Yes. Upload your photos and song; the Luxe package includes a cinematic intro video, and we can edit your clips into one for you.',
+  },
+  {
+    q: 'Is it only for weddings?',
+    a: 'Our designs are made for weddings today. Debuts, christenings and anniversaries are coming — message us if you need one sooner.',
+  },
+];
+
+/** How it works, in four steps (used on home and the how-it-works page). */
+export const STEPS: { title: string; body: string }[] = [
+  { title: 'Choose a design', body: 'Browse the collection and open any live demo to see exactly what your guests will see.' },
+  { title: 'Order & pay', body: 'Pick a package, then pay by GCash, Maya or bank transfer and upload your receipt.' },
+  { title: 'Add your details', body: 'Fill in a guided editor with a live preview — names, venues, story, photos and more.' },
+  { title: 'Share & track', body: 'We polish and publish. Share your link, and watch RSVPs and wishes arrive in your dashboard.' },
+];

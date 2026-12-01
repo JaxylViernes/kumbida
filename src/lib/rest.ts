@@ -25,3 +25,26 @@ export async function rpc<T = unknown>(fn: string, args: Record<string, unknown>
   if (!res.ok) throw new RpcError(body?.message || res.statusText, body?.code);
   return body as T;
 }
+
+/** Read rows the public may see (RLS decides), e.g. `select('packages', 'select=*&active=eq.true')`. */
+export async function select<T = unknown>(table: string, query: string): Promise<T[]> {
+  if (!supabaseConfigured) throw new RpcError('Backend not configured');
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, { headers: { apikey: SUPABASE_KEY! } });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new RpcError(body?.message || res.statusText, body?.code);
+  return body as T[];
+}
+
+/** Insert one row where the public is allowed to (e.g. the contact form). */
+export async function insert(table: string, row: Record<string, unknown>): Promise<void> {
+  if (!supabaseConfigured) throw new RpcError('Backend not configured');
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY!, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify(row),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new RpcError(body?.message || res.statusText, body?.code);
+  }
+}

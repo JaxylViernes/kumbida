@@ -790,3 +790,10 @@ html.touch .gold-foil {
     animation: none !important;
   }
 }
+
+/* ── Kumbida storefront (html.site): a normal scrolling website ───────── */
+html.site body {
+  overflow: visible;
+  overscroll-behavior: auto;
+  background: #faf7f0;
+}

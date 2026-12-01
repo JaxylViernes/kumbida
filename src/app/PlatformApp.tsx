@@ -1,30 +1,44 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider, RequireAuth, RequireStaff } from './auth';
+import { ButtonLink, Container, SiteLayout, usePageTitle } from '../site/ui';
+// home (and the pricing/FAQ blocks it shows) load with the app; other pages on demand
+import HomePage from '../site/HomePage';
+import PricingPage from '../site/PricingPage';
+import FaqPage from '../site/FaqPage';
 
+const page = <T,>(load: () => Promise<T>, pick: (m: T) => React.ComponentType) => lazy(() => load().then((m) => ({ default: pick(m) })));
+
+const TemplatesPage = lazy(() => import('../site/TemplatesPage'));
+const TemplateDetailPage = lazy(() => import('../site/TemplateDetailPage'));
+const info = () => import('../site/InfoPages');
+const HowItWorksPage = page(info, (m) => m.HowItWorksPage);
+const ContactPage = page(info, (m) => m.ContactPage);
+const OrderPage = page(info, (m) => m.OrderPage);
+const TermsPage = page(info, (m) => m.TermsPage);
+const PrivacyPage = page(info, (m) => m.PrivacyPage);
+const RefundsPage = page(info, (m) => m.RefundsPage);
 const LoginPage = lazy(() => import('./LoginPage'));
-const DashboardPage = lazy(() => import('./AccountPages').then((m) => ({ default: m.DashboardPage })));
-const AdminPage = lazy(() => import('./AccountPages').then((m) => ({ default: m.AdminPage })));
+const DashboardPage = page(() => import('./AccountPages'), (m) => m.DashboardPage);
+const AdminPage = page(() => import('./AccountPages'), (m) => m.AdminPage);
 
-/**
- * The Kumbida platform (marketing site, ordering, dashboards, admin).
- * Phase 1: sign-in, customer and admin areas wired up; pages fill in later phases.
- */
+/** The Kumbida platform: storefront, sign-in, customer dashboard and admin. */
 function NotFound() {
+  usePageTitle('Page not found');
   return (
-    <main className="flex min-h-full flex-col items-center justify-center gap-3 bg-ivory px-6 text-center">
-      <p className="font-script text-[48px] leading-none text-olive">Kumbida</p>
-      <p className="font-serif text-lg italic text-ink/75">This page isn’t here yet.</p>
-      <a href={import.meta.env.BASE_URL} className="font-caps text-[12px] uppercase tracking-[0.25em] text-olive underline decoration-gold/60 underline-offset-4">
-        See our sample invitation
-      </a>
-    </main>
+    <Container className="flex min-h-[60vh] flex-col items-center justify-center gap-4 py-20 text-center">
+      <p className="font-script text-[56px] leading-none text-olive">Oh dear</p>
+      <p className="font-serif text-[20px] italic text-ink/70">This page seems to have slipped out of its envelope.</p>
+      <ButtonLink to="/" variant="ghost" className="mt-2">
+        Back to home
+      </ButtonLink>
+    </Container>
   );
 }
 
 function Loading() {
   return (
-    <div className="flex min-h-full items-center justify-center bg-ivory">
+    <div className="flex min-h-[60vh] items-center justify-center">
       <span className="h-6 w-6 animate-spin rounded-full border-2 border-gold/30 border-t-gold" aria-label="Loading" />
     </div>
   );
@@ -36,7 +50,21 @@ export default function PlatformApp() {
       <AuthProvider>
         <Suspense fallback={<Loading />}>
           <Routes>
-            <Route path="/login" element={<LoginPage />} />
+            <Route element={<SiteLayout />}>
+              <Route index element={<HomePage />} />
+              <Route path="templates" element={<Suspense fallback={<Loading />}><TemplatesPage /></Suspense>} />
+              <Route path="templates/:slug" element={<Suspense fallback={<Loading />}><TemplateDetailPage /></Suspense>} />
+              <Route path="pricing" element={<Suspense fallback={<Loading />}><PricingPage /></Suspense>} />
+              <Route path="how-it-works" element={<Suspense fallback={<Loading />}><HowItWorksPage /></Suspense>} />
+              <Route path="faq" element={<Suspense fallback={<Loading />}><FaqPage /></Suspense>} />
+              <Route path="contact" element={<Suspense fallback={<Loading />}><ContactPage /></Suspense>} />
+              <Route path="order/:slug" element={<Suspense fallback={<Loading />}><OrderPage /></Suspense>} />
+              <Route path="terms" element={<Suspense fallback={<Loading />}><TermsPage /></Suspense>} />
+              <Route path="privacy" element={<Suspense fallback={<Loading />}><PrivacyPage /></Suspense>} />
+              <Route path="refunds" element={<Suspense fallback={<Loading />}><RefundsPage /></Suspense>} />
+              <Route path="login" element={<Suspense fallback={<Loading />}><LoginPage /></Suspense>} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
             <Route
               path="/dashboard/*"
               element={
@@ -53,7 +81,6 @@ export default function PlatformApp() {
                 </RequireStaff>
               }
             />
-            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </AuthProvider>

@@ -2,17 +2,33 @@
  * Invitation templates Kumbida offers.
  *
  * A template = a layout (the renderer) + a palette + sample content for its demo.
- * The database holds the catalog (prices, previews, active flag); this registry holds
- * what the code needs to render each one. New layouts plug in here.
+ * The database holds what is sold (prices, active flag); this registry holds what
+ * the code needs to render and present each design. New layouts plug in here.
  */
 import { enchantedGardenSample, type InvitationConfig } from './enchanted-garden/sample';
+import { capizSample } from './capiz/sample';
+import { starlightSample } from './starlight/sample';
+import { theEditSample } from './the-edit/sample';
+import { patisserieSample } from './patisserie/sample';
 
-export type LayoutKey = 'garden';
+export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie';
 
 export interface TemplateDef {
   slug: string;
   name: string;
   layout: LayoutKey;
+  /** one line for cards */
+  tagline: string;
+  /** a short paragraph for the template page */
+  description: string;
+  /** style filters shown in the gallery */
+  tags: string[];
+  /** a few colors that describe the palette (for swatches and card backgrounds) */
+  swatches: string[];
+  /** what guests will find inside, for the design page */
+  features: string[];
+  /** portrait screenshot of the demo, in /public */
+  preview: string;
   /** demo content (also the starting point in the builder) */
   sample: InvitationConfig;
 }
@@ -22,10 +38,72 @@ export const TEMPLATES: TemplateDef[] = [
     slug: 'enchanted-garden',
     name: 'Enchanted Garden',
     layout: 'garden',
+    tagline: 'Sage leaves, gold foil and a wax-sealed envelope',
+    description:
+      'Our signature design. A sage wax seal opens to a pressed-flower card that turns like real paper — with your story, a photo scrapbook, an intro film, ceremony and reception details, entourage, dress code, RSVP and a guestbook.',
+    tags: ['Garden', 'Classic', 'Romantic'],
+    swatches: ['#FAF7F0', '#A5AA91', '#C6A46C', '#414638'],
+    features: ['Wax-sealed envelope', 'Cinematic intro film', 'The invitation', 'Save the date & countdown', 'Our story', 'Photo scrapbook', 'Little moments', 'A letter to guests', 'Ceremony', 'Reception', 'Entourage', 'Principal sponsors', 'Dress code & palette', 'RSVP', 'Guestbook & thank you'],
+    preview: '/previews/enchanted-garden.jpg',
     sample: enchantedGardenSample,
+  },
+  {
+    slug: 'capiz',
+    name: 'Capiz',
+    layout: 'capiz',
+    tagline: 'Carved shutters, pearly capiz panes and piña cloth',
+    description:
+      'A love letter to Filipino heritage. Guests tap a narra window and its capiz-shell shutters swing open into warm light. Inside, pages of embroidered piña cloth slide by — with sampaguita, banig weaves, a church sketch and wording in Filipino and English.',
+    tags: ['Filipiniana', 'Heritage', 'Church'],
+    swatches: ['#F7F1E3', '#DCD3C3', '#B08D57', '#5B3A24'],
+    features: ['Capiz-shell window opening', 'Paanyaya — the invitation', 'Kalendaryo & countdown', 'Our story in four chapters', 'Church & reception, with maps', 'Ang Abay — entourage', 'Ninong at Ninang', 'Filipiniana dress code', 'RSVP in Filipino & English', 'Guestbook', 'Wedding-day programme'],
+    preview: '/previews/capiz.jpg',
+    sample: capizSample,
+  },
+  {
+    slug: 'starlight',
+    name: 'Starlight',
+    layout: 'starlight',
+    tagline: 'A constellation, moon phases and a midnight sky',
+    description:
+      'For evening and garden weddings under the stars. Guests touch the brightest star to draw your constellation, then drift down through a night sky — your story told in moon phases, the real moon on your wedding night, and RSVPs sent off as shooting stars.',
+    tags: ['Night', 'Modern', 'Romantic'],
+    swatches: ['#121A33', '#24345C', '#C7CCD6', '#D8BE84'],
+    features: ['Constellation opening', 'Your names among the stars', 'The real moon on your wedding night', 'Countdown in nights', 'Your story in moon phases', 'Ceremony, dinner & timeline', 'Entourage “constellation”', 'Dress code as planets', 'RSVP sent as a shooting star', 'Messages in the sky'],
+    preview: '/previews/starlight.jpg',
+    sample: starlightSample,
+  },
+  {
+    slug: 'the-edit',
+    name: 'The Edit',
+    layout: 'editorial',
+    tagline: 'Your wedding as a fashion magazine cover story',
+    description:
+      'Bold, witty and very you. Guests get a magazine cover — “The Wedding Issue” — that opens into an editorial: a letter from the couple, an interview, photo spreads, a “What to Wear” fashion page, entourage credits and a tear-off reply card.',
+    tags: ['Modern', 'Minimal', 'Playful'],
+    swatches: ['#F1EDE4', '#111111', '#D9432B', '#B9B2A6'],
+    features: ['Magazine cover opening', 'Contents page', 'Letter from the couple', 'Big-type save the date', 'The interview (your story)', 'Photo spread', 'Where & when + running order', '“What to Wear” fashion page', 'Entourage as magazine credits', 'Tear-off reply card', 'Letters to the editor'],
+    preview: '/previews/the-edit.jpg',
+    sample: theEditSample,
+  },
+  {
+    slug: 'patisserie',
+    name: 'Patisserie',
+    layout: 'patisserie',
+    tagline: 'A ribbon-tied cake box with a cake that builds itself',
+    description:
+      'The sweetest way to say “you’re invited”. Guests untie a satin bow on a striped cake box — the lid lifts, the box falls away, and a three-tier wedding cake builds itself, tier by tier, with dripping ganache, piped pearls and sugar roses. Inside: a scalloped invitation card, a recipe-card love story, the day as a dessert menu, macarons to bite, and an RSVP that plates a slice with confetti.',
+    tags: ['Playful', 'Romantic', 'Garden'],
+    swatches: ['#FFF8F0', '#F2B8B5', '#C6D7AE', '#5A3B32'],
+    features: ['Untie-the-ribbon cake box', 'A cake that builds itself', 'Tap the cake to cut it', 'Scalloped letterpress card', 'Kitchen-timer countdown', 'Love story as a recipe card', 'The day as a dessert menu', 'Entourage on bunting', 'Macaron dress-code palette', 'RSVP that plates a slice', 'Sweet notes guestbook'],
+    preview: '/previews/patisserie.jpg',
+    sample: patisserieSample,
   },
 ];
 
 export const DEFAULT_TEMPLATE = TEMPLATES[0];
 
 export const findTemplate = (slug: string) => TEMPLATES.find((t) => t.slug === slug);
+
+/** Every style tag used, in a stable order, for the gallery filters. */
+export const TEMPLATE_TAGS = Array.from(new Set(TEMPLATES.flatMap((t) => t.tags)));

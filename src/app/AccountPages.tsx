@@ -8,7 +8,7 @@ import { useAuth } from './auth';
 function Shell({ title, children }: { title: string; children: React.ReactNode }) {
   const { profile, signOut } = useAuth();
   return (
-    <main className="min-h-full bg-ivory px-5 py-10">
+    <main className="min-h-screen bg-[#faf7f0] px-5 py-10">
       <div className="mx-auto max-w-[640px]">
         <header className="flex items-center justify-between">
           <Link to="/" className="font-script text-[34px] leading-none text-olive">

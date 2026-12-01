@@ -1,0 +1,190 @@
+/**
+ * "Patisserie" — a cake-box invitation. Sample content (FICTIONAL couple).
+ * Story moments read as a recipe: the title is an ingredient, the text a step.
+ */
+import { deepMerge } from '../../lib/merge';
+import { asset } from '../../invitation/config/types';
+import { enchantedGardenSample, type InvitationConfig } from '../enchanted-garden/sample';
+
+export const patisserieSample: InvitationConfig = deepMerge(enchantedGardenSample, {
+  couple: {
+    one: { first: 'Camille', full: 'Camille Therese Alcantara' },
+    two: { first: 'Lorenzo', full: 'Lorenzo Miguel de Guzman' },
+    initials: ['C', 'L'],
+  },
+  wedding: {
+    iso: '2027-05-15T16:00:00+08:00',
+    weekday: 'Saturday',
+    day: '15',
+    month: 'May',
+    year: '2027',
+    short: '05 · 15 · 2027',
+    timeWords: 'at four o’clock in the afternoon, cake to follow',
+    venueShort: 'The Orangery at Casa Dulce',
+    cityShort: 'Silang, Cavite',
+  },
+  wording: {
+    envelopeTitle: 'Something sweet is coming',
+    envelopeHint: 'Tap the bow to untie',
+    envelopeFor: 'Specially boxed for',
+    together: 'Together with their families',
+    invite: 'invite you to share their wedding day — and a very large cake',
+    swipeHint: 'Scroll for the full menu',
+    closing: 'Life is short. Eat the cake, dance with us, and stay for the last slice.',
+    closingSignoff: 'With love and buttercream,',
+  },
+  greeting: { line: 'A slice has been saved for {name}.' },
+  intro: { enabled: false },
+  story: {
+    heading: 'Our Recipe',
+    subheading: 'tried, tested & baked with love',
+    moments: [
+      {
+        title: 'chance meeting',
+        when: '1 cup',
+        text: 'Take one rainy afternoon in a tiny Maginhawa bakery and two people reaching for the last ensaymada.',
+        note: 'March 2019',
+        illustration: 'meet',
+      },
+      {
+        title: 'shared desserts',
+        when: '3 years of',
+        text: 'Fold in weekly dessert dates, a failed attempt at baking macarons, and endless taste tests.',
+        note: '2019 – 2022',
+        illustration: 'date',
+      },
+      {
+        title: 'courage',
+        when: 'a generous pinch of',
+        text: 'Hide a ring inside a slice of calamansi cake. Hope she doesn’t swallow it. (She didn’t.)',
+        note: 'December 2025',
+        illustration: 'proposal',
+      },
+      {
+        title: 'forever',
+        when: 'a lifetime of',
+        text: 'Bake slowly, with family and friends gathered round. Serves everyone we love.',
+        note: 'May 2027',
+        illustration: 'forever',
+      },
+    ],
+    collage: [{ caption: 'the first slice', illustration: 'date', photo: asset('/photos/smile.jpg') }],
+  },
+  details: {
+    heading: 'Where to find us',
+    ceremony: {
+      label: 'The Ceremony',
+      date: 'Saturday, May 15, 2027',
+      time: '4:00 PM',
+      name: 'The Orangery at Casa Dulce',
+      address: ['Aguinaldo Highway, Brgy. Lalaan', 'Silang, Cavite'],
+      mapsUrl: '',
+    },
+    reception: {
+      label: 'The Reception',
+      date: 'Saturday, May 15, 2027',
+      time: '6:00 PM',
+      name: 'The Sugar Garden',
+      address: ['Casa Dulce, Brgy. Lalaan', 'Silang, Cavite'],
+      mapsUrl: '',
+    },
+    directionsLabel: 'Directions',
+  },
+  entourage: {
+    heading: 'The Bakers',
+    parents: {
+      oneLabel: 'Parents of the Bride',
+      one: ['Mr. Jose Alcantara', 'Mrs. Maribel Alcantara'],
+      twoLabel: 'Parents of the Groom',
+      two: ['Mr. Ramon de Guzman', 'Mrs. Lilia de Guzman'],
+    },
+    honor: { oneLabel: 'Maid of Honor', one: 'Ms. Bianca Alcantara', twoLabel: 'Best Man', two: 'Mr. Paolo de Guzman' },
+    attendants: {
+      oneLabel: 'Bridesmaids',
+      one: ['Ms. Rina Velasquez', 'Ms. Joy Navarro', 'Ms. Ella Sison', 'Ms. Kim Santos'],
+      twoLabel: 'Groomsmen',
+      two: ['Mr. Marco Reyes', 'Mr. Luis Castro', 'Mr. Nathan Go', 'Mr. Arvin Cruz'],
+    },
+    principalSponsorsLabel: 'Principal Sponsors',
+    principalSponsors: [
+      ['Mr. Ernesto Ramos', 'Mrs. Gloria Ramos'],
+      ['Dr. Victor Lim', 'Dra. Anna Lim'],
+      ['Mr. Rodel Santiago', 'Mrs. Cora Santiago'],
+      ['Atty. Ben Torres', 'Mrs. Lyn Torres'],
+    ],
+    secondarySponsors: [
+      { role: 'Candle', names: ['Mr. Jun Alcantara', 'Ms. Pia de Guzman'] },
+      { role: 'Veil', names: ['Mr. Carlo Sison', 'Ms. Jen Sison'] },
+      { role: 'Cord', names: ['Mr. Ian Navarro', 'Ms. Beth Navarro'] },
+    ],
+  },
+  dressCode: {
+    heading: 'Dress Code',
+    style: 'Garden party in sugared pastels',
+    ladies: { label: 'Ladies', text: 'Flowing dresses in any of our macaron shades — florals very welcome.' },
+    gentlemen: { label: 'Gentlemen', text: 'Light suits or barong; a pastel tie or pocket square earns extra cake.' },
+    paletteLabel: 'Pick a macaron',
+    palette: [
+      { name: 'Strawberry', hex: '#F2B8B5' },
+      { name: 'Pistachio', hex: '#C6D7AE' },
+      { name: 'Vanilla', hex: '#F6E6C4' },
+      { name: 'Lavender', hex: '#CDBFE0' },
+      { name: 'Blueberry', hex: '#AFC6E0' },
+    ],
+    avoidLabel: 'Please skip',
+    avoid: [
+      { name: 'White', hex: '#FFFFFF' },
+      { name: 'Black', hex: '#111111' },
+    ],
+    note: 'White is the bride’s icing. Heels sink in grass — wedges or flats are your friends.',
+  },
+  rsvp: {
+    heading: 'Save me a slice',
+    deadline: 'April 1, 2027',
+    acceptLabel: 'Yes, I’ll be there',
+    declineLabel: 'Sadly, no',
+    submitLabel: 'Send my reply',
+    thankYouAccept: 'Your slice is plated and waiting. See you there!',
+    thankYouDecline: 'We’ll miss you — and we’ll eat your slice in your honour.',
+    alreadyReplied: 'We already have your reply — thank you!',
+  },
+  music: { title: 'La Vie en Rose', artist: 'for C & L' },
+  calendar: {
+    heading: 'Save the date',
+    eventTitle: 'Camille & Lorenzo — Wedding',
+    endIso: '2027-05-15T23:00:00+08:00',
+    location: 'The Orangery at Casa Dulce, Aguinaldo Highway, Silang, Cavite',
+    description: 'Ceremony 4:00 PM at The Orangery; reception, dinner and cake at The Sugar Garden from 6:00 PM.',
+    addLabel: 'Add to calendar',
+  },
+  weddingDay: {
+    greeting: 'Today’s the day!',
+    sub: 'The cake is ready. So are we.',
+    scheduleHeading: 'Le Menu',
+    schedule: [
+      { time: '3:30 PM', title: 'Arrival & lemonade', note: 'The Orangery' },
+      { time: '4:00 PM', title: 'The ceremony' },
+      { time: '5:00 PM', title: 'Garden cocktails & canapés' },
+      { time: '6:00 PM', title: 'Dinner in the Sugar Garden', note: 'The Sugar Garden' },
+      { time: '8:00 PM', title: 'Cutting of the cake & dancing' },
+    ],
+  },
+  thankYou: {
+    envelopeTitle: 'Thank you, sweet friends',
+    heading: 'Thank you',
+    message: 'Thank you for celebrating with us — the day was sweeter because you were there.',
+  },
+  guestbook: {
+    heading: 'Sweet Notes',
+    sub: 'Leave a little note for the newlyweds',
+    placeholder: 'A wish, a memory, a recipe for a happy marriage…',
+    shareLabel: 'Camille & Lorenzo may read my note at the reception',
+    privacyNote: 'Only Camille & Lorenzo can read these notes.',
+    submitLabel: 'Leave my note',
+    thanks: 'Tucked into our keepsake box — thank you!',
+  },
+  theme: {
+    colors: { ivory: '#FFF8F0', champagne: '#F6E6C4', sage: '#C6D7AE', rose: '#F2B8B5', gold: '#C8A464', olive: '#5A3B32', ink: '#4A322B' },
+    wax: ['#E79C96', '#C9716B', '#9A4B47'],
+  },
+});

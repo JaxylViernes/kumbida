@@ -1,0 +1,188 @@
+/**
+ * "Starlight" — a night-sky invitation. Sample content (FICTIONAL couple).
+ */
+import { deepMerge } from '../../lib/merge';
+import { asset } from '../../invitation/config/types';
+import { enchantedGardenSample, type InvitationConfig } from '../enchanted-garden/sample';
+
+export const starlightSample: InvitationConfig = deepMerge(enchantedGardenSample, {
+  couple: {
+    one: { first: 'Stella', full: 'Stella Marie Dizon' },
+    two: { first: 'Theo', full: 'Theodore Luis Carandang' },
+    initials: ['S', 'T'],
+  },
+  wedding: {
+    iso: '2027-10-16T17:30:00+08:00',
+    weekday: 'Saturday',
+    day: '16',
+    month: 'October',
+    year: '2027',
+    short: '10 · 16 · 2027',
+    timeWords: 'at half past five, as the first stars come out',
+    venueShort: 'Hacienda Solana',
+    cityShort: 'Antipolo, Rizal',
+  },
+  wording: {
+    envelopeTitle: 'Written in the stars',
+    envelopeHint: 'Touch & hold the brightest star',
+    envelopeFor: 'A wish for',
+    together: 'Under the same sky, with our families',
+    invite: 'invite you to an evening beneath the stars as we become one',
+    swipeHint: 'Scroll through the night',
+    closing: 'Of all the stars in the sky, we’re so glad ours led us to you.',
+    closingSignoff: 'See you under the stars,',
+  },
+  greeting: { line: 'Dear {name}, a star is saved for you.' },
+  story: {
+    heading: 'Our Phases',
+    subheading: 'a love story, told by the moon',
+    moments: [
+      {
+        title: 'New moon',
+        when: 'April 2017',
+        text: 'A university stargazing night. She knew every constellation; he pretended not to, to keep her talking.',
+        note: 'we met',
+        illustration: 'meet',
+      },
+      {
+        title: 'Waxing crescent',
+        when: 'May 2017',
+        text: 'Our first date: a rooftop, a borrowed telescope, and a very cloudy sky. We stayed anyway.',
+        note: 'first date',
+        illustration: 'date',
+      },
+      {
+        title: 'First quarter',
+        when: '2020 – 2022',
+        text: 'Two years and 11,000 kilometres apart. Same moon, different time zones, nightly calls.',
+        note: 'far, but together',
+        illustration: 'proposal',
+      },
+      {
+        title: 'Full moon',
+        when: 'August 2026',
+        text: 'The Perseid meteor shower on a mountain in Rizal. He counted to the twentieth shooting star, then knelt.',
+        note: 'she said yes',
+        illustration: 'forever',
+      },
+    ],
+    collage: [{ caption: 'our favourite sky', illustration: 'forever', photo: asset('/photos/sunset.jpg') }],
+  },
+  details: {
+    heading: 'The Evening',
+    ceremony: {
+      label: 'Ceremony',
+      date: 'Saturday, October 16, 2027',
+      time: '5:30 PM · at dusk',
+      name: 'The Observatory Garden',
+      address: ['Hacienda Solana, Sumulong Highway', 'Antipolo, Rizal'],
+      mapsUrl: '',
+    },
+    reception: {
+      label: 'Dinner & dancing',
+      date: 'Saturday, October 16, 2027',
+      time: '7:00 PM · until the last star',
+      name: 'The Solana Lawn',
+      address: ['Hacienda Solana, Sumulong Highway', 'Antipolo, Rizal'],
+      mapsUrl: '',
+    },
+    directionsLabel: 'Find your way',
+  },
+  entourage: {
+    heading: 'Our Constellation',
+    parents: {
+      oneLabel: 'Parents of the Bride',
+      one: ['Mr. Carlos Dizon', 'Mrs. Elena Dizon'],
+      twoLabel: 'Parents of the Groom',
+      two: ['Mr. Vicente Carandang', 'Mrs. Rosalind Carandang'],
+    },
+    honor: { oneLabel: 'Maid of Honor', one: 'Ms. Luna Dizon', twoLabel: 'Best Man', two: 'Mr. Orion Carandang' },
+    attendants: {
+      oneLabel: 'Bridesmaids',
+      one: ['Ms. Celine Ramos', 'Ms. Vega Santiago', 'Ms. Aurora Lim', 'Ms. Nina Ferrer'],
+      twoLabel: 'Groomsmen',
+      two: ['Mr. Leo Fajardo', 'Mr. Sol Navarro', 'Mr. Kit Domingo', 'Mr. Jake Uy'],
+    },
+    principalSponsorsLabel: 'Principal Sponsors',
+    principalSponsors: [
+      ['Mr. Fernando Cruz', 'Mrs. Amelia Cruz'],
+      ['Dr. Rene Pascual', 'Dra. Joy Pascual'],
+      ['Mr. Edgar Tolentino', 'Mrs. Celia Tolentino'],
+      ['Engr. Mark Bautista', 'Mrs. Rina Bautista'],
+    ],
+    secondarySponsors: [
+      { role: 'Candle', names: ['Mr. Paolo Dizon', 'Ms. Bea Carandang'] },
+      { role: 'Veil', names: ['Mr. Jun Ferrer', 'Ms. Kaye Ferrer'] },
+      { role: 'Cord', names: ['Mr. Alvin Lim', 'Ms. Trish Lim'] },
+    ],
+  },
+  dressCode: {
+    heading: 'Dress for the night',
+    style: 'Black tie optional · midnight hues',
+    ladies: { label: 'Ladies', text: 'Floor-length gowns in deep blues, silver or champagne — a little sparkle is encouraged.' },
+    gentlemen: { label: 'Gentlemen', text: 'Dark suits or tuxedos; navy or black barong welcome.' },
+    paletteLabel: 'The night palette',
+    palette: [
+      { name: 'Midnight', hex: '#121A33' },
+      { name: 'Navy', hex: '#24345C' },
+      { name: 'Dusk blue', hex: '#6F7FA6' },
+      { name: 'Moonlight', hex: '#C7CCD6' },
+      { name: 'Starlight gold', hex: '#D8BE84' },
+    ],
+    avoidLabel: 'Please avoid',
+    avoid: [
+      { name: 'White', hex: '#FFFFFF' },
+      { name: 'Neon', hex: '#C6F432' },
+    ],
+    note: 'The lawn is grass — block heels will thank you. Bring a light wrap; nights get cool.',
+  },
+  rsvp: {
+    heading: 'Make a wish',
+    deadline: 'September 1, 2027',
+    acceptLabel: 'I’ll be there',
+    declineLabel: 'I’ll wish from afar',
+    submitLabel: 'Send my wish',
+    thankYouAccept: 'Your star is saved. See you at dusk!',
+    thankYouDecline: 'Thank you — we’ll look up and think of you.',
+    alreadyReplied: 'We already caught your shooting star — thank you!',
+  },
+  music: { title: 'Clair de Lune', artist: 'for S & T' },
+  calendar: {
+    heading: 'Save the night',
+    eventTitle: 'Stella & Theo — Wedding under the stars',
+    endIso: '2027-10-16T23:30:00+08:00',
+    location: 'Hacienda Solana, Sumulong Highway, Antipolo, Rizal',
+    description: 'Ceremony at 5:30 PM at the Observatory Garden; dinner and dancing on the Solana Lawn.',
+    addLabel: 'Add to calendar',
+  },
+  weddingDay: {
+    greeting: 'Tonight’s the night!',
+    sub: 'Look up — the stars came out for you too.',
+    scheduleHeading: 'Tonight',
+    schedule: [
+      { time: '5:00 PM', title: 'Guests arrive', note: 'Observatory Garden' },
+      { time: '5:30 PM', title: 'Ceremony at dusk' },
+      { time: '6:30 PM', title: 'Cocktails & telescopes' },
+      { time: '7:00 PM', title: 'Dinner on the lawn' },
+      { time: '9:00 PM', title: 'Dancing & sparklers' },
+    ],
+  },
+  thankYou: {
+    envelopeTitle: 'Thank you for the stars',
+    heading: 'Thank you',
+    message: 'You made our night shine. Thank you for being part of our constellation.',
+  },
+  guestbook: {
+    heading: 'Messages in the sky',
+    sub: 'Leave a wish for our next chapter',
+    placeholder: 'Write a wish, a memory or a bit of advice…',
+    shareLabel: 'Stella & Theo may share my message on the night',
+    privacyNote: 'Only Stella & Theo can read these wishes.',
+    submitLabel: 'Send to the stars',
+    thanks: 'Your wish is up among the stars — thank you!',
+  },
+  theme: {
+    colors: { ivory: '#F3F1EA', champagne: '#C7CCD6', sage: '#6F7FA6', rose: '#B9A3C9', gold: '#D8BE84', olive: '#24345C', ink: '#121A33' },
+    wax: ['#3A4D7E', '#24345C', '#121A33'],
+  },
+});

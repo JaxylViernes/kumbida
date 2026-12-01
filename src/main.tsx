@@ -1,13 +1,14 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { DEFAULT_TEMPLATE, findTemplate } from './templates/registry';
+import { findTemplate } from './templates/registry';
+import { deepMerge } from './lib/merge';
 import './index.css';
 
 /**
  * One build, two kinds of page:
- *  - invitations (`/`, `/demo/:template`, later `/i/:slug`) load only the
+ *  - invitations (`/demo/:template`, `/i/:slug`) load only the
  *    invitation's code, so guests get the lightest, fastest page;
- *  - everything else loads the Kumbida platform.
+ *  - everything else (home, designs, ordering, accounts) loads the Kumbida platform.
  */
 const root = document.getElementById('root')!;
 const base = import.meta.env.BASE_URL; // '/' locally, '/kumbida/' on GitHub Pages
@@ -37,10 +38,9 @@ function showMissing(title: string, body: string) {
 async function startLive(slug: string) {
   const params = new URLSearchParams(window.location.search);
   const guestToken = params.get('g');
-  const [{ rpc }, { bootInvitation }, { deepMerge }] = await Promise.all([
+  const [{ rpc }, { bootInvitation }] = await Promise.all([
     import('./lib/rest'),
     import('./invitation/boot'), // downloads while the database answers
-    import('./lib/merge'),
   ]);
   let inv: PublicInvitation | null = null;
   try {
@@ -60,19 +60,20 @@ async function startLive(slug: string) {
   const config = deepMerge(template.sample, inv.config);
   // drafts opened with a preview token stay in demo mode (replies aren't saved)
   const meta = inv.status === 'published' ? { id: inv.id, slug: inv.slug, guestToken, guest: inv.guest } : null;
-  return bootInvitation(root, config, meta);
+  return bootInvitation(root, config, meta, template.layout);
 }
 
 async function start() {
   if (live) return startLive(live[1].toLowerCase());
-  // Phase 0: the home page still shows the sample invitation (the marketing site replaces it in Phase 2).
-  if (path === '/' || demo) {
-    const template = demo ? findTemplate(demo[1]) : DEFAULT_TEMPLATE;
+  if (demo) {
+    const template = findTemplate(demo[1]);
     if (template) {
       const { bootInvitation } = await import('./invitation/boot');
-      return bootInvitation(root, template.sample);
+      return bootInvitation(root, template.sample, null, template.layout);
     }
   }
+  // the storefront scrolls like a normal website (the invitation locks the page)
+  document.documentElement.classList.add('site');
   const { default: PlatformApp } = await import('./app/PlatformApp');
   ReactDOM.createRoot(root).render(
     <React.StrictMode>

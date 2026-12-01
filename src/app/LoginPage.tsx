@@ -2,9 +2,11 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from './auth';
+import { usePageTitle } from '../site/ui';
 
 /** Passwordless sign-in: a magic link by email, or Google. */
 export default function LoginPage() {
+  usePageTitle('Sign in');
   const { session, loading, signInWithEmail, signInWithGoogle } = useAuth();
   const [params] = useSearchParams();
   const next = params.get('next') || '/dashboard';
@@ -33,7 +35,7 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-full items-center justify-center bg-ivory px-5 py-12">
+    <div className="flex min-h-[70vh] items-center justify-center px-5 py-12">
       <div className="paper w-full max-w-[400px] rounded-[6px] px-7 py-9 text-center shadow-[0_20px_40px_-24px_rgba(60,50,30,.5)]">
         <p className="font-script text-[46px] leading-none text-olive">Kumbida</p>
         <p className="mt-1 font-caps text-[11px] uppercase tracking-[0.3em] text-olive/60">Sign in to your invitations</p>
@@ -99,6 +101,6 @@ export default function LoginPage() {
           </p>
         )}
       </div>
-    </main>
+    </div>
   );
 }
