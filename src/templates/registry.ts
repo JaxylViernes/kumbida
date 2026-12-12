@@ -10,8 +10,9 @@ import { capizSample } from './capiz/sample';
 import { starlightSample } from './starlight/sample';
 import { theEditSample } from './the-edit/sample';
 import { patisserieSample } from './patisserie/sample';
+import { lumiereSample } from './lumiere/sample';
 
-export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie';
+export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere';
 
 export interface TemplateDef {
   slug: string;
@@ -98,6 +99,19 @@ export const TEMPLATES: TemplateDef[] = [
     features: ['Untie-the-ribbon cake box', 'A cake that builds itself', 'Tap the cake to cut it', 'Scalloped letterpress card', 'Kitchen-timer countdown', 'Love story as a recipe card', 'The day as a dessert menu', 'Entourage on bunting', 'Macaron dress-code palette', 'RSVP that plates a slice', 'Sweet notes guestbook'],
     preview: '/previews/patisserie.jpg',
     sample: patisserieSample,
+  },
+  {
+    slug: 'lumiere',
+    name: 'Lumière',
+    layout: 'lumiere',
+    tagline: 'A laser-cut gatefold that opens onto a glowing garden',
+    description:
+      'Our most luxurious design. Navy gatefold doors, gilded with foliage and your initials, are held shut by a gold wax seal. Guests break the seal and the doors swing open onto a layered paper-cut garden: string lights flickering on, trees in silhouette, a lit pavilion with the two of you in its doorway — every layer drifting with the guest’s phone. Inside: a countdown in arches, your story in glowing windows, an RSVP sealed with wax, and wishes sent up as lanterns.',
+    tags: ['Luxe', 'Night', 'Garden'],
+    swatches: ['#18213F', '#C9A45C', '#F1D9A7', '#3D2817'],
+    features: ['Gatefold doors with gold-foil monograms', 'Break the wax seal to open', 'Layered paper-cut scene with depth', 'String lights & fireflies', 'Couple silhouette in a glowing doorway', 'Countdown in arches', 'Story in lighting windows', 'Ceremony & reception cards', 'RSVP sealed with wax', 'Wishes released as lanterns'],
+    preview: '/previews/lumiere.jpg',
+    sample: lumiereSample,
   },
 ];
 

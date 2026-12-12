@@ -11,6 +11,7 @@ const LAYOUTS: Record<LayoutKey, () => Promise<{ default: React.ComponentType }>
   starlight: () => import('../templates/starlight/StarlightApp'),
   editorial: () => import('../templates/the-edit/EditApp'),
   patisserie: () => import('../templates/patisserie/PatisserieApp'),
+  lumiere: () => import('../templates/lumiere/LumiereApp'),
 };
 
 /** Device hints used by the CSS to keep phones smooth, plus the ?fps=1 debug meter. */
