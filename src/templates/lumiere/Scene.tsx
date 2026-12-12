@@ -404,38 +404,62 @@ export function Scene() {
 
 // ── The gatefold doors ──────────────────────────────────────────────────────
 
-const DOOR = 'M0 0 H200 C 200 130, 250 220, 250 310 C 250 400, 200 490, 200 620 H0 Z';
-const EDGE = (o: number) => `M${200 - o} 0 C ${200 - o} 130, ${250 - o} 220, ${250 - o} 310 C ${250 - o} 400, ${200 - o} 490, ${200 - o} 620`;
+/*
+ * The seam between the doors, in card units (400 x 620). It weaves gently
+ * either side of the centre line and crosses it exactly at the monograms'
+ * height and at the seal, so the closed card reads as balanced.
+ */
+type Pt = [number, number];
+const SEAM: [Pt, Pt, Pt, Pt][] = [
+  [[200, 0], [216, 60], [216, 130], [200, 190]],
+  [[200, 190], [184, 250], [184, 318], [200, 378]],
+  [[200, 378], [216, 438], [226, 540], [200, 620]],
+];
+/** door svgs: the left spans card x 0–250, the right card x 150–400 */
+const ORIGIN = { l: 0, r: 150 } as const;
+/** x of a point pushed `o` units into the door, in that door's svg units */
+const into = (side: 'l' | 'r', x: number, o: number) => (side === 'l' ? x - o : x + o - ORIGIN.r);
+
+function seamPath(side: 'l' | 'r', o: number, move = true) {
+  const f = (p: Pt) => `${into(side, p[0], o).toFixed(1)} ${p[1]}`;
+  return (move ? `M${f(SEAM[0][0])}` : `L${f(SEAM[0][0])}`) + SEAM.map((g) => ` C ${f(g[1])}, ${f(g[2])}, ${f(g[3])}`).join('');
+}
+const EDGE = (side: 'l' | 'r', o: number) => seamPath(side, o);
+const DOOR = {
+  l: `M0 0 ${seamPath('l', -3, false)} H0 Z`,
+  r: `M250 0 ${seamPath('r', 0, false)} H250 Z`,
+};
 
 /** a point on the door's curved edge, inset by `o` */
-function edgeAt(t: number, o: number) {
-  const seg = t < 0.5 ? 0 : 1;
-  const u = seg === 0 ? t * 2 : (t - 0.5) * 2;
-  const p = seg === 0 ? [[200, 0], [200, 130], [250, 220], [250, 310]] : [[250, 310], [250, 400], [200, 490], [200, 620]];
-  const b = (i: number) => (1 - u) ** 3 * p[0][i] + 3 * (1 - u) ** 2 * u * p[1][i] + 3 * (1 - u) * u ** 2 * p[2][i] + u ** 3 * p[3][i];
-  return [b(0) - o, b(1)];
+function edgeAt(side: 'l' | 'r', t: number, o: number): Pt {
+  const k = Math.min(SEAM.length - 1, Math.floor(t * SEAM.length));
+  const u = t * SEAM.length - k;
+  const p = SEAM[k];
+  const b = (i: 0 | 1) => (1 - u) ** 3 * p[0][i] + 3 * (1 - u) ** 2 * u * p[1][i] + 3 * (1 - u) * u ** 2 * p[2][i] + u ** 3 * p[3][i];
+  return [into(side, b(0), o), b(1)];
 }
 
 /** gold-foil foliage climbing the door's edge */
-function Vine({ seed }: { seed: number }) {
+function Vine({ seed, side }: { seed: number; side: 'l' | 'r' }) {
   const leaves = useMemo(() => {
     const r = rng(seed);
     return Array.from({ length: 30 }, (_, i) => {
       const t = 0.03 + (i / 29) * 0.94;
-      const [x, y] = edgeAt(t, 26 + Math.sin(i * 0.9) * 6);
-      const side = i % 2 ? 1 : -1;
-      return { x, y, a: side * (30 + r() * 30) - 90 + (t - 0.5) * 30, s: 0.7 + r() * 0.6 };
+      const [x, y] = edgeAt(side, t, 26 + Math.sin(i * 0.9) * 6);
+      const lean = i % 2 ? 1 : -1;
+      const a = lean * (30 + r() * 30) - 90 + (t - 0.5) * 30;
+      return { x, y, a: side === 'l' ? a : 180 - a, s: 0.7 + r() * 0.6 };
     });
-  }, [seed]);
+  }, [seed, side]);
   const stem = useMemo(() => {
     let d = '';
     for (let i = 0; i <= 40; i++) {
       const t = i / 40;
-      const [x, y] = edgeAt(t, 26 + Math.sin(i * 0.9 * (29 / 40)) * 6);
+      const [x, y] = edgeAt(side, t, 26 + Math.sin(i * 0.9 * (29 / 40)) * 6);
       d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
     }
     return d;
-  }, []);
+  }, [side]);
   return (
     <g className="lm-vine">
       <path d={stem} fill="none" stroke="url(#lm-foil)" strokeWidth=".9" />
@@ -486,7 +510,7 @@ export function Door({ side, initial }: { side: 'l' | 'r'; initial: string }) {
           <path d="M0 .5 H4 M.5 0 V4" stroke="#fff" strokeOpacity=".035" strokeWidth=".6" />
         </pattern>
         <clipPath id={clip}>
-          <path d={DOOR} transform={mirror} />
+          <path d={DOOR[side]} />
         </clipPath>
         <linearGradient id={`lm-sheen-${side}`} x1="0" x2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0" />
@@ -497,13 +521,14 @@ export function Door({ side, initial }: { side: 'l' | 'r'; initial: string }) {
       <g clipPath={`url(#${clip})`}>
         <rect width="250" height="620" fill={`url(#lm-navy-${side})`} />
         <rect width="250" height="620" fill={`url(#lm-linen-${side})`} />
+        {/* gilded double rule along the cut edge, and a vine climbing it */}
+        <path d={EDGE(side, 5)} fill="none" stroke="url(#lm-foil)" strokeWidth="1.6" />
+        <path d={EDGE(side, 10)} fill="none" stroke="url(#lm-foil)" strokeWidth=".6" />
+        <Vine seed={side === 'l' ? 3 : 8} side={side} />
         <g transform={mirror}>
           {/* gilded double rule along the cut edge, and a frame round the outside */}
-          <path d={EDGE(5)} fill="none" stroke="url(#lm-foil)" strokeWidth="1.6" />
-          <path d={EDGE(10)} fill="none" stroke="url(#lm-foil)" strokeWidth=".6" />
-          <path d="M9 9 H196 M9 611 H196 M9 9 V611" fill="none" stroke="url(#lm-foil)" strokeWidth=".7" />
-          <path d="M14 14 H190 M14 606 H190 M14 14 V606" fill="none" stroke="url(#lm-foil)" strokeWidth=".35" />
-          <Vine seed={side === 'l' ? 3 : 8} />
+          <path d="M9 9 H192 M9 611 H190 M9 9 V611" fill="none" stroke="url(#lm-foil)" strokeWidth=".7" />
+          <path d="M14 14 H187 M14 606 H185 M14 14 V606" fill="none" stroke="url(#lm-foil)" strokeWidth=".35" />
           <Sprig x={22} y={70} a={-35} s={1.1} />
           <Sprig x={24} y={560} a={30} s={1.2} />
           <Sprig x={30} y={200} a={-10} s={0.7} />
@@ -520,7 +545,7 @@ export function Door({ side, initial }: { side: 'l' | 'r'; initial: string }) {
           ))}
         </g>
         {/* the initial, stamped in foil */}
-        <text x={side === 'l' ? 158 : 92} y="196" textAnchor="middle" className="lm-initial">
+        <text x={side === 'l' ? 126 : 124} y="196" textAnchor="middle" className="lm-initial">
           {initial}
         </text>
         <rect className="lm-sheen" x="-250" y="0" width="200" height="620" fill={`url(#lm-sheen-${side})`} />

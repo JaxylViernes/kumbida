@@ -118,6 +118,8 @@ function Gatefold({ stage, onOpen }: { stage: Stage; onOpen: () => void }) {
         ))}
       </span>
 
+      <span className="lm-flood" aria-hidden="true" />
+
       {/* the doors */}
       <div className="lm-door lm-door-l">
         <Door side="l" initial={inv.couple.initials[0]} />
@@ -154,19 +156,45 @@ function Gatefold({ stage, onOpen }: { stage: Stage; onOpen: () => void }) {
 
 // ── The suite ───────────────────────────────────────────────────────────────
 
-/** An insert card from the suite, with a laser-cut arch top. */
+/** A gilded filigree flourish for a card's corner; it draws itself in on reveal. */
+const Filigree = ({ at }: { at: 'tl' | 'tr' | 'bl' | 'br' }) => (
+  <svg viewBox="0 0 60 60" className={`lm-fili is-${at}`} aria-hidden="true">
+    <path
+      pathLength={1}
+      d="M4 58 C 4 26, 26 4, 58 4 M10 58 C 10 32, 32 10, 58 10 M20 40 C 26 38, 32 32, 32 24 C 32 18, 26 16, 22 20 C 19 23, 22 28, 26 26 M40 20 C 38 26, 32 32, 24 32 C 18 32, 16 26, 20 22 M14 24 C 18 18, 18 12, 14 8 M24 14 C 18 18, 12 18, 8 14"
+    />
+    <circle cx="27" cy="27" r="2" />
+  </svg>
+);
+
+/** A small foil crest that sits in the lace at the top of each card. */
+const Crest = () => (
+  <svg viewBox="0 0 60 24" className="lm-crest" aria-hidden="true">
+    <path d="M30 2 L34 12 L30 22 L26 12 Z" />
+    <path d="M24 12 C 18 6, 10 6, 4 12 C 10 18, 18 18, 24 12 Z M36 12 C 42 6, 50 6, 56 12 C 50 18, 42 18, 36 12 Z" fill="none" />
+  </svg>
+);
+
+/** An insert card from the suite: laser-cut lace edge, gilded frame and corners. */
 function Insert({ id, children, tone = 'navy', className = '' }: { id: string; children: ReactNode; tone?: 'navy' | 'cream'; className?: string }) {
   return (
     <section id={`lm-${id}`} className={`lm-insert is-${tone} ${className}`} data-reveal>
       <span className="lm-lace" aria-hidden="true" />
-      <div className="lm-insert-in">{children}</div>
+      <Crest />
+      <div className="lm-insert-in">
+        <Filigree at="tl" />
+        <Filigree at="tr" />
+        <Filigree at="bl" />
+        <Filigree at="br" />
+        {children}
+      </div>
     </section>
   );
 }
 
 const Rule = () => (
   <svg viewBox="0 0 200 14" className="lm-rule" aria-hidden="true">
-    <path d="M0 7 H82 M118 7 H200" stroke="currentColor" strokeWidth=".7" />
+    <path d="M82 7 H0 M118 7 H200" stroke="currentColor" strokeWidth=".7" pathLength={1} className="lm-rule-line" />
     <path d="M100 1 L104 7 L100 13 L96 7 Z M88 7 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M104 7 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0" fill="none" stroke="currentColor" strokeWidth=".7" />
   </svg>
 );
@@ -191,7 +219,9 @@ function Countdown({ active }: { active: boolean }) {
             [c.seconds, 'seconds'],
           ].map(([n, l]) => (
             <div key={l as string}>
-              <b className="lm-foil">{l === 'days' ? n : two(n as number)}</b>
+              <b className="lm-foil lm-flip" key={String(n)}>
+                {l === 'days' ? n : two(n as number)}
+              </b>
               <span>{l}</span>
             </div>
           ))}
@@ -403,9 +433,11 @@ function Reply() {
           </label>
           <div className="lm-choice" role="radiogroup">
             <button type="button" role="radio" aria-checked={f.attending === true} onClick={() => f.setAttending(true)}>
+              <i className="lm-radio" />
               {r.acceptLabel}
             </button>
             <button type="button" role="radio" aria-checked={f.attending === false} onClick={() => f.setAttending(false)}>
+              <i className="lm-radio" />
               {r.declineLabel}
             </button>
           </div>
@@ -494,12 +526,36 @@ function Lanterns() {
   );
 }
 
+/** A small gatefold that closes as you scroll to the end, then is sealed. */
+function ClosingGate() {
+  return (
+    <div className="lm-mini" id="lm-mini">
+      <div className="lm-mini-scene">
+        <span className="lm-mini-glow" />
+        <p className="lm-mini-names">
+          {inv.couple.initials[0]}
+          <i>&amp;</i>
+          {inv.couple.initials[1]}
+        </p>
+        <p className="lm-caps">until then</p>
+      </div>
+      <div className="lm-door lm-mdoor-l">
+        <Door side="l" initial={inv.couple.initials[0]} />
+      </div>
+      <div className="lm-door lm-mdoor-r">
+        <Door side="r" initial={inv.couple.initials[1]} />
+        <span className="lm-mini-seal">
+          <Seal />
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function Farewell() {
   return (
-    <section className="lm-farewell" data-reveal>
-      <span className="lm-farewell-seal">
-        <Seal />
-      </span>
+    <section className="lm-farewell" id="lm-farewell">
+      <ClosingGate />
       <p className="lm-lead">{inv.wording.closing}</p>
       <p className="lm-caps">{inv.wording.closingSignoff}</p>
       <p className="lm-farewell-names">
@@ -536,11 +592,71 @@ export default function LumiereApp() {
     return () => io.disconnect();
   }, []);
 
+  /*
+   * Scroll choreography (transforms and opacity only — set directly on a few
+   * elements, so nothing else restyles):
+   *  - walking into the doorway: the pinned card zooms toward the lit door,
+   *    the doors swing wide and light floods in;
+   *  - the desk's candlelight drifts slower than the page, for depth;
+   *  - at the end, a small gatefold closes and is sealed.
+   */
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || stage !== 'open') return;
+    const q = <T extends HTMLElement>(s: string) => el.querySelector<T>(s) ?? document.querySelector<T>(s);
+    const card = q('.lm-card');
+    const doorL = q('.lm-card .lm-door-l');
+    const doorR = q('.lm-card .lm-door-r');
+    const flood = q('.lm-flood');
+    const hint = q('.lm-scrollhint');
+    const track = q('.lm-hero-track');
+    const bokeh = document.querySelector<HTMLElement>('.lm-bokeh');
+    const mini = q('#lm-mini');
+    const mL = q('.lm-mdoor-l');
+    const mR = q('.lm-mdoor-r');
+    const clamp = (n: number) => Math.max(0, Math.min(1, n));
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const y = el.scrollTop;
+      const vh = el.clientHeight;
+      if (track && card) {
+        const z = clamp(y / Math.max(1, track.offsetHeight - vh));
+        const e = z * z * (3 - 2 * z); // smoothstep
+        card.style.transform = `scale(${(1 + e * 1.9).toFixed(4)})`;
+        card.style.opacity = String(clamp(1 - (z - 0.82) * 5.5));
+        if (doorL) doorL.style.transform = `translateX(${(-33 - e * 55).toFixed(2)}%) rotateY(${(10 + e * 30).toFixed(2)}deg)`;
+        if (doorR) doorR.style.transform = `translateX(${(33 + e * 55).toFixed(2)}%) rotateY(${(-10 - e * 30).toFixed(2)}deg)`;
+        if (flood) flood.style.opacity = String(clamp((z - 0.35) * 1.9));
+        if (hint) hint.style.opacity = String(clamp(1 - z * 4));
+      }
+      if (bokeh) bokeh.style.transform = `translate3d(0, ${(-y * 0.12).toFixed(1)}px, 0)`;
+      if (mini && mL && mR) {
+        const r = mini.getBoundingClientRect();
+        // closes as it rises into view; fully shut (and sealed) by mid-screen
+        const p = clamp((vh * 0.95 - r.top) / (vh * 0.42));
+        const k = 1 - p * p * (3 - 2 * p);
+        mL.style.transform = `translateX(${(-34 * k).toFixed(2)}%) rotateY(${(26 * k).toFixed(2)}deg)`;
+        mR.style.transform = `translateX(${(34 * k).toFixed(2)}%) rotateY(${(-26 * k).toFixed(2)}deg)`;
+        mini.classList.toggle('is-sealed', p > 0.97);
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    tick();
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [stage]);
+
   const bokeh = useMemo(
     () =>
       Array.from({ length: 10 }, (_, i) => ({
         left: `${(i * 37) % 100}%`,
-        top: `${(i * 53) % 100}%`,
+        top: `${(i * 53) % 160}%`,
         size: 30 + ((i * 29) % 60),
       })),
     [],
@@ -549,14 +665,23 @@ export default function LumiereApp() {
   return (
     <div className={`lm-root is-${stage}`}>
       <div className="lm-desk" aria-hidden="true">
-        {bokeh.map((b, i) => (
-          <i key={i} style={{ left: b.left, top: b.top, width: b.size, height: b.size }} />
-        ))}
+        <div className="lm-bokeh">
+          {bokeh.map((b, i) => (
+            <i key={i} style={{ left: b.left, top: b.top, width: b.size, height: b.size }} />
+          ))}
+        </div>
+        <div className="lm-dust">
+          {Array.from({ length: 22 }, (_, i) => (
+            <i key={i} style={{ left: `${(i * 47) % 100}%`, ['--k' as string]: i, ['--s' as string]: (i % 4) + 1 }} />
+          ))}
+        </div>
       </div>
       <div className="lm-scroll" ref={scroller} data-track>
-        <div className="lm-hero">
-          <Gatefold stage={stage} onOpen={open} />
-          <p className={`lm-caps lm-scrollhint${stage === 'open' ? ' is-on' : ''}`}>{inv.wording.swipeHint} ↓</p>
+        <div className="lm-hero-track">
+          <div className="lm-hero">
+            <Gatefold stage={stage} onOpen={open} />
+            <p className={`lm-caps lm-scrollhint${stage === 'open' ? ' is-on' : ''}`}>{inv.wording.swipeHint} ↓</p>
+          </div>
         </div>
         {phase === 'before' && <Countdown active={countOn} />}
         <Story />
