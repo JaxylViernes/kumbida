@@ -11,8 +11,9 @@ import { starlightSample } from './starlight/sample';
 import { theEditSample } from './the-edit/sample';
 import { patisserieSample } from './patisserie/sample';
 import { lumiereSample } from './lumiere/sample';
+import { enchantedEighteenthSample } from './enchanted-eighteenth/sample';
 
-export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere';
+export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut';
 
 export interface TemplateDef {
   slug: string;
@@ -112,6 +113,19 @@ export const TEMPLATES: TemplateDef[] = [
     features: ['Gatefold doors with gold-foil monograms', 'Break the wax seal to open', 'Layered paper-cut scene with depth', 'String lights & fireflies', 'Couple silhouette in a glowing doorway', 'Countdown in arches', 'Story in lighting windows', 'Ceremony & reception cards', 'RSVP sealed with wax', 'Wishes released as lanterns'],
     preview: '/previews/lumiere.jpg',
     sample: lumiereSample,
+  },
+  {
+    slug: 'enchanted-eighteenth',
+    name: 'The Enchanted Eighteenth',
+    layout: 'debut',
+    tagline: 'A fairytale in flight — a butterfly debut invitation',
+    description:
+      'A debut told as a living fairytale book. A golden butterfly traces itself into being, a wax seal breaks into gold dust, and the story opens in four acts: the girl behind the fairytale, her flight from little wings to endless skies, the night itself — with all seven debut traditions as enchanted treasures (roses that bloom, candles you light, balloons you release, envelopes you open, glasses that catch the light) — and a sunrise finale. A luminous butterfly companion guides guests the whole way.',
+    tags: ['Debut', 'Luxe', 'Romantic'],
+    swatches: ['#F8F3FF', '#B5A0D9', '#D4B886', '#211A38'],
+    features: ['Butterfly loading sequence', 'Break-the-seal envelope', 'Cinematic hero with pointer depth', 'The girl behind the fairytale', 'Life timeline with a butterfly flight path', 'Editorial date & countdown', 'Seven treasures chapter selector', '18 Roses, White Roses, Candles, Balloons, Blue Bills, Bills & Toasts', 'Personal “Rose No. 08” greetings', 'Program under the stars', 'Editorial gallery & film', 'Venue with map & directions', 'Fabric-swatch dress code', 'Butterfly wish tree', 'Four-step RSVP', 'Sunrise finale'],
+    preview: '/previews/enchanted-eighteenth.jpg',
+    sample: enchantedEighteenthSample,
   },
 ];
 

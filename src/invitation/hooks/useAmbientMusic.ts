@@ -5,6 +5,8 @@ interface Engine {
   play: () => Promise<void>;
   pause: () => void;
   dispose: () => void;
+  /** 0–1, relative to the configured volume */
+  setLevel: (level: number) => void;
 }
 
 /** Plays an audio file from /public with gentle fades. */
@@ -14,6 +16,7 @@ function fileEngine(src: string, volume: number): Engine {
   audio.preload = 'auto';
   audio.volume = 0;
   let fade = 0;
+  let level = 1;
   const fadeTo = (v: number, done?: () => void) => {
     window.clearInterval(fade);
     fade = window.setInterval(() => {
@@ -28,9 +31,13 @@ function fileEngine(src: string, volume: number): Engine {
   return {
     play: async () => {
       await audio.play();
-      fadeTo(volume);
+      fadeTo(volume * level);
     },
     pause: () => fadeTo(0, () => audio.pause()),
+    setLevel: (l) => {
+      level = l;
+      if (!audio.paused) fadeTo(volume * level);
+    },
     dispose: () => {
       window.clearInterval(fade);
       audio.pause();
@@ -132,12 +139,17 @@ function musicBoxEngine(volume: number): Engine {
   };
 
   let suspendTimer = 0;
+  let level = 1;
   return {
     play: async () => {
       window.clearTimeout(suspendTimer);
       await ctx.resume();
-      ramp(volume, 1.6);
+      ramp(volume * level, 1.6);
       tick();
+    },
+    setLevel: (l) => {
+      level = l;
+      if (ctx.state === 'running') ramp(volume * level, 0.3);
     },
     pause: () => {
       ramp(0, 0.6);
@@ -158,7 +170,10 @@ export function useAmbientMusic() {
   const wantPlaying = useRef(false);
 
   const getEngine = () => {
-    if (!engine.current) engine.current = src ? fileEngine(asset(src), volume) : musicBoxEngine(volume);
+    if (!engine.current) {
+      engine.current = src ? fileEngine(asset(src), volume) : musicBoxEngine(volume);
+      engine.current.setLevel(level.current);
+    }
     return engine.current;
   };
 
@@ -198,5 +213,12 @@ export function useAmbientMusic() {
     };
   }, []);
 
-  return { playing, play, pause, toggle };
+  /** Volume as a share of the configured volume (0–1); applies now and to later plays. */
+  const level = useRef(1);
+  const setLevel = useCallback((l: number) => {
+    level.current = Math.max(0, Math.min(1, l));
+    engine.current?.setLevel(level.current);
+  }, []);
+
+  return { playing, play, pause, toggle, setLevel };
 }

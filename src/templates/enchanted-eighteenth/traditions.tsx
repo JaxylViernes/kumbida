@@ -1,0 +1,645 @@
+/**
+ * The seven debut traditions. One participant data system (Tradition /
+ * Participant in sample.ts) feeds seven different compositions:
+ *   Roses — editorial portrait carousel      White roses — arched pearl portraits
+ *   Candles — a constellation you light       Balloons — a sky of dreams to release
+ *   Blue bills — sapphire envelopes to open   Bills — golden keepsakes to untie
+ *   Toasts — crystal glasses that catch the light
+ * Every composition also has a plain list view and an accessible dialog.
+ */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { ChevronLeft, ChevronRight, List, X } from 'lucide-react';
+import { guest } from '../../invitation/kit';
+import { Balloon, Butterfly, Candle, Envelope, GiftCard, Glass, Petal, Rose } from './art';
+import { chime } from './sound';
+import type { Participant, Tradition } from './sample';
+
+// ── shared helpers ──────────────────────────────────────────────────────────
+
+const HONORIFICS = /\b(mr|mrs|ms|miss|dr|dra|engr|atty|hon|tito|tita|ninong|ninang|lolo|lola|kuya|ate)\.?\s+/g;
+export const normName = (n: string) =>
+  n
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(HONORIFICS, '')
+    .replace(/[^a-z ]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+export const visiblePeople = (t: Tradition) => t.participants.filter((p) => !p.hidden && p.name.trim());
+
+/** Where the guest on a personal link appears among this tradition's participants. */
+export function guestSlot(t: Tradition): number {
+  if (!guest.name) return -1;
+  const me = normName(guest.name);
+  if (!me) return -1;
+  return visiblePeople(t).findIndex((p) => normName(p.name) === me);
+}
+
+export const initials = (name: string) =>
+  normName(name)
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('');
+
+export const no = (i: number) => String(i + 1).padStart(2, '0');
+
+/** "Rose", "Candle", "Blue Bill"… for "Rose No. 08". */
+export const SINGULAR: Record<Tradition['id'], string> = {
+  roses: 'Rose',
+  whiteRoses: 'White Rose',
+  candles: 'Candle',
+  balloons: 'Balloon',
+  blueBills: 'Blue Bill',
+  bills: 'Bill',
+  toasts: 'Toast',
+};
+
+function Portrait({ p, i, className = '', motif }: { p: Participant; i: number; className?: string; motif?: ReactNode }) {
+  if (p.photo) return <img src={p.photo} alt={p.name} loading="lazy" decoding="async" className={`ee-pp ${className}`} />;
+  return (
+    <div className={`ee-pp ee-pp-motif ${className}`} aria-hidden="true">
+      {motif}
+      <span className="ee-pp-no">{no(i)}</span>
+      <span className="ee-pp-in">{initials(p.name)}</span>
+    </div>
+  );
+}
+
+/** Accessible dialog for one participant. */
+export function PersonDialog({ t, p, i, onClose }: { t: Tradition; p: Participant; i: number; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    box.current?.querySelector<HTMLElement>('button')?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'Tab' && box.current) {
+        const f = box.current.querySelectorAll<HTMLElement>('button, a, video');
+        if (!f.length) return;
+        const first = f[0];
+        const last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      prev?.focus?.();
+    };
+  }, [onClose]);
+  return (
+    <div className={`ee-dialog-wrap is-${t.id}`} onClick={onClose}>
+      <div
+        ref={box}
+        className="ee-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ee-dialog-name"
+        onClick={(e) => e.stopPropagation()}
+        style={{ ['--acc' as string]: t.accent } as CSSProperties}
+      >
+        <button className="ee-dialog-x" onClick={onClose} aria-label="Close">
+          <X size={18} />
+        </button>
+        {t.id === 'whiteRoses' && (
+          <div className="ee-petals" aria-hidden="true">
+            {Array.from({ length: 7 }, (_, k) => (
+              <Petal key={k} className={`k${k}`} />
+            ))}
+          </div>
+        )}
+        <div className="ee-dialog-media">
+          {p.video ? (
+            <video src={p.video} poster={p.photo || undefined} controls playsInline preload="none" />
+          ) : (
+            <Portrait p={p} i={i} motif={<Butterfly tone="pearl" className="ee-pp-bf" />} />
+          )}
+        </div>
+        <p className="ee-caps">
+          {SINGULAR[t.id]} No. {no(i)}
+          {p.featured && ' · Featured'}
+        </p>
+        <h3 id="ee-dialog-name" className="ee-dialog-name">
+          {p.name}
+        </h3>
+        {p.nickname && <p className="ee-dialog-nick">“{p.nickname}”</p>}
+        {p.relation && <p className="ee-dialog-rel">{p.relation}</p>}
+        {p.message && <blockquote className="ee-dialog-msg">{p.message}</blockquote>}
+        {p.song && <p className="ee-dialog-song">♪ Dance song · {p.song}</p>}
+        {t.showAmounts && p.amount && <p className="ee-dialog-song">Blessing · {p.amount}</p>}
+      </div>
+    </div>
+  );
+}
+
+/** Header shared by every tradition (styled per chapter). */
+function Head({ t, art, count }: { t: Tradition; art?: ReactNode; count: number }) {
+  return (
+    <header className="ee-tr-head" data-reveal>
+      {art && <div className="ee-tr-art">{art}</div>}
+      <div className="ee-tr-words">
+        <p className="ee-caps ee-tr-chapter">
+          {t.chapter} · {t.name}
+        </p>
+        <h2 className="ee-tr-title" data-perch>
+          {t.title}
+        </h2>
+        <p className="ee-tr-sub">{t.subtitle}</p>
+        {t.description && <p className="ee-tr-desc">{t.description}</p>}
+        <p className="ee-caps ee-tr-count">
+          {count} {count === 1 ? 'participant' : 'participants'}
+        </p>
+      </div>
+    </header>
+  );
+}
+
+/** Plain, screen-reader-friendly list of a tradition's participants. */
+function ListView({ t, people, onPick }: { t: Tradition; people: Participant[]; onPick: (i: number) => void }) {
+  return (
+    <details className="ee-listview">
+      <summary>
+        <List size={14} /> View as a list
+      </summary>
+      <ol>
+        {people.map((p, i) => (
+          <li key={p.id}>
+            <button onClick={() => onPick(i)}>
+              <span className="ee-lv-no">{no(i)}</span>
+              <span className="ee-lv-name">{p.name}</span>
+              {p.relation && <span className="ee-lv-rel">{p.relation}</span>}
+            </button>
+          </li>
+        ))}
+      </ol>
+      <p className="sr-only">{t.title}: {people.length} participants.</p>
+    </details>
+  );
+}
+
+/** The selected participant, shown inline under an interactive composition. */
+function Spotlight({ t, p, i, onMore, children }: { t: Tradition; p: Participant | null; i: number; onMore: () => void; children?: ReactNode }) {
+  return (
+    <div className="ee-spot" aria-live="polite">
+      {p ? (
+        <div className="ee-spot-card" key={p.id}>
+          {children}
+          <p className="ee-caps">
+            {SINGULAR[t.id]} No. {no(i)}
+          </p>
+          <p className="ee-spot-name">{p.name}</p>
+          {p.relation && <p className="ee-spot-rel">{p.relation}</p>}
+          {p.message && <p className="ee-spot-msg">“{p.message}”</p>}
+          <button className="ee-link" onClick={onMore}>
+            View details
+          </button>
+        </div>
+      ) : (
+        <p className="ee-spot-hint">Choose one to reveal who it belongs to.</p>
+      )}
+    </div>
+  );
+}
+
+function useDialog() {
+  const [open, setOpen] = useState<number | null>(null);
+  return { open, show: setOpen, close: () => setOpen(null) };
+}
+
+function Shell({ t, children, className = '' }: { t: Tradition; children: ReactNode; className?: string }) {
+  return (
+    <section id={`ee-${t.id}`} className={`ee-sec ee-tr is-${t.id} ${className}`} data-chapter={t.title} style={{ ['--acc' as string]: t.accent } as CSSProperties}>
+      {t.backgroundVideo ? (
+        <video className="ee-tr-bg" src={t.backgroundVideo} muted loop playsInline autoPlay preload="none" aria-hidden="true" data-pause-offscreen />
+      ) : t.background ? (
+        <img className="ee-tr-bg" src={t.background} alt="" loading="lazy" aria-hidden="true" />
+      ) : null}
+      <div className="ee-tr-inner">{children}</div>
+    </section>
+  );
+}
+
+function YouBadge({ t }: { t: Tradition }) {
+  const i = guestSlot(t);
+  if (i < 0) return null;
+  return (
+    <p className="ee-you" data-reveal>
+      <Butterfly tone="gold" flap className="ee-you-bf" /> You are {SINGULAR[t.id]} No. {no(i)} — you have a special place in her fairytale.
+    </p>
+  );
+}
+
+// ── I. Roses — editorial portrait carousel ──────────────────────────────────
+
+export function Roses({ t }: { t: Tradition }) {
+  const people = useMemo(() => visiblePeople(t), [t]);
+  const track = useRef<HTMLDivElement>(null);
+  const [all, setAll] = useState(false);
+  const d = useDialog();
+  const me = guestSlot(t);
+  const scroll = (dir: number) => {
+    const el = track.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>('.ee-rcard');
+    el.scrollBy({ left: dir * ((card?.offsetWidth ?? 200) + 16) * 2, behavior: 'smooth' });
+  };
+  return (
+    <Shell t={t}>
+      <Head t={t} count={people.length} art={<Rose />} />
+      <YouBadge t={t} />
+      <div className="ee-rose-nav">
+        {!all && (
+          <>
+            <button onClick={() => scroll(-1)} aria-label="Previous roses">
+              <ChevronLeft size={18} />
+            </button>
+            <button onClick={() => scroll(1)} aria-label="Next roses">
+              <ChevronRight size={18} />
+            </button>
+          </>
+        )}
+        <button className="ee-link" onClick={() => setAll((v) => !v)} aria-expanded={all}>
+          {all ? 'Show as a carousel' : `View all ${people.length}`}
+        </button>
+      </div>
+      <div ref={track} className={`ee-rtrack ${all ? 'is-all' : ''}`} role="list">
+        {people.map((p, i) => (
+          <button
+            key={p.id}
+            role="listitem"
+            className={`ee-rcard ${p.featured ? 'is-featured' : ''} ${i === me ? 'is-you' : ''}`}
+            onClick={() => d.show(i)}
+            style={{ ['--k' as string]: i } as CSSProperties}
+          >
+            <Portrait p={p} i={i} motif={<Petal className="ee-pp-petal" />} />
+            <span className="ee-rcard-no">No. {no(i)}</span>
+            <span className="ee-rcard-name">
+              <Petal /> {p.name}
+            </span>
+            {p.relation && <span className="ee-rcard-rel">{p.relation}</span>}
+          </button>
+        ))}
+      </div>
+      {d.open !== null && <PersonDialog t={t} p={people[d.open]} i={d.open} onClose={d.close} />}
+    </Shell>
+  );
+}
+
+// ── II. White roses — arched pearl portraits ────────────────────────────────
+
+export function WhiteRoses({ t }: { t: Tradition }) {
+  const people = useMemo(() => visiblePeople(t), [t]);
+  const d = useDialog();
+  const me = guestSlot(t);
+  return (
+    <Shell t={t}>
+      <Head t={t} count={people.length} art={<Rose white />} />
+      <YouBadge t={t} />
+      <ul className="ee-arches">
+        {people.map((p, i) => (
+          <li key={p.id} data-reveal style={{ ['--k' as string]: i % 6 } as CSSProperties}>
+            <button className={`ee-arch ${i === me ? 'is-you' : ''}`} onClick={() => d.show(i)}>
+              <Portrait p={p} i={i} />
+              <span className="ee-arch-name">{p.name}</span>
+              {p.relation && <span className="ee-arch-rel">{p.relation}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {d.open !== null && <PersonDialog t={t} p={people[d.open]} i={d.open} onClose={d.close} />}
+    </Shell>
+  );
+}
+
+// ── III. Candles — a constellation of wishes ────────────────────────────────
+
+/** Gentle constellation positions (percent) for n candles. */
+function constellation(n: number): [number, number][] {
+  const cols = Math.min(6, Math.max(3, Math.ceil(n / 3)));
+  const rows = Math.ceil(n / cols);
+  return Array.from({ length: n }, (_, i) => {
+    const r = Math.floor(i / cols);
+    const c = i % cols;
+    const inRow = Math.min(cols, n - r * cols);
+    const x = 8 + ((c + 0.5) / inRow) * 84 + (r % 2 ? 3 : -3);
+    const y = 6 + (r / Math.max(1, rows - 1 || 1)) * 52 + Math.sin(c * 1.7 + r) * 4;
+    return [x, rows === 1 ? 40 : y];
+  });
+}
+
+const LIT_KEY = 'ee-candles-lit';
+
+export function Candles({ t }: { t: Tradition }) {
+  const people = useMemo(() => visiblePeople(t), [t]);
+  const pos = useMemo(() => constellation(people.length), [people.length]);
+  const [lit, setLit] = useState<Set<number>>(() => {
+    try {
+      return new Set(JSON.parse(sessionStorage.getItem(LIT_KEY) || '[]') as number[]);
+    } catch {
+      return new Set();
+    }
+  });
+  const [sel, setSel] = useState<number | null>(null);
+  const [stars, setStars] = useState<{ id: number; x: number }[]>([]);
+  const d = useDialog();
+  const me = guestSlot(t);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(LIT_KEY, JSON.stringify([...lit]));
+    } catch {
+      /* private mode */
+    }
+  }, [lit]);
+
+  const light = (i: number, quiet = false) => {
+    setLit((s) => new Set(s).add(i));
+    setStars((s) => [...s.slice(-24), { id: Date.now() + i, x: pos[i][0] }]);
+    if (!quiet) {
+      setSel(i);
+      chime('light');
+    }
+  };
+  const all = () => {
+    people.forEach((_, i) => timers.current.push(window.setTimeout(() => light(i, true), i * 180)));
+    timers.current.push(window.setTimeout(() => chime('done'), people.length * 180));
+  };
+  const litList = [...lit].filter((i) => i < people.length).sort((a, b) => a - b);
+
+  return (
+    <Shell t={t}>
+      <Head t={t} count={people.length} art={<Candle lit height={0.9} />} />
+      <YouBadge t={t} />
+      <div className="ee-sky" role="group" aria-label={`${t.title} — tap a candle to light it`}>
+        {stars.map((s) => (
+          <span key={s.id} className="ee-rising-star" style={{ left: `${s.x}%` }} aria-hidden="true" />
+        ))}
+        <svg className="ee-const-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {litList.slice(1).map((i, k) => {
+            const a = pos[litList[k]];
+            const b = pos[i];
+            return <line key={i} x1={a[0]} y1={a[1] + 6} x2={b[0]} y2={b[1] + 6} />;
+          })}
+        </svg>
+        {people.map((p, i) => (
+          <button
+            key={p.id}
+            className={`ee-cand ${lit.has(i) ? 'is-lit' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
+            style={{ left: `${pos[i][0]}%`, top: `${pos[i][1]}%` }}
+            onClick={() => light(i)}
+            aria-pressed={lit.has(i)}
+            aria-label={`Candle ${i + 1}: ${p.name}`}
+          >
+            <Candle lit={lit.has(i)} height={0.7 + ((i * 7) % 4) * 0.1} />
+            <span className="ee-cand-name">{p.name.split(' ')[0]}</span>
+          </button>
+        ))}
+      </div>
+      <div className="ee-tr-actions">
+        <button className="ee-btn is-glow" onClick={all} disabled={lit.size >= people.length}>
+          Illuminate all wishes
+        </button>
+      </div>
+      <Spotlight t={t} p={sel !== null ? people[sel] : null} i={sel ?? 0} onMore={() => sel !== null && d.show(sel)} />
+      <ListView t={t} people={people} onPick={(i) => d.show(i)} />
+      {d.open !== null && <PersonDialog t={t} p={people[d.open]} i={d.open} onClose={d.close} />}
+    </Shell>
+  );
+}
+
+// ── IV. Balloons — the sky of dreams ────────────────────────────────────────
+
+export function Balloons({ t }: { t: Tradition }) {
+  const people = useMemo(() => visiblePeople(t), [t]);
+  const [up, setUp] = useState<Set<number>>(new Set());
+  const [sel, setSel] = useState<number | null>(null);
+  const [released, setReleased] = useState(false);
+  const d = useDialog();
+  const me = guestSlot(t);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const pick = (i: number) => {
+    setUp((s) => new Set(s).add(i));
+    setSel(i);
+    chime('rise');
+  };
+  const release = () => {
+    setReleased(true);
+    chime('done');
+    timers.current.push(window.setTimeout(() => setReleased(false), 5200));
+  };
+  return (
+    <Shell t={t}>
+      <div className="ee-clouds" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+      <Head t={t} count={people.length} art={<Balloon hue={2} />} />
+      <YouBadge t={t} />
+      <div className={`ee-bal-field ${released ? 'is-released' : ''}`} role="group" aria-label={`${t.title} — tap a balloon`}>
+        {people.map((p, i) => (
+          <button
+            key={p.id}
+            className={`ee-bal ${up.has(i) ? 'is-up' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
+            style={{ ['--k' as string]: i, ['--sway' as string]: `${(i % 5) * 0.6}s` } as CSSProperties}
+            onClick={() => pick(i)}
+            aria-label={`Balloon ${i + 1}: ${p.name}`}
+          >
+            <Balloon hue={i} />
+            {sel === i && <Butterfly tone="blush" flap className="ee-bal-bf" />}
+          </button>
+        ))}
+      </div>
+      <div className="ee-tr-actions">
+        <button className="ee-btn" onClick={release} disabled={released}>
+          Release the dreams
+        </button>
+      </div>
+      <Spotlight t={t} p={sel !== null ? people[sel] : null} i={sel ?? 0} onMore={() => sel !== null && d.show(sel)} />
+      <ListView t={t} people={people} onPick={(i) => d.show(i)} />
+      {d.open !== null && <PersonDialog t={t} p={people[d.open]} i={d.open} onClose={d.close} />}
+    </Shell>
+  );
+}
+
+// ── V. Blue bills — sapphire envelopes ──────────────────────────────────────
+
+function BlessingCard({ t, p, i, gold, onMore }: { t: Tradition; p: Participant; i: number; gold?: boolean; onMore: () => void }) {
+  return (
+    <div className={`ee-blessing ${gold ? 'is-gold' : ''}`} key={p.id}>
+      {gold && <Butterfly tone="gold" className="ee-blessing-bf" />}
+      <div className="ee-blessing-card">
+        {p.photo && <img src={p.photo} alt="" loading="lazy" className="ee-blessing-photo" />}
+        <p className="ee-caps">
+          {SINGULAR[t.id]} No. {no(i)}
+        </p>
+        <p className="ee-blessing-name">{p.name}</p>
+        {p.relation && <p className="ee-spot-rel">{p.relation}</p>}
+        {p.message && <p className="ee-spot-msg">“{p.message}”</p>}
+        {t.showAmounts && p.amount && <p className="ee-dialog-song">{p.amount}</p>}
+        <button className="ee-link" onClick={onMore}>
+          View details
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function BlueBills({ t }: { t: Tradition }) {
+  const people = useMemo(() => visiblePeople(t), [t]);
+  const [opened, setOpened] = useState<Set<number>>(new Set());
+  const [sel, setSel] = useState<number | null>(null);
+  const d = useDialog();
+  const me = guestSlot(t);
+  const pick = (i: number) => {
+    setOpened((s) => new Set(s).add(i));
+    setSel(i);
+    chime('open');
+  };
+  return (
+    <Shell t={t}>
+      <Head t={t} count={people.length} art={<Envelope no={18} />} />
+      <YouBadge t={t} />
+      <div className="ee-stage" aria-live="polite">
+        {sel !== null ? (
+          <BlessingCard t={t} p={people[sel]} i={sel} onMore={() => d.show(sel)} />
+        ) : (
+          <p className="ee-spot-hint">Open an envelope to read its blessing.</p>
+        )}
+      </div>
+      <div className="ee-envs" role="group" aria-label={`${t.title} — open an envelope`}>
+        {people.map((p, i) => (
+          <button
+            key={p.id}
+            className={`ee-envbtn ${opened.has(i) ? 'is-open' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
+            onClick={() => pick(i)}
+            aria-label={`Envelope ${i + 1}: ${p.name}`}
+          >
+            <Envelope no={i + 1} />
+            <span className="ee-envbtn-name">{p.name}</span>
+          </button>
+        ))}
+      </div>
+      <ListView t={t} people={people} onPick={(i) => d.show(i)} />
+      {d.open !== null && <PersonDialog t={t} p={people[d.open]} i={d.open} onClose={d.close} />}
+    </Shell>
+  );
+}
+
+// ── VI. Bills — golden keepsakes ────────────────────────────────────────────
+
+export function Bills({ t }: { t: Tradition }) {
+  const people = useMemo(() => visiblePeople(t), [t]);
+  const [opened, setOpened] = useState<Set<number>>(new Set());
+  const [sel, setSel] = useState<number | null>(null);
+  const d = useDialog();
+  const me = guestSlot(t);
+  const pick = (i: number) => {
+    setOpened((s) => new Set(s).add(i));
+    setSel(i);
+    chime('open');
+  };
+  return (
+    <Shell t={t}>
+      <Head t={t} count={people.length} art={<GiftCard no={18} />} />
+      <YouBadge t={t} />
+      <div className="ee-gifts" role="group" aria-label={`${t.title} — untie a keepsake`}>
+        {people.map((p, i) => (
+          <button
+            key={p.id}
+            className={`ee-giftbtn ${opened.has(i) ? 'is-open' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
+            onClick={() => pick(i)}
+            aria-label={`Keepsake ${i + 1}: ${p.name}`}
+          >
+            <GiftCard no={i + 1} />
+            <span className="ee-envbtn-name">{p.name}</span>
+          </button>
+        ))}
+      </div>
+      <div className="ee-stage" aria-live="polite">
+        {sel !== null ? (
+          <BlessingCard t={t} p={people[sel]} i={sel} gold onMore={() => d.show(sel)} />
+        ) : (
+          <p className="ee-spot-hint">Untie a ribbon to reveal a blessing.</p>
+        )}
+      </div>
+      <ListView t={t} people={people} onPick={(i) => d.show(i)} />
+      {d.open !== null && <PersonDialog t={t} p={people[d.open]} i={d.open} onClose={d.close} />}
+    </Shell>
+  );
+}
+
+// ── VII. Toasts — crystal glasses ───────────────────────────────────────────
+
+export function Toasts({ t }: { t: Tradition }) {
+  const people = useMemo(() => visiblePeople(t), [t]);
+  const [lit, setLit] = useState<Set<number>>(new Set());
+  const [sel, setSel] = useState<number | null>(null);
+  const d = useDialog();
+  const me = guestSlot(t);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const pick = (i: number) => {
+    setLit((s) => new Set(s).add(i));
+    setSel(i);
+    chime('toast');
+  };
+  const raise = () => {
+    chime('toast');
+    const keep = sel;
+    people.forEach((_, i) => timers.current.push(window.setTimeout(() => setLit((s) => new Set(s).add(i)), i * 90)));
+    // the glasses dim again after the toast, except the one the guest chose
+    timers.current.push(window.setTimeout(() => setLit(new Set(keep !== null ? [keep] : [])), 2600 + people.length * 90));
+  };
+  return (
+    <Shell t={t}>
+      <Head t={t} count={people.length} art={<Glass />} />
+      <YouBadge t={t} />
+      <div className="ee-glasses" role="group" aria-label={`${t.title} — choose a glass`}>
+        {people.map((p, i) => (
+          <button
+            key={p.id}
+            className={`ee-glassbtn ${lit.has(i) ? 'is-lit' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
+            onClick={() => pick(i)}
+            aria-label={`Glass ${i + 1}: ${p.name}`}
+            style={{ ['--k' as string]: i } as CSSProperties}
+          >
+            <Glass />
+            <span className="ee-glass-no">{no(i)}</span>
+          </button>
+        ))}
+      </div>
+      <div className="ee-tr-actions">
+        <button className="ee-btn is-glow" onClick={raise}>
+          Raise a toast
+        </button>
+      </div>
+      <Spotlight t={t} p={sel !== null ? people[sel] : null} i={sel ?? 0} onMore={() => sel !== null && d.show(sel)} />
+      <ListView t={t} people={people} onPick={(i) => d.show(i)} />
+      {d.open !== null && <PersonDialog t={t} p={people[d.open]} i={d.open} onClose={d.close} />}
+    </Shell>
+  );
+}
+
+export const TRADITION_VIEWS: Record<Tradition['id'], (p: { t: Tradition }) => JSX.Element> = {
+  roses: Roses,
+  whiteRoses: WhiteRoses,
+  candles: Candles,
+  balloons: Balloons,
+  blueBills: BlueBills,
+  bills: Bills,
+  toasts: Toasts,
+};

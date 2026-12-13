@@ -13,7 +13,8 @@ import type { InvitationConfig } from '../../invitation/config/invitation';
 import { usePageTitle } from '../../site/ui';
 import { AccountShell, Button, ErrorNote, Field, Input, InvitationBadge, Spinner, errMsg, must, previewUrl, rpc, siteUrl, toast, useAction, useLoad, type Invitation, type Order } from '../kit';
 import { BuilderCtx, isSampleMedia, setIn } from './fields';
-import { SECTIONS, checklist, clearSampleMedia, countSampleMedia, derive } from './sections';
+import { SECTIONS as WEDDING_SECTIONS, checklist, clearSampleMedia, countSampleMedia, derive } from './sections';
+import { DEBUT_SECTIONS, debutChecklist } from './debutSections';
 
 type Obj = Record<string, unknown>;
 type Loaded = Invitation & { order: Order };
@@ -36,6 +37,7 @@ export default function BuilderPage({ staff = false }: { staff?: boolean }) {
 function Editor({ inv, staff, reload }: { inv: Loaded; staff: boolean; reload: () => void }) {
   const template = findTemplate(inv.template_slug);
   const sample = template?.sample;
+  const SECTIONS = template?.layout === 'debut' ? DEBUT_SECTIONS : WEDDING_SECTIONS;
   const [params, setParams] = useSearchParams();
   const section = params.get('s') || SECTIONS[0].id;
   const [value, setValue] = useState<InvitationConfig>(() => derive(deepMerge(sample!, inv.draft_config ?? inv.config ?? {})));
@@ -115,7 +117,7 @@ function Editor({ inv, staff, reload }: { inv: Loaded; staff: boolean; reload: (
               </Link>
               <div className="min-w-0">
                 <p className="truncate font-serif text-[19px] leading-tight text-olive">
-                  {value.couple.one.first} &amp; {value.couple.two.first}
+                  {value.couple.two.first ? `${value.couple.one.first} & ${value.couple.two.first}` : value.couple.one.first}
                 </p>
                 <p className="flex items-center gap-2 font-caps text-[9.5px] uppercase tracking-[0.16em] text-ink/50">
                   {template.name} · {inv.order.order_no} <InvitationBadge s={inv.status} />
@@ -312,7 +314,7 @@ function Review({
   readOnly: boolean;
 }) {
   const sampleMedia = useMemo(() => countSampleMedia(value, isSampleMedia), [value]);
-  const checks = checklist(value, sample, sampleMedia);
+  const checks = findTemplate(inv.template_slug)?.layout === 'debut' ? debutChecklist(value, sample) : checklist(value, sample, sampleMedia);
   const missing = checks.filter((c) => c.required && !c.ok);
   const { busy, run } = useAction();
   const [slug, setSlug] = useState(inv.slug);

@@ -97,7 +97,7 @@ function OrdersHome() {
             const t = inv ? findTemplate(inv.template_slug) : undefined;
             const step = nextStep(o, inv);
             const couple = (inv?.draft_config ?? inv?.config) as { couple?: { one?: { first?: string }; two?: { first?: string } } } | undefined;
-            const names = couple?.couple?.one?.first && couple?.couple?.two?.first ? `${couple.couple.one.first} & ${couple.couple.two.first}` : null;
+            const names = couple?.couple?.one?.first ? (couple.couple.two?.first ? `${couple.couple.one.first} & ${couple.couple.two.first}` : couple.couple.one.first) : null;
             return (
               <li key={o.id} className="flex gap-4 overflow-hidden rounded-[12px] border border-olive/10 bg-white/85 p-4 shadow-[0_12px_30px_-24px_rgba(60,50,30,.6)]">
                 {t && <img src={img(t.preview)} alt="" className="h-[150px] w-[92px] shrink-0 rounded-[6px] object-cover object-top shadow-md" />}
@@ -142,7 +142,7 @@ function OrderView() {
   const inv = one(data.invitation);
   const base = `/dashboard/orders/${id}`;
   const cfg = (inv?.draft_config ?? inv?.config ?? {}) as { couple?: { one?: { first?: string }; two?: { first?: string } } };
-  const names = cfg.couple?.one?.first && cfg.couple?.two?.first ? `${cfg.couple.one.first} & ${cfg.couple.two.first}` : 'Our wedding';
+  const names = cfg.couple?.one?.first ? (cfg.couple.two?.first ? `${cfg.couple.one.first} & ${cfg.couple.two.first}` : cfg.couple.one.first) : 'Our invitation';
 
   const tabs = [
     { to: base, label: 'Overview', end: true },

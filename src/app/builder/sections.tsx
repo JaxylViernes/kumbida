@@ -46,6 +46,10 @@ export function derive(c: InvitationConfig): InvitationConfig {
   if (one && two) {
     set('couple.initials', [one[0].toUpperCase(), two[0].toUpperCase()]);
     set('calendar.eventTitle', `Wedding of ${one} & ${two}`);
+  } else if (one && !two && 'debut' in c) {
+    // single-celebrant designs (debut)
+    set('couple.initials', [one[0].toUpperCase(), '']);
+    set('calendar.eventTitle', `${one}’s Debut`);
   }
   const { date, time } = splitIso(c.wedding.iso);
   if (date) {

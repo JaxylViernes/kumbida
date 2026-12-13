@@ -51,7 +51,7 @@ export default function OrderAdmin() {
   const inv = one(data.invitation);
   const base = `/admin/orders/${id}`;
   const cfg = (inv?.draft_config ?? inv?.config ?? {}) as { couple?: { one?: { first?: string }; two?: { first?: string } } };
-  const names = cfg.couple?.one?.first ? `${cfg.couple.one.first} & ${cfg.couple.two?.first ?? ''}` : data.customer?.full_name || data.customer?.email || data.order_no;
+  const names = cfg.couple?.one?.first ? (cfg.couple.two?.first ? `${cfg.couple.one.first} & ${cfg.couple.two.first}` : cfg.couple.one.first) : data.customer?.full_name || data.customer?.email || data.order_no;
 
   return (
     <>
