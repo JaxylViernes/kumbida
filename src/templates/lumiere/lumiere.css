@@ -1,5 +1,6 @@
 /* ═══ LUMIÈRE — a laser-cut gatefold ═════════════════════════════════════ */
 .lm-root {
+  font-size: 15px;
   --navy: #18213f;
   --navy-d: #0f1530;
   --gold: #c9a45c;
@@ -525,7 +526,7 @@
 }
 .lm-for {
   font-family: 'Parisienne', cursive;
-  font-size: 17px;
+  font-size: 15px;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -616,7 +617,7 @@
   margin: 0;
   font-family: 'Marcellus', serif;
   font-weight: 400;
-  font-size: clamp(30px, 8.6vw, 40px);
+  font-size: clamp(26px, 7.5vw, 35px);
   line-height: 1.08;
   letter-spacing: 0.04em;
 }
@@ -629,19 +630,19 @@
 }
 .lm-lead {
   margin: 0;
-  font-size: 20px;
+  font-size: 17.5px;
   font-style: italic;
   line-height: 1.45;
 }
 .lm-body {
   margin: 0;
-  font-size: 17px;
+  font-size: 15px;
   line-height: 1.55;
 }
 .lm-note {
   margin: 0;
   font-family: 'Parisienne', cursive;
-  font-size: 22px;
+  font-size: 19px;
   color: var(--gold);
 }
 .lm-rule {
@@ -724,7 +725,7 @@
 .lm-arches b {
   font-family: 'Marcellus', serif;
   font-weight: 400;
-  font-size: 30px;
+  font-size: 26px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -776,7 +777,7 @@
   margin: 4px 0 6px;
   font-family: 'Marcellus', serif;
   font-weight: 400;
-  font-size: 23px;
+  font-size: 20px;
   color: var(--gold-l);
 }
 .lm-story .lm-caps {
@@ -785,7 +786,7 @@
 }
 .lm-story .lm-body {
   color: rgb(239 226 196 / 0.85);
-  font-size: 16.5px;
+  font-size: 14.5px;
 }
 .lm-window {
   position: relative;
@@ -857,11 +858,11 @@
   margin: 2px 0;
   font-family: 'Marcellus', serif;
   font-weight: 400;
-  font-size: 21px;
+  font-size: 18.5px;
   color: var(--gold-l);
 }
 .lm-venue .lm-body {
-  font-size: 15px;
+  font-size: 13px;
   color: rgb(239 226 196 / 0.8);
 }
 .lm-venue-icon {
@@ -888,7 +889,7 @@
   padding: 9px 4px;
   border-bottom: 1px dashed rgb(201 164 92 / 0.35);
   text-align: left;
-  font-size: 16px;
+  font-size: 14px;
 }
 
 /* people */
@@ -908,12 +909,12 @@
 }
 .lm-name {
   margin: 2px 0;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.35;
 }
 .lm-honor .lm-name {
   font-family: 'Marcellus', serif;
-  font-size: 17px;
+  font-size: 15px;
   color: var(--gold-l);
 }
 .lm-sponsors {
@@ -926,7 +927,7 @@
   margin: 0;
   display: grid;
   grid-template-columns: 1fr 22px 1fr;
-  font-size: 15.5px;
+  font-size: 13.5px;
 }
 .lm-sponsors span:first-child {
   text-align: right;
@@ -991,7 +992,7 @@
   background: transparent;
   padding: 8px 2px;
   font-family: 'Cormorant Garamond', serif;
-  font-size: 20px;
+  font-size: 17.5px;
   color: inherit;
   resize: none;
   border-radius: 0;
@@ -1009,7 +1010,7 @@
 }
 .lm-form em {
   font-style: normal;
-  font-size: 14px;
+  font-size: 12px;
   color: #c0503f;
 }
 .lm-insert.is-navy .lm-form em {
@@ -1027,7 +1028,7 @@
   background: transparent;
   font-family: 'Cormorant Garamond', serif;
   font-style: italic;
-  font-size: 17px;
+  font-size: 15px;
   color: inherit;
 }
 .lm-choice [aria-checked='true'],
@@ -1169,7 +1170,7 @@
 .lm-farewell-names {
   margin: 0;
   font-family: 'Marcellus', serif;
-  font-size: 34px;
+  font-size: 29.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--gold-l);
@@ -1679,5 +1680,242 @@
   .lm-venue {
     transition: opacity 0.6s ease !important;
     transform: none !important;
+  }
+}
+
+/* ═══ Gallery: prints on the string lights, a film in the arch ══════════ */
+.lm-gallery {
+  width: min(94vw, 520px);
+  margin: 40px auto 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  color: #efe2c4;
+}
+.lm-gallery .lm-rule {
+  width: 120px;
+  color: #c9a45c;
+  margin-bottom: 4px;
+}
+.lm-line {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-bottom: 15%; /* the wire's own height */
+  margin-bottom: min(41vw, 205px); /* room for the prints hanging below */
+}
+.lm-wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lm-wire path {
+  fill: none;
+  stroke: #5a4a2c;
+  stroke-width: 1.1;
+  vector-effect: non-scaling-stroke;
+}
+.lm-wire-bulb {
+  position: absolute;
+  width: 7px;
+  height: 9px;
+  margin: 1px 0 0 -3.5px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 50% 40%, #fffbe8, #ffd98a 45%, #e8a84a);
+  box-shadow:
+    0 0 10px 3px rgb(255 205 120 / 0.55),
+    0 0 26px 8px rgb(255 190 90 / 0.18);
+  animation: lm-bulb 3.4s ease-in-out infinite;
+  animation-delay: calc(var(--k, 0) * -0.7s);
+}
+.lm-wire-bulb:nth-child(3n) {
+  animation-duration: 4.1s;
+}
+@keyframes lm-bulb {
+  50% {
+    opacity: 0.72;
+  }
+}
+.lm-print {
+  position: absolute;
+  z-index: 1;
+  width: 29%;
+  margin: -2px 0 0 -14.5%;
+  padding: 6px 6px 22px;
+  border: 0;
+  background: #f7f0e1;
+  box-shadow:
+    0 14px 26px -12px rgb(0 0 0 / 0.75),
+    0 2px 4px rgb(0 0 0 / 0.25);
+  transform-origin: 50% 0;
+  transform: rotate(var(--r));
+  cursor: zoom-in;
+  /* hangs, then sways in the evening air */
+  opacity: 0;
+  translate: 0 -24px;
+  transition:
+    opacity 0.7s ease,
+    translate 1.1s cubic-bezier(0.25, 1.6, 0.4, 1);
+  transition-delay: calc(var(--k) % 3 * 0.14s + 0.1s);
+}
+.lm-line.is-in .lm-print {
+  opacity: 1;
+  translate: 0 0;
+  animation: lm-sway 6s ease-in-out infinite;
+  animation-delay: calc(var(--k) * -1.3s);
+}
+@keyframes lm-sway {
+  50% {
+    transform: rotate(calc(var(--r) * -0.6));
+  }
+}
+.lm-print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  filter: sepia(0.18) saturate(0.92) brightness(0.97);
+}
+.lm-print::after {
+  /* warm light falling on the print from the bulbs above */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 70% at 50% -10%, rgb(255 214 150 / 0.28), transparent 60%);
+  pointer-events: none;
+}
+.lm-print-cap {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: 'Parisienne', cursive;
+  font-size: 12.5px;
+  line-height: 1.2;
+  color: #5a4a2c;
+}
+.lm-peg {
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  width: 6px;
+  height: 15px;
+  margin-left: -3px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #a8823c, #f3dc9e 45%, #9c7634);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.4);
+}
+.lm-print:focus-visible {
+  outline: 1px solid #f3dc9e;
+  outline-offset: 4px;
+}
+
+.lm-cinema {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(66vw, 300px);
+  margin: 10px 0 0;
+}
+.lm-arch {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50% 50% 3px 3px / 38% 38% 3px 3px;
+  background: #0b1022;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px #c9a45c,
+    0 0 0 6px #121a33,
+    0 0 0 7px rgb(201 164 92 / 0.55),
+    0 30px 70px -20px rgb(255 190 110 / 0.35),
+    0 30px 60px -30px rgb(0 0 0 / 0.9);
+}
+.lm-arch video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.15) saturate(0.95);
+}
+.lm-arch-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(18 26 51 / 0.1), transparent 35%, rgb(18 26 51 / 0.55)),
+    radial-gradient(80% 50% at 50% 100%, rgb(255 200 120 / 0.25), transparent 70%);
+  pointer-events: none;
+}
+.lm-play {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  border: 1px solid rgb(243 220 158 / 0.8);
+  border-radius: 50%;
+  background: rgb(18 26 51 / 0.45);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.lm-play::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 1px solid rgb(243 220 158 / 0.35);
+  border-radius: 50%;
+  animation: lm-ring 2.6s ease-out infinite;
+}
+@keyframes lm-ring {
+  from {
+    transform: scale(0.85);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+.lm-play svg {
+  width: 18px;
+  margin-left: 3px;
+  fill: #f3dc9e;
+}
+.lm-cinema figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lm-cinema .lm-body {
+  max-width: 280px;
+  font-style: italic;
+  opacity: 0.8;
+}
+.lm-lb {
+  --lb-bg: rgb(9 11 19 / 0.95);
+  --lb-ink: #efe2c4;
+  --lb-accent: #e6c983;
+  --lb-serif: 'Cormorant Garamond', Georgia, serif;
+  --lb-caps: 'Marcellus', serif;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lm-line.is-in .lm-print,
+  .lm-wire-bulb,
+  .lm-play::before {
+    animation: none;
   }
 }

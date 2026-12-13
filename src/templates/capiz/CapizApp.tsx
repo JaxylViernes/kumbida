@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, MapPin, Music2, Pause } from 'lucide-react';
 import {
   downloadIcs,
+  gallery,
   googleCalendarUrl,
   greeting,
   invitation as inv,
@@ -20,6 +21,7 @@ import {
   useGuestbook,
   useRsvp,
 } from '../../invitation/kit';
+import { Lightbox } from '../../invitation/stationery';
 import './capiz.css';
 
 // ── Ornaments ───────────────────────────────────────────────────────────────
@@ -463,6 +465,74 @@ function Story({ active }: { active: boolean }) {
   );
 }
 
+/**
+ * Mga Larawan: photos set into a capiz window. Each pearly shell pane slides
+ * aside, one after another, to show a photo behind it; tap to look closer.
+ */
+function Larawan({ active }: { active: boolean }) {
+  const { photos } = useMemo(gallery, []);
+  const [open, setOpen] = useState<number | null>(null);
+  const shown = photos.slice(0, 6);
+  const cols = shown.length <= 2 ? shown.length : 2;
+  return (
+    <Card title="Mga Larawan" tight>
+      <p className="cz-caps cz-sub">mga sandaling iniingatan</p>
+      <div className={`cz-lattice${active ? ' is-on' : ''}`} style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+        {shown.map((p, i) => (
+          <button key={p.src} type="button" className="cz-photo-pane" style={{ ['--k' as string]: i, ['--d' as string]: i % 2 ? 1 : -1, ['--h' as string]: `${((i * 37) % 46) - 10}deg` }} onClick={() => setOpen(i)} aria-label={`Buksan: ${p.title}`}>
+            <img src={p.src} alt="" loading="lazy" draggable={false} />
+            <span className="cz-shell" aria-hidden="true" />
+            <span className="cz-photo-cap">{p.title}</span>
+          </button>
+        ))}
+      </div>
+      <p className="cz-caps cz-tap">pindutin ang larawan · tap a photo</p>
+      {open !== null && <Lightbox items={photos} start={open} onClose={() => setOpen(null)} className="cz-lb" />}
+    </Card>
+  );
+}
+
+/** Pelikula: the couple's film under a carved sunburst transom. */
+function Pelikula({ active }: { active: boolean }) {
+  const { film } = useMemo(gallery, []);
+  const [open, setOpen] = useState(false);
+  const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    if (active) v.play().catch(() => {});
+    else v.pause();
+  }, [active]);
+  if (!film) return null;
+  return (
+    <Card title="Pelikula" tight>
+      <p className="cz-caps cz-sub">{film.title}</p>
+      <button type="button" className="cz-cine" onClick={() => setOpen(true)} aria-label={`Panoorin: ${film.title}`}>
+        <svg viewBox="0 0 200 64" className="cz-transom" aria-hidden="true">
+          <path d="M4 62 A96 58 0 0 1 196 62 Z" className="cz-transom-glass" />
+          {Array.from({ length: 13 }, (_, i) => {
+            const a = Math.PI - (i / 12) * Math.PI;
+            return <path key={i} d={`M100 62 L${(100 + Math.cos(a) * 92).toFixed(1)} ${(62 - Math.sin(a) * 56).toFixed(1)}`} />;
+          })}
+          <path d="M4 62 A96 58 0 0 1 196 62" className="cz-transom-frame" />
+          <circle cx="100" cy="62" r="12" className="cz-transom-hub" />
+        </svg>
+        <span className="cz-cine-frame">
+          <video ref={video} src={film.video} poster={film.src} muted loop playsInline preload="none" />
+          <span className="cz-cine-play" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 7 L17 12 L9 17 Z" />
+            </svg>
+          </span>
+        </span>
+      </button>
+      {film.caption && <p className="cz-cine-cap">{film.caption}</p>}
+      <Garland count={7} />
+      {open && <Lightbox items={[film]} start={0} onClose={() => setOpen(false)} className="cz-lb" />}
+    </Card>
+  );
+}
+
 function Venue({ v }: { v: typeof inv.details.ceremony }) {
   return (
     <div className="cz-venue-block">
@@ -776,6 +846,8 @@ export default function CapizApp() {
     if (phase === 'before') list.push({ id: 'petsa', label: 'Petsa', el: (a) => <SaveTheDate active={a} /> });
     list.push(
       { id: 'kuwento', label: 'Kuwento', el: (a) => <Story active={a} /> },
+      ...(gallery().photos.length ? [{ id: 'larawan', label: 'Mga Larawan', el: (a: boolean) => <Larawan active={a} /> }] : []),
+      ...(gallery().film ? [{ id: 'pelikula', label: 'Pelikula', el: (a: boolean) => <Pelikula active={a} /> }] : []),
       { id: 'pagdiriwang', label: 'Pagdiriwang', el: () => <Details /> },
       { id: 'abay', label: 'Abay', el: () => <Entourage /> },
       { id: 'ninong', label: 'Ninong at Ninang', el: () => <Sponsors /> },

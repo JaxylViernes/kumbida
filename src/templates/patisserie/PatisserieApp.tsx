@@ -4,11 +4,12 @@
  * itself. Inside: the invitation on a scalloped card, a recipe-card love story,
  * the day as a dessert menu, macarons to bite, and an RSVP that plates a slice.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { MapPin, Music2, Pause } from 'lucide-react';
 import {
   downloadIcs,
+  gallery,
   googleCalendarUrl,
   guest,
   invitation as inv,
@@ -22,7 +23,7 @@ import {
   useReveal,
   useRsvp,
 } from '../../invitation/kit';
-import { Confetti, RibbonWrap } from '../../invitation/stationery';
+import { Confetti, Lightbox, RibbonWrap } from '../../invitation/stationery';
 import { Cake, Macaron, Slice } from './Cake';
 import './patisserie.css';
 
@@ -247,6 +248,103 @@ function Recipe() {
           ))}
         </ol>
       </div>
+    </Sec>
+  );
+}
+
+/** a scalloped paper doily (viewBox -50..50) */
+const DOILY = (() => {
+  let d = '';
+  const n = 28;
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * Math.PI * 2;
+    const a1 = ((i + 1) / n) * Math.PI * 2;
+    const am = (a0 + a1) / 2;
+    const p = (a: number, r: number) => `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
+    d += `${i ? 'L' : 'M'}${p(a0, 44)} Q${p(am, 52)} ${p(a1, 44)} `;
+  }
+  return d + 'Z';
+})();
+
+/**
+ * La Vitrine: the pâtisserie's glass display case. Each photo is a little
+ * cake on its own stand with a hand-lettered tent card; the film is served
+ * in a fluted tart frame. Tap anything to look closer.
+ */
+function Vitrine() {
+  const { photos, film } = useMemo(gallery, []);
+  const [open, setOpen] = useState<number | null>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const items = film ? [...photos, film] : photos;
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.5 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  if (!items.length) return null;
+  const shelves: typeof photos[] = [];
+  photos.forEach((p, i) => (i % 2 ? shelves[shelves.length - 1].push(p) : shelves.push([p])));
+  return (
+    <Sec id="vitrine" className="pt-vitrine">
+      <p className="pt-caps" data-reveal>
+        Fresh from the oven
+      </p>
+      <h2 className="pt-h" data-reveal>
+        La Vitrine
+      </h2>
+      {photos.length > 0 && (
+        <div className="pt-case" data-reveal>
+          <span className="pt-case-sign" aria-hidden="true">
+            Pâtisserie · {inv.couple.initials[0]}&amp;{inv.couple.initials[1]}
+          </span>
+          {shelves.map((row, r) => (
+            <div key={r} className="pt-shelf">
+              {row.map((p, i) => {
+                const k = r * 2 + i;
+                return (
+                  <button key={p.src} type="button" className="pt-cake-photo" style={{ ['--k' as string]: k }} onClick={() => setOpen(k)} aria-label={`Open photo: ${p.title}`}>
+                    <span className="pt-dome">
+                      <img src={p.src} alt="" loading="lazy" draggable={false} />
+                    </span>
+                    <span className="pt-stand" aria-hidden="true" />
+                    <span className="pt-tent">
+                      <small>No. {two(k + 1)}</small>
+                      {p.title}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+          <span className="pt-glass" aria-hidden="true" />
+        </div>
+      )}
+      {film && (
+        <figure className="pt-tart" data-reveal>
+          <button type="button" className="pt-tart-dish" onClick={() => setOpen(items.length - 1)} aria-label={`Play our film: ${film.title}`}>
+            <svg viewBox="-50 -50 100 100" className="pt-lace" aria-hidden="true">
+              <path d={DOILY} />
+              <circle r="40" className="pt-lace-holes" />
+            </svg>
+            <span className="pt-tart-film">
+              <video ref={video} src={film.video} poster={film.src} muted loop playsInline preload="none" />
+              <span className="pt-tart-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M9 7 L17 12 L9 17 Z" />
+                </svg>
+              </span>
+            </span>
+          </button>
+          <figcaption>
+            <span className="pt-caps">Now serving</span>
+            <span className="pt-tart-title">{film.title}</span>
+            {film.caption && <span className="pt-tart-cap">{film.caption}</span>}
+          </figcaption>
+        </figure>
+      )}
+      {open !== null && <Lightbox items={items} start={open} onClose={() => setOpen(null)} className="pt-lb" />}
     </Sec>
   );
 }
@@ -594,6 +692,7 @@ export default function PatisserieApp() {
         <InvitationCard />
         {phase === 'before' && <Timer active={timerOn} />}
         <Recipe />
+        <Vitrine />
         <Menu />
         <Bakers />
         <Macarons />

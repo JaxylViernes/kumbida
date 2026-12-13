@@ -156,3 +156,41 @@ export function useGuestbook() {
 
 /** Two-digit padding for countdowns and dates. */
 export const two = (n: number) => String(n).padStart(2, '0');
+
+// ── Photos & film ───────────────────────────────────────────────────────────
+
+/** One photo (and maybe a clip) for a gallery. */
+export interface Shot {
+  src: string;
+  title: string;
+  caption?: string;
+  /** a short clip; `src` is its poster */
+  video?: string;
+}
+
+/**
+ * Every photo and clip the couple added, gathered from their story (film
+ * strip, collage, chapters) and intro, without repeats. Layouts lay these out
+ * however suits them; `film` is the one clip to feature.
+ */
+export function gallery(): { photos: Shot[]; film: Shot | null } {
+  const s = invitation.story;
+  const seen = new Set<string>();
+  const photos: Shot[] = [];
+  const add = (x: Shot | null) => {
+    if (!x || !x.src || seen.has(x.src)) return;
+    seen.add(x.src);
+    photos.push(x);
+  };
+  s.film.forEach((f) => f.photo && !f.video && add({ src: f.photo, title: f.title, caption: f.caption }));
+  s.collage.forEach((c) => c.photo && add({ src: c.photo, title: c.caption }));
+  s.moments.forEach((m) => m.photo && add({ src: m.photo, title: m.title, caption: m.text }));
+  const clip = s.film.find((f) => f.video);
+  const intro = invitation.intro;
+  const film: Shot | null = clip
+    ? { src: clip.photo || intro.poster, title: clip.title, caption: clip.caption, video: clip.video }
+    : intro.enabled && intro.video
+      ? { src: intro.poster, title: intro.replayLabel || 'Our film', caption: intro.lines.join(' '), video: intro.video }
+      : null;
+  return { photos, film };
+}

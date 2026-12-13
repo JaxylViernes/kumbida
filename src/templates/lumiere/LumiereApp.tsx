@@ -11,6 +11,7 @@ import type { ReactNode } from 'react';
 import { MapPin, Music2, Pause } from 'lucide-react';
 import {
   downloadIcs,
+  gallery,
   googleCalendarUrl,
   guest,
   invitation as inv,
@@ -24,6 +25,7 @@ import {
   useReveal,
   useRsvp,
 } from '../../invitation/kit';
+import { Lightbox } from '../../invitation/stationery';
 import { Door, Scene, Seal } from './Scene';
 import './lumiere.css';
 
@@ -280,6 +282,90 @@ function Story() {
           </li>
         ))}
       </ol>
+    </section>
+  );
+}
+
+/** where a print hangs on a wire that sags between two posts (viewBox 0–60) */
+const sag = (t: number) => (1 - t) ** 2 * 6 + 2 * t * (1 - t) * 98 + t ** 2 * 6;
+
+/**
+ * Photos pegged along strands of string lights, swaying in the evening air,
+ * and the couple's film glowing in an arched pavilion window.
+ */
+function Gallery() {
+  const { photos, film } = useMemo(gallery, []);
+  const [open, setOpen] = useState<number | null>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const items = film ? [...photos, film] : photos;
+
+  // the film plays silently while it's on screen; tap for sound
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.5 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+
+  if (!items.length) return null;
+  const rows: typeof photos[] = [];
+  photos.forEach((p, i) => (i % 3 ? rows[rows.length - 1].push(p) : rows.push([p])));
+  return (
+    <section id="lm-gallery" className="lm-gallery">
+      <p className="lm-caps" data-reveal>
+        Kept in the light
+      </p>
+      <h2 className="lm-h is-light" data-reveal>
+        Little Moments
+      </h2>
+      <Rule />
+      {rows.map((row, r) => (
+        <div key={r} className="lm-line" data-reveal>
+          <svg className="lm-wire" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-10 6 Q200 98 410 6" />
+          </svg>
+          {[0.08, 0.33, 0.58, 0.83, 0.97].map((t) => (
+            <i key={t} className="lm-wire-bulb" style={{ left: `${t * 100}%`, top: `${(sag(t) / 60) * 100}%` }} aria-hidden="true" />
+          ))}
+          {row.map((p, i) => {
+            const t = row.length === 1 ? 0.5 : (i + 0.5) / 3 + (row.length === 2 ? 1 / 6 : 0);
+            const k = r * 3 + i;
+            return (
+              <button
+                key={p.src}
+                type="button"
+                className="lm-print"
+                style={{ left: `${t * 100}%`, top: `${(sag(t) / 60) * 100}%`, ['--r' as string]: `${[-5, 3, -2, 4, -4, 2][k % 6]}deg`, ['--k' as string]: k }}
+                onClick={() => setOpen(k)}
+                aria-label={`Open photo: ${p.title}`}
+              >
+                <span className="lm-peg" aria-hidden="true" />
+                <img src={p.src} alt="" loading="lazy" draggable={false} />
+                <span className="lm-print-cap">{p.title}</span>
+              </button>
+            );
+          })}
+        </div>
+      ))}
+      {film && (
+        <figure className="lm-cinema" data-reveal>
+          <button type="button" className="lm-arch" onClick={() => setOpen(items.length - 1)} aria-label={`Play our film: ${film.title}`}>
+            <video ref={video} src={film.video} poster={film.src} muted loop playsInline preload="none" />
+            <span className="lm-arch-glow" aria-hidden="true" />
+            <span className="lm-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M9 7 L17 12 L9 17 Z" />
+              </svg>
+            </span>
+          </button>
+          <figcaption>
+            <span className="lm-caps">{film.title}</span>
+            {film.caption && <span className="lm-body">{film.caption}</span>}
+          </figcaption>
+        </figure>
+      )}
+      {open !== null && <Lightbox items={items} start={open} onClose={() => setOpen(null)} className="lm-lb" />}
     </section>
   );
 }
@@ -685,6 +771,7 @@ export default function LumiereApp() {
         </div>
         {phase === 'before' && <Countdown active={countOn} />}
         <Story />
+        <Gallery />
         <Venues />
         <People />
         <Attire />

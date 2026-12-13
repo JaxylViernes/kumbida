@@ -271,3 +271,137 @@
     animation: none;
   }
 }
+
+/* ── Lightbox ──────────────────────────────────────────────────────────── */
+.st-lb {
+  --lb-bg: rgb(14 14 12 / 0.94);
+  --lb-ink: #f4efe4;
+  --lb-accent: #c9a45c;
+  --lb-serif: 'Cormorant Garamond', Georgia, serif;
+  --lb-caps: 'Jost', system-ui, sans-serif;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 56px) 18px calc(env(safe-area-inset-bottom, 0px) + 64px);
+  background: var(--lb-bg);
+  color: var(--lb-ink);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: st-lb-in 0.35s ease both;
+  touch-action: pan-y;
+}
+@keyframes st-lb-in {
+  from {
+    opacity: 0;
+  }
+}
+.st-lb-fig {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  animation: st-lb-fig 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes st-lb-fig {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+.st-lb-media {
+  display: block;
+  max-width: min(100%, 720px);
+  max-height: calc(100svh - 210px);
+  object-fit: contain;
+  border-radius: 2px;
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8);
+  background: #000;
+}
+.st-lb-cap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 420px;
+  text-align: center;
+}
+.st-lb-title {
+  font-family: var(--lb-caps);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--lb-accent);
+}
+.st-lb-text {
+  font-family: var(--lb-serif);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.4;
+  opacity: 0.82;
+}
+.st-lb-nav,
+.st-lb-close {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--lb-ink) 25%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lb-ink);
+  font: 300 22px/1 var(--lb-serif);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.st-lb-nav:hover,
+.st-lb-close:hover {
+  border-color: var(--lb-accent);
+  background: color-mix(in srgb, var(--lb-ink) 8%, transparent);
+}
+.st-lb-nav {
+  top: 50%;
+  margin-top: -20px;
+}
+.st-lb-nav.is-prev {
+  left: 10px;
+}
+.st-lb-nav.is-next {
+  right: 10px;
+}
+.st-lb-close {
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: 12px;
+}
+.st-lb-count {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-family: var(--lb-caps);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  opacity: 0.6;
+}
+@media (pointer: coarse) {
+  .st-lb-nav {
+    display: none;
+  }
+}
+
+/* iPhones zoom into any field under 16px — keep fields at 16px there only */
+@supports (-webkit-touch-callout: none) {
+  html[data-layout] input,
+  html[data-layout] textarea,
+  html[data-layout] select {
+    font-size: 16px !important;
+  }
+}

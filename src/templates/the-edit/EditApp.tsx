@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import { ArrowUpRight, Music2, Pause, Scissors } from 'lucide-react';
 import {
   downloadIcs,
+  gallery,
   googleCalendarUrl,
   guest,
   invitation as inv,
@@ -22,6 +23,7 @@ import {
   useReveal,
   useRsvp,
 } from '../../invitation/kit';
+import { Lightbox } from '../../invitation/stationery';
 import './edit.css';
 
 const MONTH = () => inv.wedding.month.toUpperCase();
@@ -345,6 +347,100 @@ function Shoot() {
           </figure>
         ))}
       </div>
+    </Section>
+  );
+}
+
+/** "00:00:07:12" — hours, minutes, seconds, frames (24 fps) */
+const timecode = (t: number) => {
+  const f = Math.floor((t % 1) * 24);
+  const sec = Math.floor(t);
+  return `00:${two(Math.floor(sec / 60))}:${two(sec % 60)}:${two(f)}`;
+};
+
+/**
+ * Behind the scenes: the couple's film in a widescreen letterbox with a
+ * running timecode, and a 35mm contact sheet the editor marked up in red.
+ */
+function Film() {
+  const { photos, film } = useMemo(gallery, []);
+  const [open, setOpen] = useState<number | null>(null);
+  const [tc, setTc] = useState('00:00:00:00');
+  const video = useRef<HTMLVideoElement>(null);
+  const items = film ? [...photos, film] : photos;
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.4 });
+    io.observe(v);
+    let raf = 0;
+    const tick = () => {
+      setTc(timecode(v.currentTime));
+      raf = requestAnimationFrame(tick);
+    };
+    const on = () => (raf = requestAnimationFrame(tick));
+    const off = () => cancelAnimationFrame(raf);
+    v.addEventListener('play', on);
+    v.addEventListener('pause', off);
+    return () => {
+      io.disconnect();
+      off();
+      v.removeEventListener('play', on);
+      v.removeEventListener('pause', off);
+    };
+  }, []);
+
+  if (!items.length) return null;
+  const pick = Math.min(1, photos.length - 1);
+  return (
+    <Section id="film" n="20" kicker="Behind the scenes" title={<>The Film</>} dark>
+      {film && (
+        <figure className="ed-reel" data-reveal>
+          <button type="button" className="ed-reel-screen" onClick={() => setOpen(items.length - 1)} aria-label={`Play: ${film.title}`}>
+            <video ref={video} src={film.video} poster={film.src} muted loop playsInline preload="none" />
+            <span className="ed-reel-hud ed-mono" aria-hidden="true">
+              <span className="ed-rec">REC</span>
+              <span>{tc}</span>
+            </span>
+            <span className="ed-reel-hud is-bottom ed-mono" aria-hidden="true">
+              <span>SC. 01 — TK. 03</span>
+              <span>▶ PLAY WITH SOUND</span>
+            </span>
+          </button>
+          <figcaption>
+            <span className="ed-mono">{film.title}</span>
+            {film.caption && <span className="ed-reel-cap">{film.caption}</span>}
+          </figcaption>
+        </figure>
+      )}
+      {photos.length > 0 && (
+        <>
+          <p className="ed-mono ed-hint" data-reveal>
+            Contact sheet — tap a frame
+          </p>
+          <div className="ed-sheet" data-reveal>
+            <div className="ed-strip-35">
+              {photos.map((p, i) => (
+                <button key={p.src} type="button" className={`ed-neg${i === pick ? ' is-pick' : ''}`} onClick={() => setOpen(i)} aria-label={`Frame ${i + 1}: ${p.title}`}>
+                  <span className="ed-neg-no ed-mono" aria-hidden="true">
+                    {12 + i * 2}
+                    {i % 2 ? 'A' : ''} ▸
+                  </span>
+                  <img src={p.src} alt="" loading="lazy" draggable={false} />
+                  {i === pick && (
+                    <svg className="ed-grease" viewBox="0 0 100 80" aria-hidden="true">
+                      <path d="M52 4 C 18 2, 2 22, 6 44 C 10 70, 48 80, 76 72 C 98 64, 100 32, 84 14 C 74 4, 58 2, 40 6" />
+                    </svg>
+                  )}
+                </button>
+              ))}
+            </div>
+            <span className="ed-hand ed-sheet-note" aria-hidden="true">this one ♡</span>
+          </div>
+        </>
+      )}
+      {open !== null && <Lightbox items={items} start={open} onClose={() => setOpen(null)} className="ed-lb" />}
     </Section>
   );
 }
@@ -689,6 +785,7 @@ export default function EditApp() {
       { id: 'date', label: phase === 'day' ? 'It’s today' : 'Save the date', page: '08' },
       { id: 'interview', label: inv.story.heading, page: '12' },
       { id: 'shoot', label: 'The shoot', page: '18' },
+      ...(gallery().photos.length || gallery().film ? [{ id: 'film', label: 'Behind the scenes', page: '20' }] : []),
       { id: 'where', label: inv.details.heading, page: '22' },
       { id: 'wear', label: inv.dressCode.heading, page: '26' },
       { id: 'forecast', label: 'The Forecast', page: '28' },
@@ -746,6 +843,7 @@ export default function EditApp() {
           <TheDate active={dateActive} />
           <Interview />
           <Shoot />
+          <Film />
           <WhereWhen />
           <WhatToWear />
           <Forecast />

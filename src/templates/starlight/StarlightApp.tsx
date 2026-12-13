@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import { MapPin, Music2, Pause } from 'lucide-react';
 import {
   downloadIcs,
+  gallery,
   googleCalendarUrl,
   greeting,
   invitation as inv,
@@ -23,6 +24,7 @@ import {
   useRsvp,
 } from '../../invitation/kit';
 import { deviceKey, readLocal, writeLocal } from '../../invitation/lib/backend';
+import { Lightbox } from '../../invitation/stationery';
 import './starlight.css';
 
 /** the scalloped edge of a foil sticker */
@@ -434,6 +436,111 @@ function Story() {
   );
 }
 
+/** made-up but steady sky coordinates for each photo, like a star catalogue */
+const coords = (i: number) => {
+  const ra = (i * 37 + 4) % 24;
+  const m = (i * 23 + 11) % 60;
+  const dec = ((i * 29 + 7) % 80) - 30;
+  return `RA ${two(ra)}h ${two(m)}m · DEC ${dec >= 0 ? '+' : '−'}${two(Math.abs(dec))}°`;
+};
+
+/**
+ * The observatory: photos seen one at a time through a telescope eyepiece
+ * (swipe to turn the telescope), and the couple's film rising as a full moon.
+ */
+function Observatory() {
+  const { photos, film } = useMemo(gallery, []);
+  const [open, setOpen] = useState<number | null>(null);
+  const [at, setAt] = useState(0);
+  const track = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const items = film ? [...photos, film] : photos;
+
+  // which photo is centred in the eyepiece
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setAt(Number((e.target as HTMLElement).dataset.i))),
+      { root: el, threshold: 0.6 },
+    );
+    el.querySelectorAll('[data-i]').forEach((n) => io.observe(n));
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.5 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  const go = (i: number) => {
+    const el = track.current?.querySelector<HTMLElement>(`[data-i="${i}"]`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  };
+
+  return (
+    <Section id="gallery" className="sl-observatory">
+      <Heading eyebrow="Through the telescope">Our Observatory</Heading>
+      {photos.length > 0 && (
+        <>
+          <div className="sl-scope" data-reveal>
+            <div className="sl-scope-track" ref={track}>
+              {photos.map((p, i) => (
+                <button key={p.src} type="button" data-i={i} className={`sl-eyepiece${i === at ? ' is-on' : ''}`} onClick={() => (i === at ? setOpen(i) : go(i))} aria-label={`${p.title}${i === at ? ' — open' : ''}`}>
+                  <img src={p.src} alt="" loading="lazy" draggable={false} />
+                  <svg viewBox="-100 -100 200 200" className="sl-reticle" aria-hidden="true">
+                    <circle r="97" />
+                    <circle r="62" className="is-faint" />
+                    <path d="M0 -97 V-70 M0 97 V70 M-97 0 H-70 M97 0 H70 M-6 0 H6 M0 -6 V6" />
+                    {Array.from({ length: 72 }, (_, k) => {
+                      const a = (k / 72) * Math.PI * 2;
+                      const r2 = k % 6 ? 93 : 89;
+                      return <path key={k} d={`M${(Math.cos(a) * 97).toFixed(1)} ${(Math.sin(a) * 97).toFixed(1)} L${(Math.cos(a) * r2).toFixed(1)} ${(Math.sin(a) * r2).toFixed(1)}`} />;
+                    })}
+                  </svg>
+                </button>
+              ))}
+            </div>
+            <div className="sl-scope-meta" aria-live="polite">
+              <p className="sl-caps">
+                Object {two(at + 1)} <span>·</span> {coords(at)}
+              </p>
+              <p className="sl-scope-title">{photos[at]?.title}</p>
+              {photos[at]?.caption && <p className="sl-scope-cap">{photos[at].caption}</p>}
+            </div>
+            <div className="sl-scope-dots" role="tablist" aria-label="Photos">
+              {photos.map((p, i) => (
+                <button key={p.src} type="button" role="tab" aria-selected={i === at} aria-label={p.title} className={i === at ? 'is-on' : undefined} onClick={() => go(i)} />
+              ))}
+            </div>
+          </div>
+          <p className="sl-caps sl-hint">swipe to turn the telescope · tap to look closer</p>
+        </>
+      )}
+      {film && (
+        <figure className="sl-moonreel" data-reveal>
+          <button type="button" className="sl-moonreel-disc" onClick={() => setOpen(items.length - 1)} aria-label={`Play our film: ${film.title}`}>
+            <video ref={video} src={film.video} poster={film.src} muted loop playsInline preload="none" />
+            <span className="sl-moonreel-shadow" aria-hidden="true" />
+            <span className="sl-moonreel-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M9 7 L17 12 L9 17 Z" />
+              </svg>
+            </span>
+          </button>
+          <span className="sl-moonreel-orbit" aria-hidden="true" />
+          <figcaption>
+            <span className="sl-caps">{film.title}</span>
+            {film.caption && <span className="sl-scope-cap">{film.caption}</span>}
+          </figcaption>
+        </figure>
+      )}
+      {open !== null && <Lightbox items={items} start={open} onClose={() => setOpen(null)} className="sl-lb" />}
+    </Section>
+  );
+}
+
 function Venue({ v }: { v: typeof inv.details.ceremony }) {
   return (
     <div className="sl-card" data-reveal>
@@ -742,7 +849,9 @@ export default function StarlightApp() {
   const sections = useMemo(() => {
     const ids = ['hero'];
     if (phase === 'before') ids.push('night');
-    ids.push('story', 'evening', 'people', 'attire');
+    ids.push('story');
+    if (gallery().photos.length || gallery().film) ids.push('gallery');
+    ids.push('evening', 'people', 'attire');
     if (phase !== 'after') ids.push('rsvp');
     ids.push('guestbook', 'farewell');
     return ids;
@@ -797,6 +906,7 @@ export default function StarlightApp() {
     hero: <Hero key="hero" />,
     night: <TheNight key="night" active={active === 'night'} />,
     story: <Story key="story" />,
+    gallery: <Observatory key="gallery" />,
     evening: <Evening key="evening" />,
     people: <People key="people" />,
     attire: <Attire key="attire" />,

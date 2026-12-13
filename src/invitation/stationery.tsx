@@ -2,7 +2,9 @@
  * Shared stationery: a realistic satin bow and ribbon wrap (pull the tail to
  * untie it), confetti, gold foil and scalloped cards.
  */
-import { useId, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import type { Shot } from './kit';
 import type { CSSProperties, ReactNode } from 'react';
 import './stationery.css';
 
@@ -250,5 +252,74 @@ export function Confetti({ fire, colors, count = 46 }: { fire: number; colors: s
         />
       ))}
     </span>
+  );
+}
+
+/**
+ * Full-screen viewer for photos and clips. Swipe, arrow keys or the edges to
+ * move; Esc or the close button to leave. Each layout themes it with
+ * --lb-bg / --lb-ink / --lb-accent / --lb-serif / --lb-caps on `.st-lb`.
+ */
+export function Lightbox({ items, start, onClose, className = '' }: { items: Shot[]; start: number; onClose: () => void; className?: string }) {
+  const [i, setI] = useState(start);
+  const x0 = useRef<number | null>(null);
+  const n = items.length;
+  const go = (d: number) => setI((v) => (v + d + n) % n);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [n]);
+  const it = items[i];
+  if (!it) return null;
+  return createPortal(
+    <div
+      className={`st-lb ${className}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={it.title}
+      onClick={onClose}
+      onPointerDown={(e) => (x0.current = e.clientX)}
+      onPointerUp={(e) => {
+        if (x0.current === null) return;
+        const dx = e.clientX - x0.current;
+        x0.current = null;
+        if (Math.abs(dx) > 50 && n > 1) go(dx < 0 ? 1 : -1);
+      }}
+    >
+      <figure key={i} className="st-lb-fig" onClick={(e) => e.stopPropagation()}>
+        {it.video ? (
+          <video src={it.video} poster={it.src} controls autoPlay playsInline className="st-lb-media" />
+        ) : (
+          <img src={it.src} alt={it.title} className="st-lb-media" draggable={false} />
+        )}
+        <figcaption className="st-lb-cap">
+          <span className="st-lb-title">{it.title}</span>
+          {it.caption && <span className="st-lb-text">{it.caption}</span>}
+        </figcaption>
+      </figure>
+      {n > 1 && (
+        <>
+          <button type="button" className="st-lb-nav is-prev" aria-label="Previous" onClick={(e) => (e.stopPropagation(), go(-1))}>
+            ‹
+          </button>
+          <button type="button" className="st-lb-nav is-next" aria-label="Next" onClick={(e) => (e.stopPropagation(), go(1))}>
+            ›
+          </button>
+          <p className="st-lb-count">
+            {String(i + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
+          </p>
+        </>
+      )}
+      <button type="button" className="st-lb-close" aria-label="Close" onClick={onClose}>
+        ×
+      </button>
+    </div>,
+    document.body,
   );
 }
