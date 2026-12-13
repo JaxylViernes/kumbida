@@ -231,15 +231,46 @@ function useDialog() {
   return { open, show: setOpen, close: () => setOpen(null) };
 }
 
-function Shell({ t, children, className = '' }: { t: Tradition; children: ReactNode; className?: string }) {
+/**
+ * Every tradition is two pages: a title page (art, poem, meaning) and the
+ * page where guests take part — each fits one screen.
+ */
+function Shell({ t, art, count, children }: { t: Tradition; art: ReactNode; count: number; children: ReactNode }) {
   return (
-    <section id={`ee-${t.id}`} className={`ee-sec ee-tr is-${t.id} ${className}`} data-chapter={t.title} data-tone={TONE[t.id]} style={{ ['--acc' as string]: t.accent } as CSSProperties}>
+    <section id={`ee-${t.id}`} className={`ee-sec ee-tr is-${t.id} is-multi`} data-chapter={t.title} data-tone={TONE[t.id]} style={{ ['--acc' as string]: t.accent } as CSSProperties}>
       <Sky />
       <span className="ee-tr-glow" aria-hidden="true" />
-      <div className="ee-tr-inner">{children}</div>
+      {t.id === 'balloons' && (
+        <div className="ee-clouds" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+      )}
+      <div className="ee-screen is-title">
+        <Head t={t} count={count} art={art} />
+        <YouBadge t={t} />
+      </div>
+      <div className="ee-screen is-play">
+        <header className="ee-play-head" data-reveal>
+          <p className="ee-kicker">{t.title}</p>
+          <p className="ee-play-hint">{PLAY_HINT[t.id]}</p>
+        </header>
+        <div className="ee-tr-inner">{children}</div>
+      </div>
     </section>
   );
 }
+
+const PLAY_HINT: Record<Tradition['id'], string> = {
+  roses: 'Tap a rose to read their message.',
+  whiteRoses: 'Tap a white rose to meet them.',
+  candles: 'Tap a candle to light a wish.',
+  balloons: 'Tap a balloon to see whose dream it holds.',
+  blueBills: 'Open an envelope to read its blessing.',
+  bills: 'Untie a ribbon to reveal a blessing.',
+  toasts: 'Choose a glass to hear their toast.',
+};
 
 const TONE: Record<Tradition['id'], string> = { roses: 'blush', whiteRoses: 'pearl', candles: 'ember', balloons: 'blue', blueBills: 'blue', bills: 'gold', toasts: 'gold' };
 
@@ -255,12 +286,10 @@ function YouBadge({ t }: { t: Tradition }) {
 
 // ── I. Roses — editorial portrait carousel ──────────────────────────────────
 
-export function Roses({ t }: { t: Tradition }) {
-  const people = useMemo(() => visiblePeople(t), [t]);
+/** A swipeable row of cards with arrows and a "view all" grid. */
+function Carousel({ label, count, children }: { label: string; count: number; children: ReactNode }) {
   const track = useRef<HTMLDivElement>(null);
   const [all, setAll] = useState(false);
-  const d = useDialog();
-  const me = guestSlot(t);
   const scroll = (dir: number) => {
     const el = track.current;
     if (!el) return;
@@ -268,25 +297,36 @@ export function Roses({ t }: { t: Tradition }) {
     el.scrollBy({ left: dir * ((card?.offsetWidth ?? 200) + 16) * 2, behavior: 'smooth' });
   };
   return (
-    <Shell t={t}>
-      <Head t={t} count={people.length} art={<Rose />} />
-      <YouBadge t={t} />
+    <>
+      <div ref={track} className={`ee-rtrack ${all ? 'is-all' : ''}`} role="list" aria-label={label}>
+        {children}
+      </div>
       <div className="ee-rose-nav">
         {!all && (
-          <>
-            <button onClick={() => scroll(-1)} aria-label="Previous roses">
-              <ChevronLeft size={18} />
-            </button>
-            <button onClick={() => scroll(1)} aria-label="Next roses">
-              <ChevronRight size={18} />
-            </button>
-          </>
+          <button onClick={() => scroll(-1)} aria-label={`Previous ${label}`}>
+            <ChevronLeft size={18} />
+          </button>
         )}
         <button className="ee-link" onClick={() => setAll((v) => !v)} aria-expanded={all}>
-          {all ? 'Show as a carousel' : `View all ${people.length}`}
+          {all ? 'Show as a row' : `View all ${count}`}
         </button>
+        {!all && (
+          <button onClick={() => scroll(1)} aria-label={`Next ${label}`}>
+            <ChevronRight size={18} />
+          </button>
+        )}
       </div>
-      <div ref={track} className={`ee-rtrack ${all ? 'is-all' : ''}`} role="list">
+    </>
+  );
+}
+
+export function Roses({ t }: { t: Tradition }) {
+  const people = useMemo(() => visiblePeople(t), [t]);
+  const d = useDialog();
+  const me = guestSlot(t);
+  return (
+    <Shell t={t} count={people.length} art={<Rose />}>
+      <Carousel label="roses" count={people.length}>
         {people.map((p, i) => (
           <button
             key={p.id}
@@ -303,7 +343,7 @@ export function Roses({ t }: { t: Tradition }) {
             {p.relation && <span className="ee-rcard-rel">{p.relation}</span>}
           </button>
         ))}
-      </div>
+      </Carousel>
       {d.open !== null && <PersonDialog t={t} p={people[d.open]} i={d.open} onClose={d.close} />}
     </Shell>
   );
@@ -316,20 +356,16 @@ export function WhiteRoses({ t }: { t: Tradition }) {
   const d = useDialog();
   const me = guestSlot(t);
   return (
-    <Shell t={t}>
-      <Head t={t} count={people.length} art={<Rose white />} />
-      <YouBadge t={t} />
-      <ul className="ee-arches">
+    <Shell t={t} count={people.length} art={<Rose white />}>
+      <Carousel label="white roses" count={people.length}>
         {people.map((p, i) => (
-          <li key={p.id} data-reveal style={{ ['--k' as string]: i % 6 } as CSSProperties}>
-            <button className={`ee-arch ${i === me ? 'is-you' : ''}`} onClick={() => d.show(i)}>
-              <Portrait p={p} i={i} />
-              <span className="ee-arch-name">{p.name}</span>
-              {p.relation && <span className="ee-arch-rel">{p.relation}</span>}
-            </button>
-          </li>
+          <button key={p.id} role="listitem" className={`ee-arch ee-rcard ${i === me ? 'is-you' : ''}`} onClick={() => d.show(i)}>
+            <Portrait p={p} i={i} />
+            <span className="ee-arch-name">{p.name}</span>
+            {p.relation && <span className="ee-arch-rel">{p.relation}</span>}
+          </button>
         ))}
-      </ul>
+      </Carousel>
       {d.open !== null && <PersonDialog t={t} p={people[d.open]} i={d.open} onClose={d.close} />}
     </Shell>
   );
@@ -392,9 +428,7 @@ export function Candles({ t }: { t: Tradition }) {
   const litList = [...lit].filter((i) => i < people.length).sort((a, b) => a - b);
 
   return (
-    <Shell t={t}>
-      <Head t={t} count={people.length} art={<Candle lit height={0.9} />} />
-      <YouBadge t={t} />
+    <Shell t={t} count={people.length} art={<Candle lit height={0.9} />}>
       <div className="ee-csky" role="group" aria-label={`${t.title} — tap a candle to light it`}>
         {stars.map((s) => (
           <span key={s.id} className="ee-rising-star" style={{ left: `${s.x}%` }} aria-hidden="true" />
@@ -454,14 +488,7 @@ export function Balloons({ t }: { t: Tradition }) {
     timers.current.push(window.setTimeout(() => setReleased(false), 5200));
   };
   return (
-    <Shell t={t}>
-      <div className="ee-clouds" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </div>
-      <Head t={t} count={people.length} art={<Balloon hue={2} />} />
-      <YouBadge t={t} />
+    <Shell t={t} count={people.length} art={<Balloon hue={2} />}>
       <div className={`ee-bal-field ${released ? 'is-released' : ''}`} role="group" aria-label={`${t.title} — tap a balloon`}>
         {people.map((p, i) => (
           <button
@@ -523,9 +550,7 @@ export function BlueBills({ t }: { t: Tradition }) {
     chime('open');
   };
   return (
-    <Shell t={t}>
-      <Head t={t} count={people.length} art={<Envelope no={18} />} />
-      <YouBadge t={t} />
+    <Shell t={t} count={people.length} art={<Envelope no={18} />}>
       <div className="ee-stage" aria-live="polite" ref={stage}>
         {sel !== null ? (
           <BlessingCard t={t} p={people[sel]} i={sel} onMore={() => d.show(sel)} />
@@ -567,9 +592,7 @@ export function Bills({ t }: { t: Tradition }) {
     chime('open');
   };
   return (
-    <Shell t={t}>
-      <Head t={t} count={people.length} art={<GiftCard no={18} />} />
-      <YouBadge t={t} />
+    <Shell t={t} count={people.length} art={<GiftCard no={18} />}>
       <div className="ee-gifts" role="group" aria-label={`${t.title} — untie a keepsake`}>
         {people.map((p, i) => (
           <button
@@ -619,9 +642,7 @@ export function Toasts({ t }: { t: Tradition }) {
     timers.current.push(window.setTimeout(() => setLit(new Set(keep !== null ? [keep] : [])), 2600 + people.length * 90));
   };
   return (
-    <Shell t={t}>
-      <Head t={t} count={people.length} art={<Glass />} />
-      <YouBadge t={t} />
+    <Shell t={t} count={people.length} art={<Glass />}>
       <div className="ee-glasses" role="group" aria-label={`${t.title} — choose a glass`}>
         {people.map((p, i) => (
           <button

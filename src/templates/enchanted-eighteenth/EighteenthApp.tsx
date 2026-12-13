@@ -13,7 +13,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent, ReactNode } from 'react';
-import { ArrowUp, BookOpen, ChevronLeft, CalendarPlus, Check, Copy, Home, MapPin, Music2, Navigation, Pause, Play, Send, X } from 'lucide-react';
+import { ArrowUp, BookOpen, ChevronLeft, ChevronRight, CalendarPlus, Check, Copy, Home, MapPin, Music2, Navigation, Pause, Play, Send, X } from 'lucide-react';
 import { downloadIcs, googleCalendarUrl, guest, invitation, mapsLink, two, useAmbientMusic, useCountdown, useFonts, useReveal } from '../../invitation/kit';
 import { getInvitationMeta } from '../../invitation/config/invitation';
 import { isLive } from '../../invitation/lib/backend';
@@ -94,6 +94,9 @@ function Chapter({ kicker, title, sub }: { kicker?: string; title: string; sub?:
     </header>
   );
 }
+
+/** One screen of a multi-screen chapter: each snaps into place like a page. */
+const Screen = ({ children, className = '' }: { children: ReactNode; className?: string }) => <div className={`ee-screen ${className}`}>{children}</div>;
 
 const FIREFLIES = Array.from({ length: 14 }, (_, i) => ({
   x: (i * 37 + 11) % 100,
@@ -317,7 +320,8 @@ function Intro() {
   const text = c.intro.trim();
   const first = text.charAt(0);
   return (
-    <section id="ee-intro" className="ee-sec ee-intro" data-chapter={SECTION_LABELS.intro} data-tone="blush">
+    <section id="ee-intro" className="ee-sec ee-intro is-multi" data-chapter={SECTION_LABELS.intro} data-tone="blush">
+      <Screen>
       <article className="ee-page" data-reveal>
         <Frame>
           <div className="ee-emblem">
@@ -342,6 +346,15 @@ function Intro() {
               {text.slice(1)}
             </p>
           )}
+          <p className="ee-page-no" aria-hidden="true">
+            — i —
+          </p>
+        </Frame>
+      </article>
+      </Screen>
+      <Screen>
+      <article className="ee-page is-second" data-reveal>
+        <Frame>
           {c.interests.filter(Boolean).length > 0 && (
             <div className="ee-intro-block">
               <p className="ee-kicker">She loves</p>
@@ -368,8 +381,12 @@ function Intro() {
           <p className="ee-signature" aria-label={`Signed, ${c.signature || name()}`}>
             {c.signature || name()}
           </p>
+          <p className="ee-page-no" aria-hidden="true">
+            — ii —
+          </p>
         </Frame>
       </article>
+      </Screen>
     </section>
   );
 }
@@ -388,14 +405,16 @@ function Interlude() {
 
 // ── Act II · the metamorphosis ──────────────────────────────────────────────
 
-function Timeline({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
+function Timeline() {
   const tl = D.timeline;
+  const track = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const flyer = useRef<HTMLDivElement>(null);
   const [geo, setGeo] = useState<{ d: string; w: number; h: number }>({ d: '', w: 1, h: 1 });
+  const [at, setAt] = useState(0);
 
-  // a flowing flight path through every milestone's dot
+  // a flowing flight path through every medallion, across the row
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -410,11 +429,11 @@ function Timeline({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
       for (let i = 1; i < pts.length; i++) {
         const [x0, y0] = pts[i - 1];
         const [x1, y1] = pts[i];
-        const my = (y0 + y1) / 2;
-        const sway = (i % 2 ? 1 : -1) * Math.min(70, r.width * 0.07);
-        d += ` C ${x0 + sway} ${my}, ${x1 - sway} ${my}, ${x1} ${y1}`;
+        const k = (x1 - x0) * 0.4;
+        const sway = (i % 2 ? -1 : 1) * 26;
+        d += ` C ${x0 + k} ${y0 + sway}, ${x1 - k} ${y1 + sway}, ${x1} ${y1}`;
       }
-      setGeo({ d, w: r.width, h: r.height });
+      setGeo({ d, w: el.scrollWidth, h: r.height });
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -422,28 +441,32 @@ function Timeline({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
     return () => ro.disconnect();
   }, []);
 
-  // the little butterfly follows the path as the guest scrolls
+  // the little butterfly follows the path as the guest swipes through her years
   useEffect(() => {
-    const sc = scroller.current;
-    const el = box.current;
+    const sc = track.current;
     const path = pathRef.current;
-    if (!sc || !el || !path || !geo.d) return;
+    if (!sc || !path || !geo.d) return;
     const len = path.getTotalLength();
     path.style.strokeDasharray = `${len}`;
     let raf = 0;
     const tick = () => {
       raf = 0;
-      const r = el.getBoundingClientRect();
-      const p = Math.max(0, Math.min(1, (window.innerHeight * 0.6 - r.top) / Math.max(1, r.height)));
-      path.style.strokeDashoffset = `${len * (1 - p)}`;
-      const pt = path.getPointAtLength(len * p);
-      const ahead = path.getPointAtLength(Math.min(len, len * p + 4));
-      const ang = (Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180) / Math.PI;
-      if (flyer.current) flyer.current.style.transform = `translate(${pt.x}px, ${pt.y}px) rotate(${(ang - 90) * 0.25}deg)`;
-      el.querySelectorAll<HTMLElement>('.ee-ms').forEach((m) => {
-        const dot = m.querySelector('.ee-ms-dot')?.getBoundingClientRect();
-        if (dot) m.classList.toggle('is-reached', dot.top < window.innerHeight * 0.6);
+      const max = sc.scrollWidth - sc.clientWidth;
+      const p = max > 0 ? Math.max(0, Math.min(1, sc.scrollLeft / max)) : 1;
+      const centre = sc.scrollLeft + sc.clientWidth / 2;
+      let cur = 0;
+      sc.querySelectorAll<HTMLElement>('.ee-ms').forEach((m, i) => {
+        const reached = m.offsetLeft < centre;
+        m.classList.toggle('is-reached', reached);
+        if (reached) cur = i;
       });
+      setAt(cur);
+      const target = Math.min(len, len * (0.04 + p * 0.96));
+      path.style.strokeDashoffset = `${len - target}`;
+      const pt = path.getPointAtLength(target);
+      const ahead = path.getPointAtLength(Math.min(len, target + 4));
+      const ang = (Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180) / Math.PI;
+      if (flyer.current) flyer.current.style.transform = `translate(${pt.x}px, ${pt.y}px) rotate(${ang * 0.3}deg)`;
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(tick);
@@ -454,42 +477,65 @@ function Timeline({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
       sc.removeEventListener('scroll', on);
       cancelAnimationFrame(raf);
     };
-  }, [geo, scroller]);
+  }, [geo]);
 
+  const go = (dir: number) => {
+    const sc = track.current;
+    const card = sc?.querySelector<HTMLElement>('.ee-ms');
+    sc?.scrollBy({ left: dir * ((card?.offsetWidth ?? 280) + 18), behavior: reduced() ? 'auto' : 'smooth' });
+  };
   const n = tl.milestones.length;
   return (
     <section id="ee-timeline" className="ee-sec ee-timeline" data-chapter={SECTION_LABELS.timeline} data-tone="lavender">
       <Sky />
       <Chapter kicker="Her Metamorphosis" title={tl.title} sub={tl.subtitle} />
-      <div className="ee-tl" ref={box}>
-        <svg className="ee-tl-path" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden="true">
-          <path d={geo.d} className="ee-tl-ghost" />
-          <path ref={pathRef} d={geo.d} className="ee-tl-line" />
-        </svg>
-        <div className="ee-tl-flyer" ref={flyer} aria-hidden="true">
-          <Butterfly tone="gold" flap />
-        </div>
-        <ol className="ee-ms-list">
-          {tl.milestones.map((m, i) => (
-            <li key={i} className={`ee-ms ${i % 2 ? 'is-b' : 'is-a'}`} data-reveal>
-              <span className="ee-ms-dot" aria-hidden="true" />
-              <div className="ee-ms-medal" aria-hidden="true">
-                <Metamorphosis i={i} count={n} />
+      <div className="ee-tl-track" ref={track} tabIndex={0} aria-label="Her years — swipe to read on">
+        <div className="ee-tl" ref={box}>
+          <svg className="ee-tl-path" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden="true">
+            <path d={geo.d} className="ee-tl-ghost" />
+            <path ref={pathRef} d={geo.d} className="ee-tl-line" />
+          </svg>
+          <div className="ee-tl-flyer" ref={flyer} aria-hidden="true">
+            <Butterfly tone="gold" flap />
+          </div>
+          <ol className="ee-ms-list">
+            {tl.milestones.map((m, i) => (
+              <li key={i} className="ee-ms">
+                <div className="ee-ms-medal" aria-hidden="true">
+                  <Metamorphosis i={i} count={n} />
+                  <span className="ee-ms-dot" />
+                </div>
+                <div className="ee-ms-text">
+                  <p className="ee-ms-age">{m.age}</p>
+                  <h3 className="ee-ms-title">{m.title}</h3>
+                  <p className="ee-ms-body">{m.text}</p>
+                  {m.quote && <p className="ee-ms-quote">“{m.quote}”</p>}
+                  {m.family && <p className="ee-ms-family">{m.family}</p>}
+                </div>
+              </li>
+            ))}
+            <li className="ee-ms is-finale">
+              <div className="ee-ms-medal is-open" aria-hidden="true">
+                <Butterfly tone="gold" flap className="ee-tl-big" />
+                <span className="ee-ms-dot" />
               </div>
               <div className="ee-ms-text">
-                <p className="ee-ms-age">{m.age}</p>
-                <h3 className="ee-ms-title">{m.title}</h3>
-                <p className="ee-ms-body">{m.text}</p>
-                {m.quote && <p className="ee-ms-quote">“{m.quote}”</p>}
-                {m.family && <p className="ee-ms-family">{m.family}</p>}
+                <p className="ee-tl-fly">{tl.finale}</p>
               </div>
             </li>
-          ))}
-        </ol>
+          </ol>
+        </div>
       </div>
-      <div className="ee-tl-finale" data-reveal>
-        <Butterfly tone="gold" flap className="ee-tl-big" />
-        <p className="ee-tl-fly">{tl.finale}</p>
+      <div className="ee-tl-nav">
+        <button onClick={() => go(-1)} aria-label="Earlier" disabled={at === 0}>
+          <ChevronLeft size={18} />
+        </button>
+        <span className="ee-tl-count" aria-live="polite">
+          {at + 1} <i>/</i> {n + 1}
+        </span>
+        <button onClick={() => go(1)} aria-label="Later" disabled={at >= n}>
+          <ChevronRight size={18} />
+        </button>
       </div>
     </section>
   );
@@ -503,9 +549,12 @@ function EventCard() {
   const rec = invitation.details.reception;
   const cd = useCountdown(w.iso);
   return (
-    <section id="ee-event" className="ee-sec ee-event" data-chapter={SECTION_LABELS.event} data-tone="blue">
+    <section id="ee-event" className="ee-sec ee-event is-multi" data-chapter={SECTION_LABELS.event} data-tone="blue">
       <Sky />
-      <Chapter kicker="Act III · The Night" title={D.event.title} />
+      <Screen>
+      <p className="ee-kicker ee-card-kicker" data-reveal>
+        Act III · The Night
+      </p>
       <div className="ee-card" data-reveal>
         <Frame>
           <Butterfly tone="gold" className="ee-card-crest" />
@@ -545,6 +594,9 @@ function EventCard() {
           {D.event.timezone && <p className="ee-card-tz">All times in {D.event.timezone}</p>}
         </Frame>
       </div>
+      </Screen>
+      <Screen className="is-count">
+      <Chapter kicker="Until the night" title={D.event.title} />
       <div className="ee-count" data-reveal>
         {cd.done ? (
           <p className="ee-count-done">{D.event.arrived}</p>
@@ -572,6 +624,7 @@ function EventCard() {
           <CalendarPlus size={14} /> Apple · Outlook
         </button>
       </div>
+      </Screen>
     </section>
   );
 }
@@ -634,24 +687,52 @@ function Treasures() {
 
 // ── Act III · the program ───────────────────────────────────────────────────
 
+/** Splits the evening into pages that each fit one screen. */
+function pagesOf<T>(items: T[], first: number, rest: number): T[][] {
+  const out: T[][] = [items.slice(0, first)];
+  for (let i = first; i < items.length; i += rest) out.push(items.slice(i, i + rest));
+  return out.filter((p) => p.length);
+}
+
 function Program() {
   const items = D.program.items.filter((x) => !x.hidden && x.title.trim());
+  const pages = pagesOf(items, 7, 9);
+  let k = 0;
   return (
-    <section id="ee-program" className="ee-sec ee-program" data-chapter={SECTION_LABELS.program} data-tone="blue">
+    <section id="ee-program" className={`ee-sec ee-program ${pages.length > 1 ? 'is-multi' : ''}`} data-chapter={SECTION_LABELS.program} data-tone="blue">
       <Sky />
-      <Chapter kicker="The Order of the Evening" title={D.program.title} sub={D.program.subtitle} />
-      <ol className="ee-prog">
-        {items.map((x, i) => (
-          <li key={i} data-reveal style={{ ['--k' as string]: i % 4 } as CSSProperties}>
-            <span className="ee-prog-time">{x.time}</span>
-            <span className="ee-prog-star" aria-hidden="true" />
-            <span className="ee-prog-what">
-              {x.title}
-              {x.note && <small>{x.note}</small>}
-            </span>
-          </li>
-        ))}
-      </ol>
+      {pages.map((page, pi) => {
+        const list = (
+          <ol className="ee-prog" start={k + 1}>
+            {page.map((x) => {
+              const i = k++;
+              return (
+                <li key={i} data-reveal style={{ ['--k' as string]: i % 7 } as CSSProperties}>
+                  <span className="ee-prog-time">{x.time}</span>
+                  <span className="ee-prog-star" aria-hidden="true" />
+                  <span className="ee-prog-what">
+                    {x.title}
+                    {x.note && <small>{x.note}</small>}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        );
+        const body = (
+          <>
+            {pi === 0 ? (
+              <Chapter kicker="The Order of the Evening" title={D.program.title} sub={D.program.subtitle} />
+            ) : (
+              <p className="ee-kicker ee-prog-more" data-reveal>
+                The evening continues
+              </p>
+            )}
+            {list}
+          </>
+        );
+        return pages.length > 1 ? <Screen key={pi}>{body}</Screen> : <div key={pi} className="ee-prog-page">{body}</div>;
+      })}
     </section>
   );
 }
@@ -743,11 +824,11 @@ function Venue() {
   return (
     <section id="ee-venue" className="ee-sec ee-venue" data-chapter={SECTION_LABELS.venue} data-tone="lavender">
       <Sky />
-      <Chapter kicker="Act IV · The Celebration" title={invitation.details.heading || 'Where the Magic Happens'} />
       <div className="ee-page is-venue" data-reveal>
         <Frame>
           <CastleLine className="ee-venue-art" />
-          {(x.hall || v.label) && <p className="ee-kicker">{x.hall || v.label}</p>}
+          <Chapter kicker="Act IV · The Celebration" title={invitation.details.heading || 'Where the Magic Happens'} />
+          {(x.hall || v.label) && <p className="ee-kicker ee-venue-hall">{x.hall || v.label}</p>}
           <h3 className="ee-venue-name">{v.name}</h3>
           <p className="ee-venue-addr">{v.address.join(', ')}</p>
           <div className="ee-actions is-center">
@@ -807,8 +888,9 @@ function Dress() {
   const x = D.dress;
   const groups = [dc.ladies, dc.gentlemen, ...x.groups].filter((g) => g.text);
   return (
-    <section id="ee-dress" className="ee-sec ee-dress" data-chapter={SECTION_LABELS.dress} data-tone="blush">
+    <section id="ee-dress" className="ee-sec ee-dress is-multi" data-chapter={SECTION_LABELS.dress} data-tone="blush">
       <Sky />
+      <Screen>
       <Chapter kicker="Attire" title={dc.heading} sub={dc.style} />
       {groups.length > 0 && (
         <div className="ee-dress-groups" data-reveal>
@@ -830,6 +912,11 @@ function Dress() {
           ))}
         </div>
       )}
+      </Screen>
+      <Screen>
+      <p className="ee-kicker ee-dress-more" data-reveal>
+        A few details
+      </p>
       {(x.reserved.length > 0 || dc.avoid.length > 0) && (
         <div className="ee-dress-notes" data-reveal>
           {x.reserved.length > 0 && (
@@ -875,6 +962,7 @@ function Dress() {
           </ul>
         </div>
       )}
+      </Screen>
     </section>
   );
 }
@@ -918,20 +1006,27 @@ function Wishes() {
     // only now that it's saved does the butterfly fly to the tree
     const now = myEntries();
     const tip = TREE_TIPS[(now.length - 1) % TREE_TIPS.length];
-    const tb = tree.current?.getBoundingClientRect();
-    const fb = form.current?.getBoundingClientRect();
-    if (tb && fb && !reduced()) setFlight({ from: fb, to: { x: tb.left + (tip[0] / 320) * tb.width, y: tb.top + (tip[1] / 300) * tb.height }, tone: wing });
     chime('done');
-    setMine(now);
     setMsg('');
     setSent(true);
+    if (reduced() || !tree.current) return setMine(now);
+    // turn back to the tree page, then let the butterfly fly to its branch
+    tree.current.closest('.ee-screen')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      const tb = tree.current?.getBoundingClientRect();
+      if (tb) {
+        const from = new DOMRect(window.innerWidth / 2 - 20, window.innerHeight - 40, 40, 1);
+        setFlight({ from, to: { x: tb.left + (tip[0] / 320) * tb.width, y: tb.top + (tip[1] / 300) * tb.height }, tone: wing });
+      }
+      setTimeout(() => setMine(now), 1500);
+    }, 750);
   };
 
   return (
-    <section id="ee-wishes" className="ee-sec ee-wishes" data-chapter={SECTION_LABELS.wishes} data-tone="blue">
+    <section id="ee-wishes" className="ee-sec ee-wishes is-multi" data-chapter={SECTION_LABELS.wishes} data-tone="blue">
       <Sky />
+      <Screen className="is-tree">
       <Chapter kicker="The Wish Tree" title={gb.heading} sub={gb.sub} />
-      <div className="ee-wish-grid">
         <div className="ee-wish-tree" ref={tree} data-reveal>
           <WishTree lit={mine.length} />
           {mine.map((_, i) => {
@@ -943,6 +1038,21 @@ function Wishes() {
             );
           })}
         </div>
+        {mine.length > 0 && (
+          <div className="ee-wish-list" data-reveal>
+            <p className="ee-kicker">Your wishes on her tree</p>
+            <ul>
+              {mine.map((m, i) => (
+                <li key={i}>
+                  <p>{m.message}</p>
+                  <span>{m.name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Screen>
+      <Screen className="is-form">
         <form ref={form} className="ee-wish-form" onSubmit={submit} noValidate data-reveal>
           {full ? (
             <p className="ee-wish-thanks">You’ve left her some beautiful wishes — thank you.</p>
@@ -993,20 +1103,7 @@ function Wishes() {
             </p>
           )}
         </form>
-      </div>
-      {mine.length > 0 && (
-        <div className="ee-wish-list" data-reveal>
-          <p className="ee-kicker">Your wishes on her tree</p>
-          <ul>
-            {mine.map((m, i) => (
-              <li key={i}>
-                <p>{m.message}</p>
-                <span>{m.name}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      </Screen>
       {flight && <FlyingWish {...flight} onDone={() => setFlight(null)} />}
     </section>
   );
@@ -1101,12 +1198,9 @@ function Rsvp() {
   return (
     <section id="ee-rsvp" className="ee-sec ee-rsvp" data-chapter={SECTION_LABELS.rsvp} data-tone="lavender">
       <Sky />
-      <Chapter kicker="Répondez s’il vous plaît" title={r.heading} sub={r.deadline ? `Kindly reply by ${r.deadline}` : undefined} />
       <div className="ee-page is-rsvp" data-reveal>
         <Frame>
-          <span className="ee-rsvp-seal" aria-hidden="true">
-            <Butterfly tone="gold" />
-          </span>
+          <Chapter kicker="Répondez s’il vous plaît" title={r.heading} sub={r.deadline ? `Kindly reply by ${r.deadline}` : undefined} />
           {!isLive() && <p className="ee-demo">{o.demoNote}</p>}
           {reply ? (
             <div className={`ee-rsvp-done ${fresh ? 'is-fresh' : ''}`} role="status">
@@ -1281,11 +1375,11 @@ function Finale({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
     };
   }, [scroller]);
   return (
-    <section id="ee-finale" ref={ref} className="ee-sec ee-finale" data-chapter={SECTION_LABELS.finale} data-tone="gold">
+    <section id="ee-finale" ref={ref} className="ee-sec ee-finale is-multi" data-chapter={SECTION_LABELS.finale} data-tone="gold">
       <Sky />
       <span className="ee-sun" aria-hidden="true" />
       <Scene className="ee-finale-scene" sunrise />
-      <div className="ee-fin-words">
+      <Screen className="is-dusk">
         <Chapter kicker="The End · and a Beginning" title={f.title} />
         <div className="ee-fin-lines">
           {f.lines.filter(Boolean).map((l, i) => (
@@ -1300,6 +1394,9 @@ function Finale({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
         <p className="ee-fin-sub" data-reveal>
           {f.subtitle} · {invitation.wedding.short}
         </p>
+      </Screen>
+      <Screen className="is-dawn">
+        <Butterfly tone="gold" flap className="ee-fin-bf" />
         <p className="ee-fin-msg" data-reveal>
           {invitation.wording.closing}
         </p>
@@ -1317,7 +1414,7 @@ function Finale({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
         <button className="ee-link ee-fin-top" onClick={() => scrollToId('ee-hero')}>
           <ArrowUp size={13} /> Return to the beginning
         </button>
-      </div>
+      </Screen>
     </section>
   );
 }
@@ -1624,7 +1721,7 @@ export default function EighteenthApp() {
       case 'interlude':
         return <Interlude key={s} />;
       case 'timeline':
-        return <Timeline key={s} scroller={scroller} />;
+        return <Timeline key={s} />;
       case 'event':
         return <EventCard key={s} />;
       case 'treasures':
