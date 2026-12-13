@@ -224,7 +224,8 @@ interface Business {
 const EMPTY_PAYMENT: PaymentSettings = {
   gcash: { name: '', number: '', qr: '' },
   maya: { name: '', number: '', qr: '' },
-  bank: { bank: '', name: '', number: '' },
+  bank: { bank: '', name: '', number: '', qr: '' },
+  paypal: { username: '', email: '' },
   instructions: 'Send the exact amount, then upload a screenshot of your receipt and its reference number.',
 };
 const EMPTY_BUSINESS: Business = { name: 'Kumbida', email: '', messenger: '', facebook: '', instagram: '' };
@@ -257,6 +258,7 @@ function SettingsForm({ initial }: { initial: { payment: PaymentSettings; busine
     }, 'Settings saved');
   const placeholder = (s: string) => /REPLACE ME|X{3}/.test(s);
   const warn = [pay.gcash.name, pay.gcash.number, pay.maya.name, pay.maya.number, pay.bank.name, pay.bank.number].some(placeholder);
+  const paypal = pay.paypal ?? { username: '', email: '' };
 
   return (
     <>
@@ -265,7 +267,7 @@ function SettingsForm({ initial }: { initial: { payment: PaymentSettings; busine
           Save settings
         </Button>
       </PageTitle>
-      {warn && <ErrorNote>Some payment details are still placeholders — customers see these at checkout.</ErrorNote>}
+      {warn && <ErrorNote>Some payment details are still placeholders. Options left blank or as placeholders are hidden from customers.</ErrorNote>}
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Card title="GCash">
           <WalletFields v={pay.gcash} onChange={(gcash) => setPay({ ...pay, gcash })} label="gcash" />
@@ -274,7 +276,8 @@ function SettingsForm({ initial }: { initial: { payment: PaymentSettings; busine
           <WalletFields v={pay.maya} onChange={(maya) => setPay({ ...pay, maya })} label="maya" />
         </Card>
         <Card title="Bank transfer">
-          <div className="space-y-3">
+          <div className="flex gap-4">
+            <div className="flex-1 space-y-3">
             <Field label="Bank">
               <Input value={pay.bank.bank} onChange={(e) => setPay({ ...pay, bank: { ...pay.bank, bank: e.target.value } })} placeholder="BPI" />
             </Field>
@@ -284,7 +287,28 @@ function SettingsForm({ initial }: { initial: { payment: PaymentSettings; busine
             <Field label="Account number">
               <Input value={pay.bank.number} onChange={(e) => setPay({ ...pay, bank: { ...pay.bank, number: e.target.value } })} />
             </Field>
+            </div>
+            <QrUpload value={pay.bank.qr ?? ''} onChange={(qr) => setPay({ ...pay, bank: { ...pay.bank, qr } })} label="bank" title="InstaPay QR" />
           </div>
+        </Card>
+        <Card title="PayPal">
+          <div className="space-y-3">
+            <Field label="PayPal.me username" hint="From paypal.me/yourname — customers get a button with the amount filled in">
+              <Input value={paypal.username} onChange={(e) => setPay({ ...pay, paypal: { ...paypal, username: e.target.value } })} placeholder="yourname" />
+            </Field>
+            <Field label="PayPal email (optional)">
+              <Input value={paypal.email} onChange={(e) => setPay({ ...pay, paypal: { ...paypal, email: e.target.value } })} />
+            </Field>
+          </div>
+        </Card>
+        <Card title="Online payment (PayMongo)" className="lg:col-span-2">
+          <label className="flex items-start gap-3 font-serif text-[16px] text-ink/80">
+            <input type="checkbox" className="mt-1.5 accent-olive" checked={!!pay.online} onChange={(e) => setPay({ ...pay, online: e.target.checked })} />
+            <span>
+              Show a <b>Pay online</b> button at checkout (GCash, Maya, QR Ph, card). Payments are confirmed automatically — no receipts to check.
+              <span className="mt-1 block text-[14px] text-ink/55">Only turn this on after the PayMongo keys and webhook are set up in Supabase.</span>
+            </span>
+          </label>
         </Card>
         <Card title="Payment instructions">
           <Textarea rows={4} value={pay.instructions} onChange={(e) => setPay({ ...pay, instructions: e.target.value })} />
@@ -312,19 +336,6 @@ function SettingsForm({ initial }: { initial: { payment: PaymentSettings; busine
 }
 
 function WalletFields({ v, onChange, label }: { v: PaymentSettings['gcash']; onChange: (v: PaymentSettings['gcash']) => void; label: string }) {
-  const [busy, setBusy] = useState(false);
-  const upload = async (f?: File) => {
-    if (!f) return;
-    setBusy(true);
-    try {
-      onChange({ ...v, qr: await uploadSiteAsset(f, `${label}-qr`) });
-      toast('QR uploaded — remember to save');
-    } catch (e) {
-      toast(errMsg(e), true);
-    } finally {
-      setBusy(false);
-    }
-  };
   return (
     <div className="flex gap-4">
       <div className="flex-1 space-y-3">
@@ -335,16 +346,35 @@ function WalletFields({ v, onChange, label }: { v: PaymentSettings['gcash']; onC
           <Input value={v.number} onChange={(e) => onChange({ ...v, number: e.target.value })} placeholder="0917 123 4567" />
         </Field>
       </div>
-      <div className="w-[120px] shrink-0">
-        <p className="mb-1.5 font-caps text-[10px] uppercase tracking-[0.2em] text-olive/80">QR code</p>
-        <div className="flex aspect-square items-center justify-center overflow-hidden rounded-[8px] border border-olive/15 bg-white">
-          {v.qr ? <img src={v.qr} alt="" className="h-full w-full object-contain" /> : <span className="font-serif text-[13px] italic text-ink/40">none</span>}
-        </div>
-        <label className="mt-2 inline-flex cursor-pointer items-center gap-1 font-caps text-[9.5px] uppercase tracking-[0.14em] text-olive underline decoration-gold/50 underline-offset-4">
-          <Upload size={12} /> {busy ? 'Uploading…' : v.qr ? 'Replace' : 'Upload'}
-          <input type="file" accept="image/*" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} />
-        </label>
+      <QrUpload value={v.qr} onChange={(qr) => onChange({ ...v, qr })} label={label} />
+    </div>
+  );
+}
+
+function QrUpload({ value, onChange, label, title = 'QR code' }: { value: string; onChange: (url: string) => void; label: string; title?: string }) {
+  const [busy, setBusy] = useState(false);
+  const upload = async (f?: File) => {
+    if (!f) return;
+    setBusy(true);
+    try {
+      onChange(await uploadSiteAsset(f, `${label}-qr`));
+      toast('QR uploaded — remember to save');
+    } catch (e) {
+      toast(errMsg(e), true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="w-[120px] shrink-0">
+      <p className="mb-1.5 font-caps text-[10px] uppercase tracking-[0.2em] text-olive/80">{title}</p>
+      <div className="flex aspect-square items-center justify-center overflow-hidden rounded-[8px] border border-olive/15 bg-white">
+        {value ? <img src={value} alt="" className="h-full w-full object-contain" /> : <span className="font-serif text-[13px] italic text-ink/40">none</span>}
       </div>
+      <label className="mt-2 inline-flex cursor-pointer items-center gap-1 font-caps text-[9.5px] uppercase tracking-[0.14em] text-olive underline decoration-gold/50 underline-offset-4">
+        <Upload size={12} /> {busy ? 'Uploading…' : value ? 'Replace' : 'Upload'}
+        <input type="file" accept="image/*" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} />
+      </label>
     </div>
   );
 }

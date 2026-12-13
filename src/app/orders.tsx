@@ -3,7 +3,7 @@
  * timeline, payments, message thread, guest list, RSVPs, guestbook, share kit.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import QRCode from 'qrcode';
 import { Check, Copy, Download, ExternalLink, FileText, MessageCircle, Send, Share2, Trash2, Upload, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -68,11 +68,61 @@ export function Timeline({ orderId }: { orderId: string }) {
 
 // ── Payments ────────────────────────────────────────────────────────────────
 
+const WALLET: Record<string, string> = {
+  gcash: 'GCash', paymaya: 'Maya', grab_pay: 'GrabPay', shopee_pay: 'ShopeePay', qrph: 'QR Ph',
+  card: 'Card', dob: 'Online banking', billease: 'BillEase',
+};
+
+/** Hands the customer to PayMongo's hosted checkout. */
+function PayOnline({ order }: { order: Order }) {
+  const { busy, run } = useAction();
+  const go = () =>
+    run(async () => {
+      const { data, error } = await supabase.functions.invoke('paymongo-checkout', { body: { order_id: order.id } });
+      if (error) {
+        const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
+        throw new Error(body?.error ?? 'Could not start the payment. Please try again.');
+      }
+      window.location.href = (data as { url: string }).url;
+    });
+  return (
+    <div className="mb-5 flex flex-col items-start gap-3 rounded-[8px] border border-olive/15 bg-[#f3f1e6] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p className="font-caps text-[11px] uppercase tracking-[0.2em] text-olive">Pay online · confirmed instantly</p>
+        <p className="mt-1 font-serif text-[15.5px] text-ink/70">GCash, Maya, QR Ph or card — secured by PayMongo.</p>
+      </div>
+      <Button busy={busy} onClick={go}>
+        Pay online
+      </Button>
+    </div>
+  );
+}
+
+/** After returning from PayMongo the webhook may land a few seconds later — poll briefly. */
+function useReturnedFromCheckout(order: Order, refresh: () => void) {
+  const returned = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('paid');
+  const waiting = returned && (order.status === 'pending_payment' || order.status === 'payment_review');
+  useEffect(() => {
+    if (!waiting) return;
+    let n = 0;
+    const t = window.setInterval(() => {
+      if (++n > 10) window.clearInterval(t);
+      refresh();
+    }, 3000);
+    return () => window.clearInterval(t);
+  }, [waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+  return waiting;
+}
+
 export interface PaymentSettings {
   gcash: { name: string; number: string; qr: string };
   maya: { name: string; number: string; qr: string };
-  bank: { bank: string; name: string; number: string };
+  bank: { bank: string; name: string; number: string; qr?: string };
+  /** personal PayPal — customers pay through a PayPal.me link, then upload the receipt */
+  paypal?: { username: string; email: string };
   instructions: string;
+  /** PayMongo checkout (GCash, Maya, QR Ph, cards) — needs the Edge Functions deployed */
+  online?: boolean;
 }
 
 export function usePaymentSettings() {
@@ -82,7 +132,10 @@ export function usePaymentSettings() {
   });
 }
 
-function PayOption({ title, lines, qr }: { title: string; lines: [string, string][]; qr?: string }) {
+/** true when an admin has filled the field with something real (not blank / not the seeded placeholder) */
+const filled = (v?: string) => !!v?.trim() && !/REPLACE ME|X{3}/.test(v);
+
+function PayOption({ title, lines, qr, action }: { title: string; lines: [string, string][]; qr?: string; action?: ReactNode }) {
   return (
     <div className="rounded-[8px] border border-olive/12 bg-[#faf7f0] p-4">
       <p className="font-caps text-[11px] uppercase tracking-[0.2em] text-olive">{title}</p>
@@ -102,6 +155,7 @@ function PayOption({ title, lines, qr }: { title: string; lines: [string, string
           </div>
         ))}
       </dl>
+      {action}
     </div>
   );
 }
@@ -133,7 +187,9 @@ export function PaymentRow({ p, staff, onChange }: { p: Payment; staff: boolean;
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-serif text-[17px] text-ink">
-            {peso(p.amount)} <span className="text-ink/55">via {METHODS[p.method]}</span>
+            {peso(p.amount)} <span className="text-ink/55">via {METHODS[p.method]}
+            {p.provider_method && <> · {WALLET[p.provider_method] ?? p.provider_method}</>}
+          </span>
           </p>
           <p className="font-caps text-[9.5px] uppercase tracking-[0.16em] text-ink/45">
             {fmtDate(p.created_at, true)}
@@ -191,17 +247,17 @@ export function PaymentsPanel({ order, staff = false, onChange }: { order: Order
     reload();
     onChange();
   };
+  const confirming = useReturnedFromCheckout(order, refresh);
 
   return (
     <Card title="Payment" action={<span className="font-serif text-[20px] text-olive">{peso(order.total)}</span>}>
-      {canPay && settings && !pending && (
+      {confirming && <p className="mb-4 font-serif text-[16.5px] italic text-ink/70">Thank you! We’re confirming your payment with PayMongo — this page updates by itself in a few seconds.</p>}
+      {canPay && settings && !pending && !confirming && (
         <>
+          {settings.online && <PayOnline order={order} />}
+          {settings.online && <p className="mb-3 font-caps text-[10px] uppercase tracking-[0.2em] text-ink/45">Or pay manually</p>}
           <p className="mb-4 font-serif text-[16.5px] text-ink/75">{settings.instructions}</p>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <PayOption title="GCash" qr={settings.gcash.qr} lines={[['Name', settings.gcash.name], ['Number', settings.gcash.number]]} />
-            <PayOption title="Maya" qr={settings.maya.qr} lines={[['Name', settings.maya.name], ['Number', settings.maya.number]]} />
-            <PayOption title="Bank transfer" lines={[['Bank', settings.bank.bank], ['Name', settings.bank.name], ['Number', settings.bank.number]]} />
-          </div>
+          <ManualOptions settings={settings} order={order} />
           <ProofForm order={order} onDone={refresh} />
         </>
       )}
@@ -217,6 +273,39 @@ export function PaymentsPanel({ order, staff = false, onChange }: { order: Order
       )}
     </Card>
   );
+}
+
+function ManualOptions({ settings: s, order }: { settings: PaymentSettings; order: Order }) {
+  const opts: ReactNode[] = [];
+  if (filled(s.gcash.number)) opts.push(<PayOption key="g" title="GCash" qr={s.gcash.qr} lines={[['Name', s.gcash.name], ['Number', s.gcash.number]]} />);
+  if (filled(s.maya.number)) opts.push(<PayOption key="m" title="Maya" qr={s.maya.qr} lines={[['Name', s.maya.name], ['Number', s.maya.number]]} />);
+  if (filled(s.bank.number))
+    opts.push(<PayOption key="b" title="Bank transfer" qr={s.bank.qr} lines={[['Bank', s.bank.bank], ['Name', s.bank.name], ['Number', s.bank.number]]} />);
+  const pp = s.paypal;
+  if (pp && (filled(pp.username) || filled(pp.email))) {
+    const user = pp.username.trim().replace(/^.*paypal\.me\//i, '').replace(/\/.*$/, '');
+    opts.push(
+      <PayOption
+        key="p"
+        title="PayPal · cards & abroad"
+        lines={filled(pp.email) ? [['Email', pp.email]] : []}
+        action={
+          user ? (
+            <a
+              href={`https://www.paypal.com/paypalme/${encodeURIComponent(user)}/${Number(order.total).toFixed(2)}PHP`}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#1f3b70] px-4 py-2 font-caps text-[10.5px] uppercase tracking-[0.16em] text-white hover:bg-[#162c55]"
+            >
+              Pay {peso(order.total)} with PayPal <ExternalLink size={12} />
+            </a>
+          ) : undefined
+        }
+      />,
+    );
+  }
+  if (!opts.length) return <p className="font-serif text-[16px] italic text-ink/60">Payment details are being set up — please message us and we’ll send them right away.</p>;
+  return <div className="grid gap-3 sm:grid-cols-2">{opts}</div>;
 }
 
 function ProofForm({ order, onDone }: { order: Order; onDone: () => void }) {
@@ -241,7 +330,7 @@ function ProofForm({ order, onDone }: { order: Order; onDone: () => void }) {
       <p className="font-caps text-[11px] uppercase tracking-[0.2em] text-olive sm:col-span-2">I’ve paid — upload my receipt</p>
       <Field label="Paid with">
         <Select value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
-          {Object.entries(METHODS).map(([k, v]) => (
+          {Object.entries(METHODS).filter(([k]) => k !== 'online').map(([k, v]) => (
             <option key={k} value={k}>
               {v}
             </option>

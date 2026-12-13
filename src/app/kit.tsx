@@ -22,7 +22,7 @@ export type OrderStatus =
   | 'cancelled'
   | 'refunded';
 export type InvitationStatus = 'draft' | 'in_review' | 'published' | 'archived';
-export type PaymentMethod = 'gcash' | 'maya' | 'bank_transfer' | 'other';
+export type PaymentMethod = 'gcash' | 'maya' | 'bank_transfer' | 'paypal' | 'other' | 'online';
 
 export interface Order {
   id: string;
@@ -70,6 +70,7 @@ export interface Payment {
   amount: number;
   reference_no: string | null;
   proof_path: string | null;
+  provider_method?: string | null;
   status: 'pending' | 'verified' | 'rejected';
   reject_reason: string | null;
   verified_at: string | null;
@@ -146,7 +147,7 @@ export const INVITATION_STATUS: Record<InvitationStatus, { label: string; tone: 
   archived: { label: 'Offline', tone: 'red' },
 };
 
-export const METHODS: Record<PaymentMethod, string> = { gcash: 'GCash', maya: 'Maya', bank_transfer: 'Bank transfer', other: 'Other' };
+export const METHODS: Record<PaymentMethod, string> = { gcash: 'GCash', maya: 'Maya', bank_transfer: 'Bank transfer', paypal: 'PayPal', other: 'Other', online: 'Online' };
 
 /** Absolute links (for guests, QR codes, copying). */
 export const siteUrl = (path: string) => window.location.origin + import.meta.env.BASE_URL.replace(/\/$/, '') + path;
