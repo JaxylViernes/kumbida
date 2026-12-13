@@ -19,7 +19,7 @@ import { getInvitationMeta } from '../../invitation/config/invitation';
 import { isLive } from '../../invitation/lib/backend';
 import { getDeviceReply, submitRsvp, validate, type StoredReply } from '../../invitation/lib/rsvp';
 import { myEntries, signGuestbook, validateEntry } from '../../invitation/lib/guestbook';
-import { Balloon, Butterfly, ButterflyOutline, Candle, CastleLine, Emph, Envelope, FAVICON, Flourish, Frame, GiftCard, Glass, Metamorphosis, Rose, Scene, Sky, TREE_TIPS, WishTree, Wreath } from './art';
+import { Balloon, Butterfly, ButterflyOutline, Candle, CastleLine, Emph, Envelope, FAVICON, FIRST_ART, Flourish, Frame, GiftCard, Glass, Metamorphosis, Rose, Scene, Sky, TREE_TIPS, WishTree, Wreath, art } from './art';
 import { chime, setSoundEnabled } from './sound';
 import { SINGULAR, TRADITION_VIEWS, guestSlot, no } from './traditions';
 import { DEFAULT_ORDER, SECTION_LABELS, enchantedEighteenthSample, type DebutConfig, type SectionId, type Tradition } from './sample';
@@ -42,6 +42,11 @@ function clock() {
   const h = Number(m[1]);
   return `${((h + 11) % 12) + 1}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`;
 }
+
+/** Painted textures, handed to the stylesheet as custom properties (base-path safe). */
+const ART_VARS = Object.fromEntries(
+  ['sky-night', 'sparkles', 'paper-tile', 'gold-foil', 'envelope-pocket', 'envelope-flap', 'envelope-liner', 'floral-corner', 'floral-garland'].map((n) => [`--art-${n}`, `url("${art(n)}")`]),
+) as CSSProperties;
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
@@ -120,7 +125,13 @@ function Loader({ onDone }: { onDone: () => void }) {
   const [opening, setOpening] = useState(false);
   useEffect(() => {
     let alive = true;
-    const jobs: Promise<unknown>[] = [document.fonts?.ready ?? Promise.resolve()];
+    // fonts plus the paintings on the first screens, so the gate never pops in
+    const paint = FIRST_ART.map((n) => {
+      const img = new Image();
+      img.src = art(n);
+      return img.decode().catch(() => undefined);
+    });
+    const jobs: Promise<unknown>[] = [document.fonts?.ready ?? Promise.resolve(), ...paint];
     let done = 0;
     // a gentle tick so the butterfly visibly draws itself while fonts arrive
     const tick = setInterval(() => alive && setPct((p) => Math.min(92, p + 7)), 120);
@@ -193,7 +204,8 @@ function Gate({ onOpen, onSkip }: { onOpen: () => void; onSkip: () => void }) {
           <div className="ee-envelope-flap" />
           <button className="ee-seal" onClick={open} aria-label={D.envelope.cta}>
             <span className="ee-seal-wax">
-              <Butterfly tone="gold" className="ee-seal-bf" />
+              <img src={art('wax-seal')} alt="" draggable={false} />
+              <img className="is-broken" src={art('wax-seal-broken')} alt="" draggable={false} />
             </span>
             <span className="ee-seal-shards" aria-hidden="true">
               {Array.from({ length: 14 }, (_, i) => (
@@ -1746,7 +1758,7 @@ export default function EighteenthApp() {
   };
 
   return (
-    <div className={`ee-root is-${stage} ${entering ? 'is-entering' : ''}`}>
+    <div className={`ee-root is-${stage} ${entering ? 'is-entering' : ''}`} style={ART_VARS}>
       <div className="ee-scroll" ref={scroller}>
         <main>{sections.map(render)}</main>
         <footer className="ee-foot">

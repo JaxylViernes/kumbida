@@ -3,3 +3,6 @@ dist
 .env
 .env.local
 *.log
+
+# original artwork (optimised copies live in public/templates)
+art-source

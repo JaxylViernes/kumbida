@@ -268,7 +268,7 @@ const PLAY_HINT: Record<Tradition['id'], string> = {
   candles: 'Tap a candle to light a wish.',
   balloons: 'Tap a balloon to see whose dream it holds.',
   blueBills: 'Open an envelope to read its blessing.',
-  bills: 'Untie a ribbon to reveal a blessing.',
+  bills: 'Open a golden envelope to reveal a blessing.',
   toasts: 'Choose a glass to hear their toast.',
 };
 
@@ -610,7 +610,7 @@ export function Bills({ t }: { t: Tradition }) {
         {sel !== null ? (
           <BlessingCard t={t} p={people[sel]} i={sel} gold onMore={() => d.show(sel)} />
         ) : (
-          <p className="ee-spot-hint">Untie a ribbon to reveal a blessing.</p>
+          <p className="ee-spot-hint">Open a golden envelope to reveal a blessing.</p>
         )}
       </div>
       <ListView t={t} people={people} onPick={(i) => d.show(i)} />

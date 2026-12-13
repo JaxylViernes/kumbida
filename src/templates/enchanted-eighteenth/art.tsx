@@ -1,13 +1,19 @@
 /**
- * Artwork for The Enchanted Eighteenth — all inline SVG so it stays crisp,
- * tiny and themeable. Animation is CSS (see eighteenth.css).
- *
- * One drawing language throughout: papercut silhouettes for scenery, fine
- * gold line-work for ornament, soft iridescence only on living things
- * (butterflies, petals, flames).
+ * Artwork for The Enchanted Eighteenth. The painted pieces (butterflies,
+ * the castle scene, the envelope, the treasures) are watercolour WebPs in
+ * public/templates/enchanted-eighteenth/art; fine gold line-work (frames,
+ * flourishes, the metamorphosis medallions) stays inline SVG. Painted pieces
+ * sit inside the same SVG boxes the old drawings used, so every size and
+ * animation in eighteenth.css still applies. Animation is CSS.
  */
 import { useId } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+
+/** URL of a painted asset (respects the deploy base path). */
+export const art = (name: string) => `${import.meta.env.BASE_URL}templates/enchanted-eighteenth/art/${name}.webp`;
+
+/** The pieces the first screens need, so they can be fetched before the gate shows. */
+export const FIRST_ART = ['sky-night', 'moon', 'castle-1-mountains', 'castle-2-castle', 'castle-3-forest-left', 'castle-4-forest-right', 'castle-5-foreground', 'envelope-pocket', 'envelope-flap', 'envelope-liner', 'wax-seal', 'butterfly-01', 'butterfly-03'];
 
 // ── Typography helper ───────────────────────────────────────────────────────
 
@@ -25,72 +31,52 @@ export function Emph({ children }: { children: string }) {
 
 /** A soft starfield (two twinkling layers) with an optional moon. */
 export const Sky = ({ moon = false }: { moon?: boolean }) => (
-  <div className="ee-sky" aria-hidden="true">
+  <div className={`ee-sky ${moon ? 'is-painted' : ''}`} aria-hidden="true">
     <span className="ee-stars" />
     <span className="ee-stars is-b" />
-    {moon && <span className="ee-moon" />}
+    {moon && <span className="ee-sparkles" />}
+    {moon && <img className="ee-moon" src={art('moon')} alt="" decoding="async" />}
   </div>
 );
 
 // ── Butterfly ───────────────────────────────────────────────────────────────
 
 const UPPER = 'M60 48 C53 31 38 11 18 11 C5 11 2 27 11 38 C19 47 39 52 60 50 Z';
-const UPPER_IN = 'M57 46.5 C50 34 38 21 23 20 C14 20 13 29 19 35 C27 42 43 46 57 47.5 Z';
 const LOWER = 'M60 52 C47 53 30 61 27 75 C25 87 37 93 46 85 C54 77 58 65 60 54 Z';
-const LOWER_IN = 'M57.5 55 C48 57 36 64 34 74 C33 82 40 85 45 80 C51 74 55 65 57.5 56 Z';
 
 export type Tone = 'lavender' | 'blush' | 'gold' | 'blue' | 'pearl' | 'ember';
 
+const BF: Record<Tone, string> = {
+  lavender: 'butterfly-01',
+  blush: 'butterfly-02',
+  gold: 'butterfly-03',
+  blue: 'butterfly-04',
+  pearl: 'butterfly-08',
+  ember: 'butterfly-07',
+};
+
 /**
- * An elegant butterfly. `tone` picks the iridescent fill; wings flap with
- * `flap` (or when an ancestor has `.is-flying`).
+ * A painted butterfly. `tone` picks the wings; they flap with `flap` (or when
+ * an ancestor has `.is-flying`). Each wing is the same painting clipped to
+ * one half, so the halves can fold toward the body independently.
  */
 export function Butterfly({ tone = 'lavender', flap = false, className = '', style, title }: { tone?: Tone; flap?: boolean; className?: string; style?: CSSProperties; title?: string }) {
   const id = useId().replace(/:/g, '');
-  const stops: Record<Tone, [string, string, string]> = {
-    lavender: ['#FBF8FF', '#CDBDEC', '#9FB6E6'],
-    blush: ['#FFF7F9', '#EBCBD8', '#C3A6DF'],
-    gold: ['#FFF8E6', '#E9D4A7', '#B98F55'],
-    blue: ['#F5FAFF', '#A8C4E8', '#7C8FD6'],
-    pearl: ['#FFFFFF', '#EFE9F8', '#D6CDE8'],
-    ember: ['#FFF3DC', '#F2C27B', '#D98E4A'],
-  };
-  const [a, b, c] = stops[tone];
-  const wing = (
-    <>
-      <path d={UPPER} fill={`url(#${id}u)`} />
-      <path d={UPPER_IN} fill="#fff" opacity=".24" />
-      <path d={LOWER} fill={`url(#${id}l)`} />
-      <path d={LOWER_IN} fill="#fff" opacity=".18" />
-      <path d={UPPER} className="ee-bf-line" />
-      <path d={LOWER} className="ee-bf-line" />
-      <path d="M58 48 C46 40 32 28 20 22 M58 49 C44 46 28 40 14 36 M58 54 C48 60 40 68 36 78" className="ee-bf-vein" />
-      <circle cx="22" cy="20" r="1.6" className="ee-bf-spot" />
-      <circle cx="16" cy="28" r="1.1" className="ee-bf-spot" />
-    </>
-  );
+  const src = art(BF[tone]);
+  const img = (side: 'l' | 'r') => <image href={src} width="120" height="100" preserveAspectRatio="xMidYMid meet" clipPath={`url(#${id}${side})`} />;
   return (
     <svg viewBox="0 0 120 100" className={`ee-bf ${flap ? 'is-flapping' : ''} ${className}`} style={style} role={title ? 'img' : undefined} aria-hidden={title ? undefined : true}>
       {title && <title>{title}</title>}
       <defs>
-        <linearGradient id={`${id}u`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={a} />
-          <stop offset=".55" stopColor={b} />
-          <stop offset="1" stopColor={c} />
-        </linearGradient>
-        <linearGradient id={`${id}l`} x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor={c} />
-          <stop offset="1" stopColor={a} />
-        </linearGradient>
+        <clipPath id={`${id}l`}>
+          <rect width="60.4" height="100" />
+        </clipPath>
+        <clipPath id={`${id}r`}>
+          <rect x="59.6" width="60.4" height="100" />
+        </clipPath>
       </defs>
-      <g className="ee-bf-wl">{wing}</g>
-      <g className="ee-bf-wr">
-        <g transform="translate(120 0) scale(-1 1)">{wing}</g>
-      </g>
-      <ellipse cx="60" cy="52" rx="1.7" ry="13" className="ee-bf-body" />
-      <path d="M60 40 C58 33 55 29 51 26 M60 40 C62 33 65 29 69 26" className="ee-bf-ant" />
-      <circle cx="51" cy="26" r="1.1" className="ee-bf-body" />
-      <circle cx="69" cy="26" r="1.1" className="ee-bf-body" />
+      <g className="ee-bf-wl">{img('l')}</g>
+      <g className="ee-bf-wr">{img('r')}</g>
     </svg>
   );
 }
@@ -260,106 +246,30 @@ export function Metamorphosis({ i, count, className = '' }: { i: number; count: 
 
 // ── Scenery (hero, gate, finale) ────────────────────────────────────────────
 
-/** A fir tree silhouette: tiered, with a short trunk. */
-function fir(x: number, base: number, h: number) {
-  const s = h * 0.26;
-  const R: [number, number][] = [
-    [0.5, 0.67],
-    [0.24, 0.64],
-    [0.78, 0.37],
-    [0.44, 0.34],
-    [1, 0.07],
-    [0.12, 0.07],
-    [0.12, 0],
-  ];
-  const right = R.map(([dx, dy]) => `${(x + dx * s).toFixed(1)} ${(base - dy * h).toFixed(1)}`);
-  const left = [...R].reverse().map(([dx, dy]) => `${(x - dx * s).toFixed(1)} ${(base - dy * h).toFixed(1)}`);
-  return `M${x} ${base - h} L${right.join(' L')} L${left.join(' L')} Z`;
-}
-
-const FOREST: [number, number][] = [
-  [26, 290], [92, 236], [150, 320], [214, 214], [276, 262], [330, 184], [392, 222], [446, 158], [500, 132], [548, 104],
-  [1414, 300], [1350, 232], [1292, 316], [1228, 220], [1166, 270], [1110, 190], [1050, 226], [994, 160], [940, 130], [892, 100],
-];
-
-/** Layered papercut night: far ridge, castle on its hill, forest, foreground. */
+/** The painted kingdom: far mountains, the castle on its hill, two forests, the meadow. */
 export function Scene({ className = '', sunrise = false }: { className?: string; sunrise?: boolean }) {
-  const id = useId().replace(/:/g, '');
-  const forest = FOREST.map(([x, h]) => fir(x, 486 - Math.abs(720 - x) * 0.012, h)).join(' ');
+  const d = sunrise ? '-dawn' : '';
+  const img = (name: string, cls = '') => <img className={cls || undefined} src={art(name)} alt="" decoding="async" draggable={false} />;
+  // wide bands repeat as mirror images, so they keep their height on any screen
+  const tiled = (name: string) => (
+    <>
+      {img(name)}
+      {img(name, 'is-mirror')}
+      {img(name)}
+      {img(name, 'is-mirror')}
+      {img(name)}
+    </>
+  );
   return (
     <div className={`ee-scene ${sunrise ? 'is-sunrise' : ''} ${className}`} aria-hidden="true">
-      <svg className="ee-layer l1" viewBox="0 0 1440 500" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <linearGradient id={`${id}a`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" className="s-ridge-top" />
-            <stop offset="1" className="s-ridge-bot" />
-          </linearGradient>
-        </defs>
-        <path
-          fill={`url(#${id}a)`}
-          d="M0 500 V318 C70 300 120 262 190 268 C260 274 300 320 372 306 C450 290 486 236 560 240 C630 244 662 292 720 294 C786 296 820 236 900 232 C978 228 1012 286 1090 296 C1166 306 1210 262 1282 258 C1350 254 1394 290 1440 300 V500 Z"
-        />
-      </svg>
-      <svg className="ee-layer l2" viewBox="0 0 1440 500" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <linearGradient id={`${id}b`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" className="s-castle-top" />
-            <stop offset="1" className="s-castle-bot" />
-          </linearGradient>
-        </defs>
-        <g fill={`url(#${id}b)`}>
-          <path d="M0 500 V444 C200 434 420 424 560 404 C640 384 690 370 720 370 C756 370 806 384 880 404 C1020 424 1240 434 1440 440 V500 Z" />
-          {/* outer towers */}
-          <path d="M604 376 V322 H624 V376 Z M600 322 L614 286 L628 322 Z" />
-          <path d="M816 376 V318 H836 V376 Z M812 318 L826 280 L840 318 Z" />
-          {/* curtain wall with battlements */}
-          <path d="M620 376 V334 H628 V328 H636 V334 H646 V328 H654 V334 H786 V328 H794 V334 H804 V328 H812 V334 H820 V376 Z" />
-          {/* flanking towers */}
-          <path d="M638 376 V286 H668 V376 Z M632 286 L653 222 L674 286 Z" />
-          <path d="M772 376 V276 H802 V376 Z M766 276 L787 208 L808 276 Z" />
-          {/* the keep */}
-          <path d="M688 376 V252 H752 V376 Z M682 252 L720 162 L758 252 Z" />
-          <path d="M720 162 V138" stroke="currentColor" strokeWidth="1.4" className="s-flagpole" />
-          <path d="M720 140 C728 137 734 143 742 140 L742 148 C734 151 728 145 720 148 Z" className="ee-flag" />
-          {/* little turrets */}
-          <path d="M700 252 V236 H708 V252 Z M696 236 L704 222 L712 236 Z M732 252 V236 H740 V252 Z M728 236 L736 222 L744 236 Z" />
-        </g>
-        <g className="ee-win">
-          <path d="M714 300 a6 6 0 0 1 12 0 v14 h-12 Z" />
-          <path d="M701 274 a3.5 3.5 0 0 1 7 0 v8 h-7 Z M732 274 a3.5 3.5 0 0 1 7 0 v8 h-7 Z" />
-          <path d="M649 300 a4 4 0 0 1 8 0 v10 h-8 Z M783 292 a4 4 0 0 1 8 0 v10 h-8 Z" />
-          <path d="M610 336 h8 v8 h-8 Z M822 330 h8 v8 h-8 Z" />
-          <path d="M712 352 a8 8 0 0 1 16 0 v24 h-16 Z" className="is-door" />
-        </g>
-      </svg>
+      <div className="ee-layer l1 is-tiled">{tiled(`castle-1-mountains${d}`)}</div>
+      <div className="ee-layer l2">{img(`castle-2-castle${d}`)}</div>
       <div className="ee-mist" />
-      <svg className="ee-layer l3" viewBox="0 0 1440 500" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <linearGradient id={`${id}c`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" className="s-forest-top" />
-            <stop offset="1" className="s-forest-bot" />
-          </linearGradient>
-        </defs>
-        <g fill={`url(#${id}c)`}>
-          <path d={forest} />
-          <path d="M0 500 V480 C360 470 1080 470 1440 480 V500 Z" />
-        </g>
-      </svg>
-      <svg className="ee-layer l4" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice">
-        <g className="s-ground">
-          <path d="M0 200 V128 C160 100 330 112 500 134 C660 154 820 156 980 132 C1150 106 1320 108 1440 122 V200 Z" />
-          {/* grasses and fern fronds */}
-          <path d="M60 120 C64 90 70 70 82 52 C76 76 74 98 76 124 Z M96 118 C96 96 104 80 118 70 C110 88 108 104 110 124 Z M1380 112 C1376 84 1368 64 1354 48 C1362 74 1366 96 1364 118 Z M1344 114 C1342 92 1334 78 1320 68 C1328 86 1330 102 1330 120 Z" />
-          <path d="M150 132 C152 116 160 104 172 98 C166 110 164 122 166 136 Z M1270 126 C1268 110 1260 98 1248 92 C1254 104 1256 116 1254 130 Z" />
-          <path d="M420 136 V112 M424 136 C426 120 432 110 440 104 M1004 132 V108 M1000 132 C998 116 992 106 984 100" stroke="currentColor" strokeWidth="1.4" fill="none" />
-        </g>
-        <g className="ee-blooms">
-          <circle cx="420" cy="110" r="3" />
-          <circle cx="440" cy="103" r="2.4" />
-          <circle cx="1004" cy="106" r="3" />
-          <circle cx="984" cy="99" r="2.4" />
-        </g>
-      </svg>
+      <div className="ee-layer l3">
+        {img('castle-3-forest-left', 'is-left')}
+        {img('castle-4-forest-right', 'is-right')}
+      </div>
+      <div className="ee-layer l4 is-tiled">{tiled('castle-5-foreground')}</div>
     </div>
   );
 }
@@ -383,56 +293,12 @@ export const CastleLine = ({ className = '' }: { className?: string }) => (
 
 // ── Roses ───────────────────────────────────────────────────────────────────
 
-const PETAL = 'M100 98 C72 92 60 62 76 42 C87 29 113 29 124 42 C140 62 128 92 100 98 Z';
-
-/** A rose that blooms ring by ring when `.is-in` is added to an ancestor. */
+/** A painted rose that blooms in when `.is-in` is added to an ancestor. */
 export function Rose({ white = false, className = '' }: { white?: boolean; className?: string }) {
-  const id = useId().replace(/:/g, '');
-  const c = white
-    ? { outer: ['#FFFFFF', '#E6E0EE'], mid: ['#FFFFFF', '#D9D1E5'], inner: ['#FFFDF9', '#CBC1DB'], edge: '#B9AFCB', leaf: ['#A3B5A8', '#5E7466'] }
-    : { outer: ['#C24F69', '#661B31'], mid: ['#D56780', '#82253C'], inner: ['#E48899', '#9B3852'], edge: '#55122A', leaf: ['#82A083', '#3F5A45'] };
-  const ring = (n: number, scale: number, offset: number, fill: string, cls: string) => (
-    <g className={`ee-rose-ring ${cls}`}>
-      {Array.from({ length: n }, (_, i) => (
-        <path
-          key={i}
-          d={PETAL}
-          fill={`url(#${id}${fill})`}
-          stroke={c.edge}
-          strokeOpacity=".35"
-          strokeWidth=".8"
-          transform={`rotate(${offset + (360 / n) * i} 100 96) translate(100 96) scale(${scale}) translate(-100 -96)`}
-        />
-      ))}
-    </g>
-  );
   return (
     <svg viewBox="0 0 200 260" className={`ee-rose ${white ? 'is-white' : ''} ${className}`} aria-hidden="true">
-      <defs>
-        {(['outer', 'mid', 'inner'] as const).map((k) => (
-          <radialGradient key={k} id={`${id}${k}`} cx=".5" cy=".75" r=".8">
-            <stop offset="0" stopColor={c[k][1]} />
-            <stop offset="1" stopColor={c[k][0]} />
-          </radialGradient>
-        ))}
-        <linearGradient id={`${id}leaf`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={c.leaf[0]} />
-          <stop offset="1" stopColor={c.leaf[1]} />
-        </linearGradient>
-      </defs>
-      <g className="ee-rose-stem">
-        <path d="M100 150 C98 186 104 214 100 258" stroke={c.leaf[1]} strokeWidth="3" fill="none" strokeLinecap="round" />
-        <path d="M101 196 C118 182 140 182 150 192 C136 204 116 206 101 196 Z" fill={`url(#${id}leaf)`} />
-        <path d="M99 222 C84 208 62 208 52 218 C66 230 86 232 99 222 Z" fill={`url(#${id}leaf)`} />
-      </g>
-      <g className="ee-rose-head">
-        {ring(5, 1, 0, 'outer', 'r1')}
-        {ring(5, 0.74, 36, 'mid', 'r2')}
-        {ring(4, 0.5, 10, 'inner', 'r3')}
-        <g className="ee-rose-ring r4">
-          <path d="M92 92 C90 80 104 74 110 84 C114 92 104 100 98 94" fill="none" stroke={c.edge} strokeOpacity=".5" strokeWidth="1.4" />
-          <path d="M96 88 C98 82 106 84 104 90" fill="none" stroke={c.edge} strokeOpacity=".5" strokeWidth="1.2" />
-        </g>
+      <g className="ee-rose-ring r1">
+        <image href={art(white ? 'prop-white-rose' : 'prop-rose')} width="200" height="260" preserveAspectRatio="xMidYMid meet" />
       </g>
     </svg>
   );
@@ -457,46 +323,26 @@ export const Petal = ({ className = '' }: { className?: string }) => (
 
 // ── Candle ──────────────────────────────────────────────────────────────────
 
-/** A slender taper in a little gilded holder. */
+/** A taper in a gilded holder; the flame and its glow appear with `lit`. */
 export function Candle({ lit, height = 1 }: { lit: boolean; height?: number }) {
   const id = useId().replace(/:/g, '');
-  const top = 34 + (1 - height) * 34;
+  // shorter tapers sit a little lower so a row of them has a gentle rhythm
+  const sink = (1 - Math.min(1, Math.max(0.6, height))) * 30;
   return (
     <svg viewBox="0 0 40 120" className={`ee-candle ${lit ? 'is-lit' : ''}`} aria-hidden="true">
       <defs>
-        <linearGradient id={`${id}w`} x1="0" x2="1">
-          <stop offset="0" stopColor="#E4D6C2" />
-          <stop offset=".4" stopColor="#FFFAF0" />
-          <stop offset=".75" stopColor="#F1E6D4" />
-          <stop offset="1" stopColor="#C8B596" />
-        </linearGradient>
-        <linearGradient id={`${id}h`} x1="0" x2="1">
-          <stop offset="0" stopColor="#9C7A45" />
-          <stop offset=".45" stopColor="#F2DDAA" />
-          <stop offset="1" stopColor="#8E6C3A" />
-        </linearGradient>
-        <radialGradient id={`${id}f`} cx=".5" cy=".72" r=".62">
-          <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset=".35" stopColor="#FFF1C2" />
-          <stop offset=".7" stopColor="#FFC768" />
-          <stop offset="1" stopColor="#E88A3A" />
-        </radialGradient>
         <radialGradient id={`${id}g`}>
           <stop offset="0" stopColor="#FFD58A" stopOpacity=".75" />
           <stop offset=".45" stopColor="#FFC56E" stopOpacity=".22" />
           <stop offset="1" stopColor="#FFC56E" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <circle cx="20" cy={top - 10} r="24" fill={`url(#${id}g)`} className="ee-candle-glow" />
-      <path d={`M14 ${top + 2} C14 ${top} 26 ${top} 26 ${top + 2} V104 H14 Z`} fill={`url(#${id}w)`} />
-      <path d={`M15 ${top + 3} C16 ${top + 7} 18 ${top + 8} 18 ${top + 13} C18 ${top + 16} 21 ${top + 16} 21 ${top + 12} C21 ${top + 7} 24 ${top + 6} 25 ${top + 3}`} fill="#FFFCF5" opacity=".9" />
-      <path d={`M20 ${top} V${top - 5}`} stroke="#3A2A1F" strokeWidth="1.1" strokeLinecap="round" />
-      <path d="M8 104 H32 C32 108 26 110 20 110 C14 110 8 108 8 104 Z" fill={`url(#${id}h)`} />
-      <path d="M17 110 H23 L25 116 H15 Z" fill={`url(#${id}h)`} />
-      <ellipse cx="20" cy="117" rx="9" ry="2" fill={`url(#${id}h)`} />
-      <g className="ee-candle-flame">
-        <path d={`M20 ${top - 26} C25 ${top - 17} 26 ${top - 11} 20 ${top - 4} C14 ${top - 11} 15 ${top - 17} 20 ${top - 26} Z`} fill={`url(#${id}f)`} />
-        <path d={`M20 ${top - 11} C22 ${top - 9} 22 ${top - 6} 20 ${top - 5} C18 ${top - 6} 18 ${top - 9} 20 ${top - 11} Z`} fill="#9FB6F0" opacity=".55" />
+      <g transform={`translate(0 ${sink.toFixed(1)})`}>
+        <circle cx="20" cy="16" r="24" fill={`url(#${id}g)`} className="ee-candle-glow" />
+        <image href={art('prop-candle')} x="2" y="24" width="36" height="96" preserveAspectRatio="xMidYMax meet" />
+        <g className="ee-candle-flame">
+          <image href={art('prop-candle-flame')} x="14" y="4" width="12" height="22" preserveAspectRatio="xMidYMax meet" />
+        </g>
       </g>
     </svg>
   );
@@ -504,130 +350,54 @@ export function Candle({ lit, height = 1 }: { lit: boolean; height?: number }) {
 
 // ── Balloon ─────────────────────────────────────────────────────────────────
 
+/** Four tints of the same painted balloon: lilac, blush, sky, champagne. */
+const BALLOON_TINT = ['none', 'hue-rotate(48deg) saturate(.9)', 'hue-rotate(-52deg) saturate(1.1)', 'sepia(.55) hue-rotate(-18deg) saturate(.9) brightness(1.06)'];
+
 export function Balloon({ hue = 0 }: { hue?: number }) {
-  const id = useId().replace(/:/g, '');
-  const tints = [
-    ['#F7F0FF', '#CBB9EC', '#8C79C2'],
-    ['#FFF3F6', '#EBCBD8', '#BF8FA7'],
-    ['#F1F7FF', '#A8C4E8', '#7593C6'],
-    ['#FFFCF3', '#EFE2C6', '#C3A774'],
-  ][hue % 4];
-  return (
-    <svg viewBox="0 0 60 120" className="ee-balloon" aria-hidden="true">
-      <defs>
-        <radialGradient id={`${id}b`} cx=".36" cy=".3" r=".8">
-          <stop offset="0" stopColor={tints[0]} />
-          <stop offset=".55" stopColor={tints[1]} />
-          <stop offset="1" stopColor={tints[2]} />
-        </radialGradient>
-      </defs>
-      <path className="ee-balloon-string" d="M30 70 C25 82 35 92 29 104 C26 110 31 114 30 119" fill="none" stroke="#D4B886" strokeOpacity=".7" strokeWidth=".8" />
-      <path d="M30 4 C46 4 56 18 56 32 C56 50 42 63 31 67 L33 71 H27 L29 67 C18 63 4 50 4 32 C4 18 14 4 30 4 Z" fill={`url(#${id}b)`} />
-      <ellipse cx="20" cy="22" rx="6" ry="10" fill="#fff" opacity=".5" transform="rotate(24 20 22)" />
-      <path d="M44 16 C49 22 50 30 48 36" stroke="#fff" strokeOpacity=".4" strokeWidth="1.4" fill="none" />
-      <path d="M26 71 C22 74 22 77 26 76 M34 71 C38 74 38 77 34 76" stroke="#D4B886" strokeWidth=".9" fill="none" />
-    </svg>
-  );
+  return <img src={art('prop-balloon')} alt="" className="ee-balloon" style={{ filter: BALLOON_TINT[hue % 4] }} decoding="async" draggable={false} />;
 }
 
 // ── Envelopes, keepsakes, glasses ───────────────────────────────────────────
 
-/** A sapphire envelope with a gold seal; opens with `.is-open`. */
+/** A sapphire envelope with a gold seal; a card slides out with `.is-open`. */
 export function Envelope({ no }: { no: number }) {
-  const id = useId().replace(/:/g, '');
   return (
     <svg viewBox="0 0 120 90" className="ee-env" aria-hidden="true">
-      <defs>
-        <linearGradient id={`${id}e`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3F62B0" />
-          <stop offset="1" stopColor="#1B2B5E" />
-        </linearGradient>
-        <linearGradient id={`${id}s`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#F4E3B8" />
-          <stop offset="1" stopColor="#B48C4E" />
-        </linearGradient>
-      </defs>
-      <rect x="4" y="16" width="112" height="70" rx="2.5" fill={`url(#${id}e)`} />
       <g className="ee-env-card">
-        <rect x="14" y="20" width="92" height="56" rx="1.5" fill="#FFFDF9" />
-        <path d="M34 40 H86 M40 50 H80" stroke="#D4B886" strokeWidth="1" />
-      </g>
-      <path d="M4 16 L54 54 L4 86 Z M116 16 L66 54 L116 86 Z" fill={`url(#${id}e)`} />
-      <path d="M4 86 L60 50 L116 86 Z" fill={`url(#${id}e)`} stroke="#D4B886" strokeOpacity=".35" strokeWidth=".6" />
-      <g className="ee-env-flap">
-        <path d="M4 16 L60 56 L116 16 Z" fill={`url(#${id}e)`} stroke="#D4B886" strokeOpacity=".7" strokeWidth=".8" />
-      </g>
-      <rect x="6.5" y="18.5" width="107" height="65" rx="1.5" fill="none" stroke="#D4B886" strokeOpacity=".6" strokeWidth=".6" />
-      <g className="ee-env-seal">
-        <circle cx="60" cy="56" r="10" fill={`url(#${id}s)`} />
-        <circle cx="60" cy="56" r="7.6" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth=".6" />
-        <text x="60" y="59.4" textAnchor="middle" fontSize="8.5" fill="#5A4220" fontFamily="Bodoni Moda, serif">
-          {no}
+        <rect x="16" y="14" width="88" height="56" rx="1.5" fill="#FFFDF9" />
+        <path d="M38 26 H82" stroke="#D4B886" strokeWidth="1" />
+        <text x="60" y="44" textAnchor="middle" fontSize="13" fill="#55436E" fontFamily="Bodoni Moda, serif">
+          {String(no).padStart(2, '0')}
         </text>
       </g>
+      <image href={art('prop-blue-envelope')} width="120" height="90" preserveAspectRatio="xMidYMid meet" />
     </svg>
   );
 }
 
-/** A golden keepsake envelope tied with a satin ribbon; unties with `.is-open`. */
+/** A golden keepsake envelope tied with a satin ribbon. */
 export function GiftCard({ no }: { no: number }) {
-  const id = useId().replace(/:/g, '');
   return (
     <svg viewBox="0 0 100 120" className="ee-gift" aria-hidden="true">
-      <defs>
-        <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FCF3DE" />
-          <stop offset=".5" stopColor="#EBD3A0" />
-          <stop offset="1" stopColor="#B88F52" />
-        </linearGradient>
-      </defs>
-      <rect x="6" y="8" width="88" height="106" rx="2" fill={`url(#${id}g)`} />
-      <rect x="11" y="13" width="78" height="96" rx="1" fill="none" stroke="#fff" strokeOpacity=".65" strokeWidth=".7" />
-      <path d="M11 13 L50 44 L89 13" fill="none" stroke="#8E6C3A" strokeOpacity=".35" strokeWidth=".7" />
-      <text x="60" y="92" textAnchor="middle" fontSize="22" fill="#7A5A2A" fontFamily="Bodoni Moda, serif">
+      <image href={art('prop-gold-envelope')} width="100" height="120" preserveAspectRatio="xMidYMid meet" />
+      <text x="70" y="104" textAnchor="middle" fontSize="13" fill="#7A5A2A" fontFamily="Bodoni Moda, serif" className="ee-gift-no">
         {String(no).padStart(2, '0')}
       </text>
-      <g className="ee-gift-ribbon">
-        <rect x="24" y="8" width="6" height="106" fill="#B9A3D6" />
-        <rect x="6" y="28" width="88" height="6" fill="#B9A3D6" />
-        <g transform="translate(-23 -13)">
-          <path d="M50 44 C38 30 28 34 32 42 C35 48 44 46 50 44 Z M50 44 C62 30 72 34 68 42 C65 48 56 46 50 44 Z" fill="#CDBCE6" stroke="#8E76B8" strokeWidth=".6" />
-          <path d="M48 46 L42 60 M52 46 L58 60" stroke="#B9A3D6" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="50" cy="44" r="2.6" fill="#8E76B8" />
-        </g>
-      </g>
     </svg>
   );
 }
 
-/** A crystal coupe that catches the light with `.is-lit`. */
+/** A crystal coupe of champagne; it catches the light with `.is-lit`. */
 export function Glass() {
-  const id = useId().replace(/:/g, '');
   return (
     <svg viewBox="0 0 60 120" className="ee-glass" aria-hidden="true">
-      <defs>
-        <linearGradient id={`${id}c`} x1="0" x2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".5" />
-          <stop offset=".35" stopColor="#fff" stopOpacity=".06" />
-          <stop offset=".8" stopColor="#fff" stopOpacity=".22" />
-          <stop offset="1" stopColor="#fff" stopOpacity=".05" />
-        </linearGradient>
-        <linearGradient id={`${id}l`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#F7E6BA" />
-          <stop offset="1" stopColor="#C9A46A" />
-        </linearGradient>
-      </defs>
-      <path className="ee-glass-liquid" d="M11 24 C12 42 21 53 30 54 C39 53 48 42 49 24 Z" fill={`url(#${id}l)`} opacity=".8" />
+      <image href={art('prop-glass')} y="10" width="60" height="100" preserveAspectRatio="xMidYMid meet" />
       <g className="ee-glass-fizz" fill="#FFF8E6">
-        <circle cx="26" cy="44" r=".9" />
-        <circle cx="33" cy="38" r=".7" />
-        <circle cx="29" cy="32" r=".6" />
+        <circle cx="27" cy="40" r=".9" />
+        <circle cx="34" cy="35" r=".7" />
+        <circle cx="30" cy="30" r=".6" />
       </g>
-      <path d="M8 12 C8 42 19 56 30 57 C41 56 52 42 52 12 Z" fill={`url(#${id}c)`} stroke="#F4ECFF" strokeOpacity=".75" strokeWidth=".9" />
-      <ellipse cx="30" cy="12" rx="22" ry="3" fill="none" stroke="#F4ECFF" strokeOpacity=".8" strokeWidth=".8" />
-      <path d="M30 57 V100" stroke="#F4ECFF" strokeOpacity=".75" strokeWidth="1.4" />
-      <ellipse cx="30" cy="104" rx="15" ry="3.2" fill="#fff" fillOpacity=".1" stroke="#F4ECFF" strokeOpacity=".7" strokeWidth=".8" />
-      <path className="ee-glass-glint" d="M15 18 C16 32 20 42 25 48" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+      <path className="ee-glass-glint" d="M14 26 C15 34 18 40 22 44" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
