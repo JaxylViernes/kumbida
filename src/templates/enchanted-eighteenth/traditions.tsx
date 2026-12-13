@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, List, X } from 'lucide-react';
 import { guest } from '../../invitation/kit';
-import { Balloon, Butterfly, Candle, Envelope, GiftCard, Glass, Petal, Rose } from './art';
+import { Balloon, Butterfly, Candle, Emph, Envelope, Flourish, GiftCard, Glass, Petal, Rose, RoseLine, Sky } from './art';
 import { chime } from './sound';
 import type { Participant, Tradition } from './sample';
 
@@ -60,9 +60,8 @@ export const SINGULAR: Record<Tradition['id'], string> = {
 };
 
 function Portrait({ p, i, className = '', motif }: { p: Participant; i: number; className?: string; motif?: ReactNode }) {
-  if (p.photo) return <img src={p.photo} alt={p.name} loading="lazy" decoding="async" className={`ee-pp ${className}`} />;
   return (
-    <div className={`ee-pp ee-pp-motif ${className}`} aria-hidden="true">
+    <div className={`ee-pp ${className}`} aria-hidden="true">
       {motif}
       <span className="ee-pp-no">{no(i)}</span>
       <span className="ee-pp-in">{initials(p.name)}</span>
@@ -121,7 +120,7 @@ export function PersonDialog({ t, p, i, onClose }: { t: Tradition; p: Participan
         )}
         <div className="ee-dialog-media">
           {p.video ? (
-            <video src={p.video} poster={p.photo || undefined} controls playsInline preload="none" />
+            <video src={p.video} controls playsInline preload="none" />
           ) : (
             <Portrait p={p} i={i} motif={<Butterfly tone="pearl" className="ee-pp-bf" />} />
           )}
@@ -148,19 +147,18 @@ function Head({ t, art, count }: { t: Tradition; art?: ReactNode; count: number 
   return (
     <header className="ee-tr-head" data-reveal>
       {art && <div className="ee-tr-art">{art}</div>}
-      <div className="ee-tr-words">
-        <p className="ee-caps ee-tr-chapter">
-          {t.chapter} · {t.name}
-        </p>
-        <h2 className="ee-tr-title" data-perch>
-          {t.title}
-        </h2>
-        <p className="ee-tr-sub">{t.subtitle}</p>
-        {t.description && <p className="ee-tr-desc">{t.description}</p>}
-        <p className="ee-caps ee-tr-count">
-          {count} {count === 1 ? 'participant' : 'participants'}
-        </p>
-      </div>
+      <p className="ee-kicker ee-tr-chapter">
+        {t.chapter} · {t.name}
+      </p>
+      <h2 className="ee-tr-title" data-perch>
+        <Emph>{t.title}</Emph>
+      </h2>
+      <Flourish className="ee-chap-fl" />
+      <p className="ee-tr-sub">{t.subtitle}</p>
+      {t.description && <p className="ee-tr-desc">{t.description}</p>}
+      <p className="ee-tr-count">
+        {count} {count === 1 ? 'participant' : 'participants'}
+      </p>
     </header>
   );
 }
@@ -189,9 +187,25 @@ function ListView({ t, people, onPick }: { t: Tradition; people: Participant[]; 
 }
 
 /** The selected participant, shown inline under an interactive composition. */
+/** Keeps a freshly revealed card on screen without jumping the page. */
+function useShowOnChange(key: unknown) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (key === null || key === undefined) return;
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top >= 60 && r.bottom <= window.innerHeight - 70) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  }, [key]);
+  return ref;
+}
+
 function Spotlight({ t, p, i, onMore, children }: { t: Tradition; p: Participant | null; i: number; onMore: () => void; children?: ReactNode }) {
+  const ref = useShowOnChange(p?.id ?? null);
   return (
-    <div className="ee-spot" aria-live="polite">
+    <div className="ee-spot" aria-live="polite" ref={ref}>
       {p ? (
         <div className="ee-spot-card" key={p.id}>
           {children}
@@ -219,16 +233,15 @@ function useDialog() {
 
 function Shell({ t, children, className = '' }: { t: Tradition; children: ReactNode; className?: string }) {
   return (
-    <section id={`ee-${t.id}`} className={`ee-sec ee-tr is-${t.id} ${className}`} data-chapter={t.title} style={{ ['--acc' as string]: t.accent } as CSSProperties}>
-      {t.backgroundVideo ? (
-        <video className="ee-tr-bg" src={t.backgroundVideo} muted loop playsInline autoPlay preload="none" aria-hidden="true" data-pause-offscreen />
-      ) : t.background ? (
-        <img className="ee-tr-bg" src={t.background} alt="" loading="lazy" aria-hidden="true" />
-      ) : null}
+    <section id={`ee-${t.id}`} className={`ee-sec ee-tr is-${t.id} ${className}`} data-chapter={t.title} data-tone={TONE[t.id]} style={{ ['--acc' as string]: t.accent } as CSSProperties}>
+      <Sky />
+      <span className="ee-tr-glow" aria-hidden="true" />
       <div className="ee-tr-inner">{children}</div>
     </section>
   );
 }
+
+const TONE: Record<Tradition['id'], string> = { roses: 'blush', whiteRoses: 'pearl', candles: 'ember', balloons: 'blue', blueBills: 'blue', bills: 'gold', toasts: 'gold' };
 
 function YouBadge({ t }: { t: Tradition }) {
   const i = guestSlot(t);
@@ -282,7 +295,7 @@ export function Roses({ t }: { t: Tradition }) {
             onClick={() => d.show(i)}
             style={{ ['--k' as string]: i } as CSSProperties}
           >
-            <Portrait p={p} i={i} motif={<Petal className="ee-pp-petal" />} />
+            <Portrait p={p} i={i} motif={<RoseLine className="ee-pp-rose" />} />
             <span className="ee-rcard-no">No. {no(i)}</span>
             <span className="ee-rcard-name">
               <Petal /> {p.name}
@@ -382,7 +395,7 @@ export function Candles({ t }: { t: Tradition }) {
     <Shell t={t}>
       <Head t={t} count={people.length} art={<Candle lit height={0.9} />} />
       <YouBadge t={t} />
-      <div className="ee-sky" role="group" aria-label={`${t.title} — tap a candle to light it`}>
+      <div className="ee-csky" role="group" aria-label={`${t.title} — tap a candle to light it`}>
         {stars.map((s) => (
           <span key={s.id} className="ee-rising-star" style={{ left: `${s.x}%` }} aria-hidden="true" />
         ))}
@@ -482,7 +495,6 @@ function BlessingCard({ t, p, i, gold, onMore }: { t: Tradition; p: Participant;
     <div className={`ee-blessing ${gold ? 'is-gold' : ''}`} key={p.id}>
       {gold && <Butterfly tone="gold" className="ee-blessing-bf" />}
       <div className="ee-blessing-card">
-        {p.photo && <img src={p.photo} alt="" loading="lazy" className="ee-blessing-photo" />}
         <p className="ee-caps">
           {SINGULAR[t.id]} No. {no(i)}
         </p>
@@ -504,6 +516,7 @@ export function BlueBills({ t }: { t: Tradition }) {
   const [sel, setSel] = useState<number | null>(null);
   const d = useDialog();
   const me = guestSlot(t);
+  const stage = useShowOnChange(sel);
   const pick = (i: number) => {
     setOpened((s) => new Set(s).add(i));
     setSel(i);
@@ -513,7 +526,7 @@ export function BlueBills({ t }: { t: Tradition }) {
     <Shell t={t}>
       <Head t={t} count={people.length} art={<Envelope no={18} />} />
       <YouBadge t={t} />
-      <div className="ee-stage" aria-live="polite">
+      <div className="ee-stage" aria-live="polite" ref={stage}>
         {sel !== null ? (
           <BlessingCard t={t} p={people[sel]} i={sel} onMore={() => d.show(sel)} />
         ) : (
@@ -547,6 +560,7 @@ export function Bills({ t }: { t: Tradition }) {
   const [sel, setSel] = useState<number | null>(null);
   const d = useDialog();
   const me = guestSlot(t);
+  const stage = useShowOnChange(sel);
   const pick = (i: number) => {
     setOpened((s) => new Set(s).add(i));
     setSel(i);
@@ -569,7 +583,7 @@ export function Bills({ t }: { t: Tradition }) {
           </button>
         ))}
       </div>
-      <div className="ee-stage" aria-live="polite">
+      <div className="ee-stage" aria-live="polite" ref={stage}>
         {sel !== null ? (
           <BlessingCard t={t} p={people[sel]} i={sel} gold onMore={() => d.show(sel)} />
         ) : (

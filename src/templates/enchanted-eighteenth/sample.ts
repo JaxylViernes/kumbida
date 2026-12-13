@@ -9,9 +9,9 @@
  *   dressCode, rsvp, guestbook, music, calendar, greeting
  * Everything debut-specific lives under `debut`.
  *
- * Sample content is FICTIONAL (a storefront demo). No photographs of people are
- * included — every photo slot shows a decorative placeholder until the
- * organizer uploads the real one, and participants show numbered motifs.
+ * Sample content is FICTIONAL (a storefront demo). The design uses no
+ * photographs: illustration carries the story, and participants are shown as
+ * numbered monograms.
  */
 import { deepMerge } from '../../lib/merge';
 import { enchantedGardenSample, type InvitationConfig } from '../enchanted-garden/sample';
@@ -67,16 +67,6 @@ export interface Milestone {
   family?: string;
 }
 
-export type GalleryCategory = 'Childhood' | 'Family' | 'Friends' | 'Pre-debut photoshoot' | 'Behind the scenes' | 'Personal favorites';
-
-export interface GalleryItem {
-  photo: string;
-  caption: string;
-  category: GalleryCategory;
-  credit?: string;
-  video?: string;
-}
-
 export interface ProgramItem {
   time: string;
   title: string;
@@ -93,7 +83,6 @@ export type SectionId =
   | 'treasures'
   | TraditionId
   | 'program'
-  | 'gallery'
   | 'film'
   | 'venue'
   | 'dress'
@@ -116,7 +105,6 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   bills: '18 Bills',
   toasts: '18 Toasts',
   program: 'The Royal Evening',
-  gallery: 'Gallery',
   film: 'The Film',
   venue: 'The Venue',
   dress: 'Dress Code',
@@ -128,7 +116,7 @@ export const SECTION_LABELS: Record<SectionId, string> = {
 export const DEFAULT_ORDER: SectionId[] = [
   'hero', 'intro', 'interlude', 'timeline', 'event', 'treasures',
   'roses', 'whiteRoses', 'candles', 'balloons', 'blueBills', 'bills', 'toasts',
-  'program', 'gallery', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale',
+  'program', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale',
 ];
 
 export type HeroBackground = 'twilight' | 'garden' | 'castle' | 'lavender' | 'landscape' | 'photo' | 'video';
@@ -489,25 +477,6 @@ const DEBUT = {
       { time: '10:05 PM', title: 'Photos & celebration' },
       { time: '11:30 PM', title: 'Closing' },
     ] as ProgramItem[],
-  },
-
-  gallery: {
-    title: 'Moments Before the Magic',
-    subtitle: 'A few favourite frames',
-    /** photo '' = decorative placeholder until the real photo is uploaded */
-    items: [
-      { photo: '', caption: 'The pre-debut shoot', category: 'Pre-debut photoshoot' },
-      { photo: '', caption: 'Golden hour', category: 'Pre-debut photoshoot' },
-      { photo: '', caption: 'With Mama', category: 'Family' },
-      { photo: '', caption: 'Lola’s garden', category: 'Childhood' },
-      { photo: '', caption: 'Choir night', category: 'Friends' },
-      { photo: '', caption: 'Behind the lens', category: 'Behind the scenes' },
-      { photo: '', caption: 'Favourite', category: 'Personal favorites' },
-      { photo: '', caption: 'Frame one', category: 'Pre-debut photoshoot' },
-      { photo: '', caption: 'Frame two', category: 'Pre-debut photoshoot' },
-      { photo: '', caption: 'Frame three', category: 'Pre-debut photoshoot' },
-    ] as GalleryItem[],
-    princessPhoto: '',
   },
 
   film: {

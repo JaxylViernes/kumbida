@@ -12,7 +12,6 @@ import { Field, Input } from '../kit';
 import { Group, LinesField, ListField, MediaField, NumberField, Row, SwatchesField, TextField, ToggleField, getIn, replaceEverywhere, useBuilder } from './fields';
 import { clockWords, splitIso, type Check, type SectionDef } from './sections';
 
-type Obj = Record<string, unknown>;
 
 function SelectField({ path, label, options, hint }: { path: string; label: ReactNode; options: [string, string][]; hint?: ReactNode }) {
   const { value, set, readOnly } = useBuilder();
@@ -77,7 +76,6 @@ function Basics() {
           <TextField path="debut.hero.kicker" label="Line above her name" />
           <TextField path="debut.hero.title" label="Line below her name" />
         </Row>
-        <TextField path="debut.hero.line" label="Hero tagline" />
         <TextField path="greeting.line" label="Personal greeting" hint="Shown on personal links. {name} becomes the guest’s name." />
         <TextField path="debut.envelope.special" label="Line for guests with a role" hint="Shown on the envelope when a personal link belongs to someone in a tradition (e.g. Rose No. 08)." />
       </Group>
@@ -87,42 +85,11 @@ function Basics() {
 
 // ── Her story ───────────────────────────────────────────────────────────────
 
-const HERO_BG: [string, string][] = [
-  ['lavender', 'Lavender sky'],
-  ['twilight', 'Twilight with castle'],
-  ['castle', 'Castle silhouette'],
-  ['garden', 'Garden hills'],
-  ['landscape', 'Soft landscape'],
-  ['photo', 'My own photo'],
-  ['video', 'My own video'],
-];
-
 function Story() {
-  const { value } = useBuilder();
-  const bg = getIn(value, 'debut.celebrant.heroBackground') as string;
   return (
     <>
-      <Group title="Hero" hint="Without a photo, an elegant placeholder is shown — never a stock face.">
-        <Row>
-          <MediaField path="debut.celebrant.heroPhoto" label="Hero portrait" />
-          <SelectField path="debut.celebrant.heroBackground" label="Background" options={HERO_BG} />
-        </Row>
-        {bg === 'photo' && <MediaField path="debut.celebrant.heroBackgroundImage" label="Background photo" />}
-        {bg === 'video' && (
-          <Row>
-            <MediaField path="debut.celebrant.heroVideo" label="Background video (MP4, short, muted)" kind="video" />
-            <MediaField path="debut.celebrant.heroBackgroundImage" label="Still image while it loads" />
-          </Row>
-        )}
-        <TextField path="debut.celebrant.heroFocus" label="Photo focus" hint="Which part of the photo stays in view when cropped, e.g. “50% 20%” (left → right, top → bottom)." max={20} />
-      </Group>
       <Group title="The girl behind the fairytale">
         <TextField path="debut.introTitle" label="Heading" />
-        <Row>
-          <MediaField path="debut.celebrant.portrait" label="Portrait" />
-          <MediaField path="debut.celebrant.candid" label="Candid photo (optional)" />
-        </Row>
-        <MediaField path="debut.celebrant.clip" label="Short clip (optional)" kind="video" />
         <TextField path="debut.celebrant.intro" label="About her" multiline={4} max={600} />
         <LinesField path="debut.celebrant.interests" label="She loves" rows={4} />
         <TextField path="debut.celebrant.dreams" label="She dreams" multiline={2} max={300} />
@@ -134,10 +101,6 @@ function Story() {
       </Group>
       <Group title="Interlude" hint="A quiet full-screen moment between chapters.">
         <TextField path="debut.interlude.line" label="Line" />
-        <Row>
-          <MediaField path="debut.interlude.video" label="Video (optional)" kind="video" />
-          <MediaField path="debut.interlude.poster" label="Still image" />
-        </Row>
       </Group>
     </>
   );
@@ -154,8 +117,8 @@ function Timeline() {
           <TextField path="debut.timeline.subtitle" label="Subtitle" />
         </Row>
       </Group>
-      <Group title="Milestones" hint="From her first day to eighteen. Photos are optional.">
-        <ListField path="debut.timeline.milestones" label="Milestones" max={10} itemLabel={(m) => `${m.age ?? ''} — ${m.title ?? ''}`} newItem={() => ({ age: '', title: '', text: '', photo: '' })}>
+      <Group title="Milestones" hint="From her first day to eighteen. Each one is drawn as a stage of a butterfly’s metamorphosis.">
+        <ListField path="debut.timeline.milestones" label="Milestones" max={10} itemLabel={(m) => `${m.age ?? ''} — ${m.title ?? ''}`} newItem={() => ({ age: '', title: '', text: '' })}>
           {(b) => (
             <>
               <Row>
@@ -163,10 +126,6 @@ function Timeline() {
                 <TextField path={`${b}.title`} label="Title" max={60} />
               </Row>
               <TextField path={`${b}.text`} label="What happened" multiline max={300} />
-              <Row>
-                <MediaField path={`${b}.photo`} label="Photo" />
-                <MediaField path={`${b}.video`} label="Video (optional)" kind="video" />
-              </Row>
               <Row>
                 <TextField path={`${b}.quote`} label="Quote (optional)" max={160} />
                 <TextField path={`${b}.family`} label="A note from family (optional)" max={200} />
@@ -177,7 +136,6 @@ function Timeline() {
       </Group>
       <Group title="Ending">
         <TextField path="debut.timeline.finale" label="Closing line" />
-        <MediaField path="debut.timeline.finalePhoto" label="Photo of her today" />
       </Group>
     </>
   );
@@ -213,17 +171,13 @@ function TraditionEditor({ i }: { i: number }) {
           </Row>
           <TextField path={`${b}.subtitle`} label="Poetic line" multiline={2} max={220} />
           <TextField path={`${b}.description`} label="What it means at her debut" multiline={2} max={300} />
-          <Row>
-            <MediaField path={`${b}.background`} label="Background photo (optional)" />
-            <MediaField path={`${b}.backgroundVideo`} label="Background video (optional)" kind="video" />
-          </Row>
           {money && <ToggleField path={`${b}.showAmounts`} label="Show gift amounts" hint="Off by default — most families keep these private." />}
           <ListField
             path={`${b}.participants`}
             label="Participants"
             max={30}
             itemLabel={(p) => `${p.hidden ? '(hidden) ' : ''}${p.name ?? ''}${p.relation ? ` · ${p.relation}` : ''}`}
-            newItem={() => ({ id: `${t.id}-${Date.now().toString(36)}`, name: '', relation: '', photo: '', message: '' })}
+            newItem={() => ({ id: `${t.id}-${Date.now().toString(36)}`, name: '', relation: '', message: '' })}
           >
             {(pb) => (
               <>
@@ -237,10 +191,7 @@ function TraditionEditor({ i }: { i: number }) {
                   {money && <TextField path={`${pb}.amount`} label="Amount (optional)" max={20} />}
                 </Row>
                 <TextField path={`${pb}.message`} label="Message for her (optional)" multiline={2} max={300} hint="Only real messages — leave empty if there isn’t one." />
-                <Row>
-                  <MediaField path={`${pb}.photo`} label="Photo (optional)" />
-                  <MediaField path={`${pb}.video`} label="Video message (optional)" kind="video" />
-                </Row>
+                <MediaField path={`${pb}.video`} label="Video message (optional)" kind="video" />
                 <Row>
                   <ToggleField path={`${pb}.featured`} label="Feature this person" />
                   <ToggleField path={`${pb}.hidden`} label="Hide for now" />
@@ -295,45 +246,18 @@ function Program() {
   );
 }
 
-// ── Gallery & film ──────────────────────────────────────────────────────────
+// ── Film ────────────────────────────────────────────────────────────────────
 
-const CATEGORIES: [string, string][] = ['Pre-debut photoshoot', 'Family', 'Childhood', 'Friends', 'Behind the scenes', 'Personal favorites'].map((c) => [c, c]);
-
-function Gallery() {
+function Film() {
   return (
     <>
-      <Group title="Gallery" hint="The first photo is shown large; then a collage, polaroids and a film strip. Photos without an upload show a soft placeholder.">
-        <Row>
-          <TextField path="debut.gallery.title" label="Title" />
-          <TextField path="debut.gallery.subtitle" label="Subtitle" />
-        </Row>
-        <ListField path="debut.gallery.items" label="Photos" max={40} itemLabel={(g) => `${g.caption ?? ''}${g.photo ? '' : ' (no photo yet)'}`} newItem={() => ({ photo: '', caption: '', category: 'Pre-debut photoshoot' })}>
-          {(b) => (
-            <>
-              <Row>
-                <MediaField path={`${b}.photo`} label="Photo" />
-                <MediaField path={`${b}.video`} label="Video (optional)" kind="video" />
-              </Row>
-              <Row>
-                <TextField path={`${b}.caption`} label="Caption" max={50} />
-                <SelectField path={`${b}.category`} label="Category" options={CATEGORIES} />
-              </Row>
-              <TextField path={`${b}.credit`} label="Photographer credit (optional)" max={60} />
-            </>
-          )}
-        </ListField>
-        <MediaField path="debut.gallery.princessPhoto" label="Princess portrait (under the arch)" />
-      </Group>
       <Group title="The film" hint="A pre-debut film or same-day edit. Hidden until a video is uploaded.">
         <Row>
           <TextField path="debut.film.title" label="Title" />
           <TextField path="debut.film.duration" label="Length" placeholder="3:20" max={10} />
         </Row>
         <TextField path="debut.film.description" label="Description" multiline={2} />
-        <Row>
-          <MediaField path="debut.film.video" label="Video (MP4)" kind="video" />
-          <MediaField path="debut.film.poster" label="Cover image" />
-        </Row>
+        <MediaField path="debut.film.video" label="Video (MP4)" kind="video" />
       </Group>
     </>
   );
@@ -348,10 +272,7 @@ function Venue() {
         <TextField path="details.ceremony.name" label="Venue name" />
         <LinesField path="details.ceremony.address" label="Address" hint="One line each — the last line is shown as the city" rows={2} />
         <TextField path="details.ceremony.mapsUrl" label="Google Maps link (optional)" hint="Paste the venue’s share link. Left empty, we search the address." placeholder="https://maps.app.goo.gl/…" />
-        <Row>
-          <TextField path="debut.venue.hall" label="Hall or room (optional)" />
-          <MediaField path="debut.venue.photo" label="Venue photo (optional)" />
-        </Row>
+        <TextField path="debut.venue.hall" label="Hall or room (optional)" />
         <ToggleField path="debut.venue.map" label="Offer a map on the page" hint="Loads only when a guest taps it." />
       </Group>
       <Group title="Helpful details" hint="Shown under “View venue details”. Leave any empty to hide it.">
@@ -489,10 +410,6 @@ function Finish() {
         <TextField path="debut.finale.title" label="Title" />
         <LinesField path="debut.finale.lines" label="Closing lines" rows={3} />
         <TextField path="wording.closing" label="Her thank-you" multiline={2} />
-        <Row>
-          <MediaField path="debut.finale.photo" label="Final portrait" />
-          <MediaField path="debut.finale.video" label="Final video (optional)" kind="video" />
-        </Row>
       </Group>
       <Group title="Privacy">
         <ToggleField path="debut.noindex" label="Keep the invitation out of search engines" />
@@ -503,11 +420,11 @@ function Finish() {
 
 export const DEBUT_SECTIONS: SectionDef[] = [
   { id: 'basics', title: 'Debutante & date', blurb: 'Her name, the night and opening words', render: () => <Basics /> },
-  { id: 'story', title: 'Her story', blurb: 'Hero, portrait and introduction', render: () => <Story /> },
+  { id: 'story', title: 'Her story', blurb: 'Her introduction and interlude', render: () => <Story /> },
   { id: 'timeline', title: 'Timeline', blurb: 'From little wings to eighteen', render: () => <Timeline /> },
   { id: 'traditions', title: 'The 18s', blurb: 'Roses, candles, bills, toasts…', render: () => <Traditions /> },
   { id: 'program', title: 'Programme', blurb: 'The evening, in order', render: () => <Program /> },
-  { id: 'gallery', title: 'Gallery & film', blurb: 'Photos and videos', render: () => <Gallery /> },
+  { id: 'film', title: 'Film', blurb: 'An optional video', render: () => <Film /> },
   { id: 'venue', title: 'Venue', blurb: 'Where, maps and details', render: () => <Venue /> },
   { id: 'attire', title: 'Dress code', blurb: 'Attire, colours and reminders', render: () => <Dress /> },
   { id: 'rsvp', title: 'RSVP & wishes', blurb: 'Replies and the wish tree', render: () => <Rsvp /> },
@@ -525,8 +442,6 @@ export function debutChecklist(c: InvitationConfig, sample: InvitationConfig): C
     const names = (p: Tradition | undefined) => (p?.participants ?? []).map((x) => x.name).join('|');
     return !!s && names(t) === names(s);
   });
-  const photos = ['debut.celebrant.heroPhoto', 'debut.celebrant.portrait'].filter((p) => !getIn(c, p)).length;
-  const galleryEmpty = ((getIn(c, 'debut.gallery.items') as Obj[] | undefined) ?? []).filter((g) => !g.photo).length;
   return [
     { ok: !same('couple.one.first'), label: 'Her name', section: 'basics', required: true },
     { ok: !same('wedding.iso'), label: 'The debut date', section: 'basics', required: true },
@@ -537,9 +452,7 @@ export function debutChecklist(c: InvitationConfig, sample: InvitationConfig): C
       section: 'traditions',
       required: true,
     },
-    { ok: photos === 0, label: photos ? 'Hero and portrait photos' : 'Her photos', section: 'story' },
     { ok: !same('debut.timeline.milestones'), label: 'Her timeline', section: 'timeline' },
-    { ok: galleryEmpty === 0, label: galleryEmpty ? `${galleryEmpty} gallery photo${galleryEmpty > 1 ? 's' : ''} still empty (remove or upload)` : 'Gallery photos', section: 'gallery' },
     { ok: !same('debut.celebrant.intro'), label: 'About her', section: 'story' },
     { ok: !same('rsvp.deadline'), label: 'RSVP deadline', section: 'rsvp' },
   ];
