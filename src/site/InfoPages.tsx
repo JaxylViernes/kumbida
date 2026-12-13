@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Facebook, Instagram, Mail, MessageCircle } from 'lucide-react';
 import { insert, select } from '../lib/rest';
-import { findTemplate } from '../templates/registry';
-import { peso, useCatalog } from './data';
 import { ClosingCta, Steps } from './HomePage';
-import { ButtonLink, Container, Eyebrow, SectionHeading, img, usePageTitle } from './ui';
+import { ButtonLink, Container, Eyebrow, SectionHeading, usePageTitle } from './ui';
 
 // ── How it works ───────────────────────────────────────────────────────────
 
@@ -211,42 +209,6 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       <span className="mb-1.5 block font-caps text-[10.5px] uppercase tracking-[0.22em] text-ink/60">{label}</span>
       {children}
     </label>
-  );
-}
-
-// ── Ordering (opens in the next phase) ─────────────────────────────────────
-
-export function OrderPage() {
-  const { slug = '' } = useParams();
-  const [params] = useSearchParams();
-  const t = findTemplate(slug);
-  const { packages } = useCatalog();
-  const pkg = packages.find((p) => p.slug === params.get('package'));
-  usePageTitle('Order');
-
-  return (
-    <section className="py-16 sm:py-24">
-      <Container className="max-w-[640px] text-center">
-        <Eyebrow>Your order</Eyebrow>
-        <h1 className="mt-3 font-serif text-[40px] font-medium leading-tight text-olive">{t ? t.name : 'Your invitation'}</h1>
-        {pkg && (
-          <p className="mt-2 font-serif text-[19px] italic text-ink/70">
-            {pkg.name} package · {peso(pkg.price)}
-          </p>
-        )}
-        {t && <img src={img(t.preview)} alt="" width={540} height={876} className="mx-auto mt-8 w-[200px] rounded-[6px] shadow-[0_24px_50px_-24px_rgba(40,35,25,.5)]" />}
-        <p className="mx-auto mt-8 max-w-[480px] font-serif text-[19px] leading-relaxed text-ink/75">
-          Online checkout is opening very soon. In the meantime, send us a message with this design and package and we’ll reserve it
-          for you.
-        </p>
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <ButtonLink to="/contact">Message us</ButtonLink>
-          <ButtonLink to="/templates" variant="ghost">
-            Keep browsing
-          </ButtonLink>
-        </div>
-      </Container>
-    </section>
   );
 }
 

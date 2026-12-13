@@ -14,13 +14,13 @@ const TemplateDetailPage = lazy(() => import('../site/TemplateDetailPage'));
 const info = () => import('../site/InfoPages');
 const HowItWorksPage = page(info, (m) => m.HowItWorksPage);
 const ContactPage = page(info, (m) => m.ContactPage);
-const OrderPage = page(info, (m) => m.OrderPage);
+const OrderPage = lazy(() => import('./OrderPage'));
 const TermsPage = page(info, (m) => m.TermsPage);
 const PrivacyPage = page(info, (m) => m.PrivacyPage);
 const RefundsPage = page(info, (m) => m.RefundsPage);
 const LoginPage = lazy(() => import('./LoginPage'));
-const DashboardPage = page(() => import('./AccountPages'), (m) => m.DashboardPage);
-const AdminPage = page(() => import('./AccountPages'), (m) => m.AdminPage);
+const Dashboard = lazy(() => import('./dashboard/Dashboard'));
+const Admin = lazy(() => import('./admin/Admin'));
 
 /** The Kumbida platform: storefront, sign-in, customer dashboard and admin. */
 function NotFound() {
@@ -69,7 +69,7 @@ export default function PlatformApp() {
               path="/dashboard/*"
               element={
                 <RequireAuth>
-                  <DashboardPage />
+                  <Dashboard />
                 </RequireAuth>
               }
             />
@@ -77,7 +77,7 @@ export default function PlatformApp() {
               path="/admin/*"
               element={
                 <RequireStaff>
-                  <AdminPage />
+                  <Admin />
                 </RequireStaff>
               }
             />

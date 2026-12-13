@@ -15,6 +15,7 @@ const base = import.meta.env.BASE_URL; // '/' locally, '/kumbida/' on GitHub Pag
 const path = ('/' + window.location.pathname.slice(base.length)).replace(/\/+$/, '') || '/';
 const demo = path.match(/^\/demo\/([\w-]+)$/);
 const live = path.match(/^\/i\/([a-z0-9-]+)$/i);
+const preview = path.match(/^\/preview\/([\w-]+)$/);
 
 interface PublicInvitation {
   id: string;
@@ -22,6 +23,8 @@ interface PublicInvitation {
   template_slug: string;
   config: unknown;
   status: string;
+  /** false when opened with a preview token (replies aren't saved) */
+  live?: boolean;
   guest: { name: string; seats: number } | null;
 }
 
@@ -59,12 +62,28 @@ async function startLive(slug: string) {
   }
   const config = deepMerge(template.sample, inv.config);
   // drafts opened with a preview token stay in demo mode (replies aren't saved)
-  const meta = inv.status === 'published' ? { id: inv.id, slug: inv.slug, guestToken, guest: inv.guest } : null;
+  const meta = (inv.live ?? inv.status === 'published') ? { id: inv.id, slug: inv.slug, guestToken, guest: inv.guest } : null;
   return bootInvitation(root, config, meta, template.layout);
+}
+
+/** The builder's live preview: content handed over by the builder in localStorage. */
+async function startPreview(slug: string) {
+  const template = findTemplate(slug);
+  if (!template) return showMissing('Kumbida', 'Unknown design.');
+  let config: unknown = null;
+  try {
+    const saved = JSON.parse(localStorage.getItem('kumbida-preview') || 'null');
+    if (saved?.template === slug) config = saved.config;
+  } catch {
+    /* fall back to the sample */
+  }
+  const { bootInvitation } = await import('./invitation/boot');
+  return bootInvitation(root, deepMerge(template.sample, config), null, template.layout);
 }
 
 async function start() {
   if (live) return startLive(live[1].toLowerCase());
+  if (preview) return startPreview(preview[1]);
   if (demo) {
     const template = findTemplate(demo[1]);
     if (template) {
