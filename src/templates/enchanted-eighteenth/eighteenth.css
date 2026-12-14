@@ -196,8 +196,7 @@
 .ee-intro,
 .ee-interlude,
 .ee-finale,
-.ee-tr.is-balloons,
-.ee-tr.is-toasts {
+.ee-tr {
   overflow: hidden;
   overflow: clip;
 }
@@ -2260,109 +2259,76 @@
   }
 }
 
-/* ── the seven traditions ────────────────────────────────────────────────── */
+/* ── the seven traditions: seven scenes ──────────────────────────────────── */
 
-.ee-tr-grid {
+.ee-tr-wrap {
   max-width: 1120px;
   margin: 0 auto;
-  display: grid;
-  gap: 34px;
-}
-.ee-tr.is-wide .ee-tr-head {
-  max-width: 36rem;
-  margin: 0 auto;
-  text-align: center;
-}
-.ee-tr.is-wide .ee-tr-art {
-  justify-content: center;
-}
-.ee-tr.is-wide .ee-head-rule {
-  margin-inline: auto;
-}
-.ee-tr.is-wide .ee-tr-body {
-  text-align: center;
-}
-@media (min-width: 900px) {
-  .ee-tr:not(.is-wide) .ee-tr-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
-    gap: 76px;
-    align-items: start;
-  }
-  .ee-tr:not(.is-wide) .ee-tr-head {
-    position: sticky;
-    top: 110px;
-  }
 }
 .ee-tr-head {
-  max-width: 32rem;
+  max-width: 40rem;
+  margin: 0 auto 30px;
+  text-align: center;
 }
-.ee-tr-art {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  height: 136px;
-  margin-bottom: 22px;
+.ee-tr-head .ee-head-rule {
+  margin-inline: auto;
 }
-/* each treasure stands in a pool of its own light */
-.ee-tr-art::before {
-  content: '';
-  position: absolute;
-  bottom: -14px;
-  left: 50%;
-  width: 180px;
-  height: 180px;
-  margin-left: -90px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(242, 226, 182, 0.18), rgba(242, 226, 182, 0));
-  pointer-events: none;
-}
-.ee-tr:not(.is-wide) .ee-tr-art::before {
-  left: 60px;
-}
-.ee-tr-art > * {
-  position: relative;
-}
-.ee-tr-art .ee-prop {
-  height: 136px;
-}
-.ee-tr-art .ee-candle {
-  height: 136px;
-  width: 44px;
-}
-.ee-tr-art .ee-sapphire {
-  width: 168px;
-}
-.ee-tr-art .ee-keepsake {
-  width: 96px;
-}
-.ee-tr-art .ee-coupe {
-  height: 130px;
-}
+/* a giant gilded 18, with the tradition's word set across its foot */
 .ee-tr-title {
-  font: 400 clamp(2.25rem, 8.6vw, 4.1rem) / 1.04 var(--display);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 4px 0 0;
+}
+.ee-tr-num {
+  font: italic 400 clamp(7.5rem, 40vw, 15rem) / 0.78 var(--display);
+  letter-spacing: -0.05em;
+  padding: 0 0.08em;
+  background: linear-gradient(180deg, #fff3d2 0%, var(--gold-hi) 30%, var(--gold) 62%, #9c7742 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ee-tr-word {
+  position: relative;
+  margin-top: -0.42em;
+  font: 400 clamp(2.4rem, 9.4vw, 4.4rem) / 1 var(--display);
+  letter-spacing: -0.01em;
+  color: var(--moon);
+  text-shadow:
+    0 0 18px rgba(18, 13, 28, 0.95),
+    0 0 40px rgba(203, 187, 233, 0.3);
+}
+[data-reveal='head'] .ee-tr-num {
+  transition:
+    opacity 1.2s var(--glide),
+    transform 1.5s var(--spring);
+}
+[data-reveal='head']:not(.is-in) .ee-tr-num {
+  opacity: 0;
+  transform: scale(0.82) translate3d(0, 20px, 0);
 }
 .ee-tr-name {
-  margin-top: 0.6rem;
-  font: italic 1.4rem/1.25 var(--display);
+  margin-top: 0.8rem;
+  font: italic 1.45rem/1.25 var(--display);
   color: var(--lilac);
 }
 .ee-tr-sub {
-  margin-top: 1rem;
+  max-width: 34rem;
+  margin: 1rem auto 0;
   font-size: 1.05rem;
   text-wrap: pretty;
 }
 .ee-tr-desc {
-  margin-top: 0.7rem;
+  max-width: 34rem;
+  margin: 0.7rem auto 0;
   font-size: 0.95rem;
   color: var(--soft);
   text-wrap: pretty;
 }
-.ee-tr.is-wide :is(.ee-tr-sub, .ee-tr-desc) {
-  margin-inline: auto;
-  max-width: 34rem;
-}
 .ee-play-hint {
-  margin-bottom: 18px;
+  margin: 0 0 18px;
+  text-align: center;
   font: italic 1.02rem var(--display);
   color: var(--soft);
 }
@@ -2370,243 +2336,300 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 20px;
-  padding: 12px 16px;
+  max-width: 480px;
+  margin: 0 auto 20px;
+  padding: 12px 18px;
   border: 1px solid var(--gold);
   border-radius: 999px;
-  text-align: left;
   font-size: 0.95rem;
-  background: rgba(216, 185, 127, 0.08);
-}
-.ee-tr.is-wide .ee-you {
-  max-width: 480px;
-  margin-inline: auto;
+  background: rgba(216, 185, 127, 0.1);
 }
 .ee-you-bf {
   width: 36px;
   flex: none;
 }
-.ee-tr-actions {
-  display: flex;
-  justify-content: center;
-  margin-top: 24px;
-}
-.ee-unfold {
-  display: flex;
-  justify-content: center;
-  margin-top: 14px;
-}
-
-/* I · the ballroom: her dance card, tassel and all */
-.ee-dancecard {
-  position: relative;
-  --cut: 18px;
-}
-.ee-dancecard::before,
-.ee-dancecard-in {
-  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
-}
-.ee-dancecard::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(160deg, var(--gold-hi), rgba(216, 185, 127, 0.4) 45%, var(--gold-hi));
-}
-.ee-dancecard-in {
-  position: relative;
-  margin: 1px;
-  padding: 34px 14px 16px;
-  background:
-    radial-gradient(80% 30% at 50% 0%, rgba(234, 195, 192, 0.14), rgba(234, 195, 192, 0)),
-    linear-gradient(180deg, #271a34, #1c1427);
-}
-.ee-dancecard-perch {
-  display: block;
-  margin: 0 auto 6px;
-  color: var(--gold);
-}
-.ee-tassel {
-  position: absolute;
-  top: 10px;
-  left: 26px;
-  z-index: 2;
-  width: 2px;
-  height: 74px;
-  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
-  transform-origin: 50% 0;
-  animation: ee-tassel 4.2s ease-in-out infinite;
-}
-.ee-tassel::after {
-  content: '';
-  position: absolute;
-  left: -6px;
-  bottom: -20px;
-  width: 14px;
-  height: 24px;
-  border-radius: 40% 40% 50% 50% / 30% 30% 70% 70%;
-  background: repeating-linear-gradient(90deg, #f2e2b6 0 1px, #c79f5f 1px 3px);
-}
-@keyframes ee-tassel {
-  50% {
-    transform: rotate(5deg);
-  }
-}
-.ee-dancecard-title {
-  margin-bottom: 14px;
-  text-align: center;
-  font: italic 1.55rem var(--display);
-  color: var(--gold-hi);
-}
-.ee-dances li + li {
-  border-top: 1px dotted rgba(248, 239, 232, 0.18);
-}
-.ee-dance {
-  position: relative;
-  width: 100%;
-  min-height: 62px;
+/* the scene and the chosen guest's card: stacked on phones, side by side on wide screens */
+.ee-tr-scene {
   display: grid;
-  grid-template-columns: 2rem 1fr 28px;
-  grid-template-areas:
-    'no who mark'
-    'no song mark';
-  column-gap: 14px;
+  gap: 28px;
   align-items: center;
-  padding: 11px 10px;
-  text-align: left;
-  border-radius: 2px;
-  transition: background-color 0.3s;
 }
-.ee-dance-no {
-  grid-area: no;
-  align-self: start;
-  padding-top: 2px;
-  text-align: right;
-  font: italic 1.3rem/1.2 var(--display);
-  color: var(--gold);
-  font-variant-numeric: lining-nums;
-}
-.ee-dance-who {
-  grid-area: who;
-}
-.ee-dance-name {
-  display: block;
-  font-weight: 500;
-  font-size: 1.04rem;
-  line-height: 1.3;
-}
-.ee-dance-rel {
-  display: block;
-  font-size: 0.86rem;
-  color: var(--soft);
-}
-.ee-dance-song {
-  grid-area: song;
-  margin-top: 2px;
-  font: italic 0.98rem var(--display);
-  color: var(--blush);
-}
-.ee-mark {
-  grid-area: mark;
-  width: 24px;
-  justify-self: end;
-  color: #e88aa2;
-}
-.ee-mark.ee-bf {
-  width: 28px;
-}
-.ee-dance.is-you {
-  background: rgba(234, 195, 192, 0.14);
-}
-@media (hover: hover) {
-  .ee-dance:hover {
-    background: rgba(234, 195, 192, 0.08);
+@media (min-width: 960px) {
+  .ee-tr-scene {
+    grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.7fr);
+    gap: 56px;
   }
 }
-@media (min-width: 600px) {
-  .ee-dancecard-in {
-    padding: 38px 26px 22px;
-  }
-  .ee-dance {
-    grid-template-columns: 2.4rem 1fr auto 28px;
-    grid-template-areas: 'no who song mark';
-  }
-  .ee-dance-no {
-    align-self: center;
-    padding: 0;
-  }
-  .ee-dance-song {
-    margin: 0;
-    text-align: right;
-  }
-}
-
-/* II · the moonlit trellis of white roses */
-.ee-promises {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-top: 1px solid rgba(216, 185, 127, 0.25);
-  border-left: 1px solid rgba(216, 185, 127, 0.25);
-  background:
-    repeating-linear-gradient(45deg, rgba(216, 185, 127, 0.07) 0 1px, transparent 1px 26px),
-    repeating-linear-gradient(-45deg, rgba(216, 185, 127, 0.07) 0 1px, transparent 1px 26px),
-    radial-gradient(80% 60% at 50% 0%, rgba(203, 187, 233, 0.12), rgba(203, 187, 233, 0));
-}
-@media (min-width: 600px) {
-  .ee-promises {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-.ee-promises li {
-  border-right: 1px solid rgba(216, 185, 127, 0.25);
-  border-bottom: 1px solid rgba(216, 185, 127, 0.25);
-}
-.ee-promise {
-  width: 100%;
-  height: 100%;
-  min-height: 124px;
+.ee-tr-stage {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+.ee-tr-side {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+}
+.ee-tr-actions {
+  display: flex;
   justify-content: center;
-  gap: 4px;
-  padding: 18px 10px;
-  text-align: center;
-  transition: background-color 0.3s;
-}
-.ee-promise-mark {
-  width: 22px;
-  margin-bottom: 6px;
-  color: #dcd8f0;
-  transition: transform 0.6s var(--spring);
-}
-.ee-promise-mark.ee-bf {
-  width: 34px;
-}
-.ee-promise-name {
-  font: 400 1.12rem/1.25 var(--display);
-}
-.ee-promise-rel {
-  font-size: 0.8rem;
-  color: var(--soft);
-}
-.ee-promise.is-you {
-  background: rgba(234, 195, 192, 0.14);
-}
-@media (hover: hover) {
-  .ee-promise:hover {
-    background: rgba(203, 187, 233, 0.1);
-  }
-  .ee-promise:hover .ee-promise-mark {
-    transform: translate3d(0, -3px, 0) rotate(-8deg);
-  }
+  margin-top: 18px;
 }
 
-/* III · candles: a constellation you light */
-.ee-csky {
+/* I · the ballroom waltz: a ring of roses that turns your dancer to the top */
+.ee-ring {
+  --size: min(92vw, 560px);
+  --R: calc(var(--size) * 0.385);
   position: relative;
-  max-width: 860px;
-  height: calc(var(--rows, 3) * 138px + 30px);
-  margin: 10px auto 0;
+  width: var(--size);
+  aspect-ratio: 1;
+}
+.ee-ring-floor {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(234, 195, 192, 0.18) 0%, rgba(58, 35, 64, 0.55) 52%, rgba(18, 13, 28, 0) 72%);
+}
+.ee-ring-floor i {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(216, 185, 127, 0.3);
+}
+.ee-ring-floor i:nth-child(1) {
+  inset: 15%;
+}
+.ee-ring-floor i:nth-child(2) {
+  inset: 24%;
+  border-style: dashed;
+  opacity: 0.55;
+}
+.ee-ring-floor i:nth-child(3) {
+  inset: -3%;
+  border-color: rgba(216, 185, 127, 0.16);
+}
+.ee-ring-wheel {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--spin, 0deg));
+  transition: transform 1.7s cubic-bezier(0.45, 0.05, 0.2, 1);
+}
+.ee-ring-rose {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(34px, calc(var(--size) * 0.1));
+  height: calc(var(--size) * 0.19);
+  margin: calc(var(--size) * -0.095) 0 0 calc(max(34px, calc(var(--size) * 0.1)) / -2);
+  transform: rotate(var(--a)) translate3d(0, calc(var(--R) * -1), 0);
+}
+.ee-ring-rose .ee-prop {
+  height: 100%;
+  margin: 0 auto;
+  transform-origin: 50% 70%;
+  transition: transform 0.7s var(--spring);
+}
+.ee-ring-rose.is-featured .ee-prop {
+  transform: scale(1.12);
+}
+.ee-ring-rose.is-sel .ee-prop {
+  transform: scale(1.4);
+  filter: drop-shadow(0 0 12px rgba(255, 150, 175, 0.75));
+}
+.ee-ring-num {
+  position: absolute;
+  left: 50%;
+  top: -20px;
+  width: 22px;
+  margin-left: -11px;
+  text-align: center;
+  font: italic 0.86rem/1 var(--display);
+  color: var(--gold);
+  transform: rotate(calc(-1 * (var(--a) + var(--spin, 0deg))));
+  transition: transform 1.7s cubic-bezier(0.45, 0.05, 0.2, 1);
+}
+.ee-ring-rose.is-sel .ee-ring-num,
+.ee-ring-rose.is-you .ee-ring-num {
+  color: var(--gold-hi);
+  font-weight: 600;
+}
+.ee-ring-rose.is-you::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--gold-hi);
+  box-shadow: 0 0 10px var(--gold-hi);
+}
+@media (hover: hover) {
+  .ee-ring-rose:hover .ee-prop {
+    transform: scale(1.25);
+  }
+}
+.ee-ring-center {
+  position: absolute;
+  inset: 27%;
+  display: grid;
+  place-items: center;
+  padding: 4%;
+  border-radius: 50%;
+  text-align: center;
+}
+.ee-ring-who {
+  animation: ee-card-in 0.8s var(--glide) 0.6s both;
+}
+.ee-ring-no {
+  font: italic 0.92rem var(--display);
+  color: var(--gold);
+}
+.ee-ring-name {
+  margin-top: 2px;
+  font: 400 clamp(1.15rem, 4.8vw, 1.75rem) / 1.1 var(--display);
+  text-wrap: balance;
+}
+.ee-ring-rel {
+  margin-top: 4px;
+  font-size: clamp(0.74rem, 2.6vw, 0.86rem);
+  color: var(--soft);
+}
+.ee-ring-song {
+  margin-top: 6px;
+  font: italic clamp(0.86rem, 3vw, 1rem) var(--display);
+  color: var(--blush);
+}
+.ee-ring-hint {
+  font: italic clamp(1.05rem, 4.2vw, 1.4rem) / 1.3 var(--display);
+  color: var(--soft);
+}
+
+/* II · a bouquet of white roses, gathered with a pearl bow */
+.ee-bouquet {
+  --size: min(92vw, 560px);
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1 / 0.95;
+}
+.ee-bouquet::before {
+  content: '';
+  position: absolute;
+  inset: 6% 4% 20%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(220, 216, 240, 0.18), rgba(220, 216, 240, 0));
+}
+.ee-stem {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  width: 2px;
+  height: 48%;
+  margin-left: -1px;
+  transform-origin: 50% 100%;
+  transform: rotate(var(--a));
+  background: linear-gradient(180deg, #8aa86f, #3f5536);
+  pointer-events: none;
+}
+.ee-stem.is-long {
+  height: 62%;
+}
+.ee-stem-rose {
+  position: absolute;
+  left: 50%;
+  bottom: 78%;
+  width: max(40px, calc(var(--size) * 0.1));
+  height: calc(var(--size) * 0.2);
+  translate: -50% 0;
+  pointer-events: auto;
+  transform-origin: 50% 100%;
+  animation: ee-nod 5.5s ease-in-out infinite;
+  animation-delay: calc(var(--k) * -0.6s);
+}
+@keyframes ee-nod {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+.ee-stem-rose .ee-prop {
+  height: 100%;
+  margin: 0 auto;
+  transform-origin: 50% 40%;
+  transition: transform 0.7s var(--spring);
+}
+.ee-stem-rose.is-sel .ee-prop {
+  transform: scale(1.35);
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.7));
+}
+@media (hover: hover) {
+  .ee-stem-rose:hover .ee-prop {
+    transform: scale(1.2);
+  }
+}
+.ee-stem-bf {
+  position: absolute;
+  top: -12px;
+  right: -16px;
+  width: 30px;
+}
+.ee-bow {
+  position: absolute;
+  left: 50%;
+  bottom: 3%;
+  width: 24%;
+  translate: -50% 0;
+  overflow: visible;
+}
+.ee-bow path,
+.ee-bow ellipse {
+  stroke-width: 1.2;
+}
+.ee-bow.is-pearl path,
+.ee-bow.is-pearl ellipse {
+  fill: #efeaf8;
+  stroke: #b9aed6;
+}
+.ee-bow.is-pearl .is-tail {
+  fill: #dcd4ef;
+}
+.ee-bow.is-blush path,
+.ee-bow.is-blush ellipse {
+  fill: #f4bccb;
+  stroke: #c98aa0;
+}
+.ee-bow.is-blush .is-tail {
+  fill: #eaa7ba;
+}
+
+/* III · a crescent moon of candles */
+.ee-csky {
+  --size: min(94vw, 640px);
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1 / 0.9;
+}
+.ee-csky-moon {
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  width: 94%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 -30px 40px -22px rgba(255, 214, 150, 0.3),
+    0 30px 60px -36px rgba(255, 214, 150, 0.3);
+  transition: box-shadow 1.2s;
+}
+.ee-csky.is-full .ee-csky-moon {
+  box-shadow:
+    inset 0 -40px 60px -20px rgba(255, 214, 150, 0.55),
+    0 40px 90px -30px rgba(255, 214, 150, 0.5);
 }
 .ee-const {
   position: absolute;
@@ -2630,19 +2653,17 @@
 }
 .ee-cand {
   position: absolute;
-  translate: -50% 0;
-  width: 72px;
-  min-height: 118px;
+  translate: -50% -100%;
+  width: 64px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
+  gap: 4px;
   transition: transform 0.5s var(--spring);
 }
 .ee-cand .ee-candle {
-  width: 28px;
-  height: calc(var(--h, 0.8) * 100px);
+  width: max(22px, calc(var(--size) * 0.045));
+  height: calc(var(--size) * 0.17);
 }
 .ee-cand .ee-candle-taper {
   opacity: 0.5;
@@ -2651,9 +2672,17 @@
 .ee-cand.is-lit .ee-candle-taper {
   opacity: 1;
 }
+.ee-cand-no {
+  font: italic 0.82rem/1 var(--display);
+  color: var(--soft);
+}
+.ee-cand.is-lit .ee-cand-no {
+  color: var(--gold-hi);
+}
 .ee-cand-name {
-  max-width: 76px;
-  font-size: 0.74rem;
+  display: none;
+  max-width: 70px;
+  font-size: 0.68rem;
   line-height: 1.2;
   color: var(--soft);
   white-space: nowrap;
@@ -2671,27 +2700,354 @@
   transform: scale(0.94);
 }
 @media (min-width: 760px) {
-  .ee-csky {
-    height: calc(var(--rows, 3) * 176px + 30px);
-  }
-  .ee-cand {
-    width: 96px;
-    min-height: 160px;
-  }
-  .ee-cand .ee-candle {
-    width: 40px;
-    height: calc(var(--h, 0.8) * 140px);
-  }
   .ee-cand-name {
-    font-size: 0.82rem;
-    max-width: 100px;
+    display: block;
+    font-size: 0.78rem;
+    max-width: 96px;
+  }
+  .ee-cand-no {
+    display: none;
   }
 }
 
-/* the chosen one, shown in a small lit window */
+/* IV · a bouquet of balloons, every string gathered in one bow */
+.ee-bunch {
+  --size: min(92vw, 560px);
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1 / 1.05;
+}
+.ee-bunch-in {
+  position: absolute;
+  inset: 0;
+  transition: transform 4.4s cubic-bezier(0.5, 0, 0.75, 1);
+}
+.ee-bunch.is-released .ee-bunch-in {
+  transform: translate3d(0, -160vh, 0) rotate(-8deg);
+}
+.ee-strings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ee-strings path {
+  fill: none;
+  stroke: rgba(248, 239, 232, 0.42);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.ee-bal {
+  position: absolute;
+  width: max(40px, calc(var(--size) * 0.135));
+  translate: -50% -24%;
+  transition: scale 0.6s var(--spring);
+}
+.ee-bal-float {
+  display: block;
+  transform-origin: 50% 90%;
+  animation: ee-sway 6s ease-in-out infinite;
+  animation-delay: var(--sway);
+}
+.ee-bal-float .ee-prop {
+  width: 100%;
+  height: auto;
+}
+@keyframes ee-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(4deg) translate3d(0, -6px, 0);
+  }
+}
+.ee-bal.is-sel {
+  scale: 1.22;
+  z-index: 2;
+}
+.ee-bal-bf {
+  position: absolute;
+  top: -6px;
+  right: -12px;
+  width: 26px;
+}
+.ee-bunch-bow {
+  top: 90%;
+  bottom: auto;
+  width: 18%;
+}
+
+/* V · the sapphire letter cabinet: arched pigeonholes with brass name plates */
+.ee-cabinet {
+  position: relative;
+  width: min(94vw, 640px);
+  padding: 66px 14px 18px;
+  border-radius: 50% 50% 14px 14px / 120px 120px 14px 14px;
+  background:
+    radial-gradient(70% 30% at 50% 0%, rgba(160, 190, 240, 0.18), rgba(160, 190, 240, 0)),
+    linear-gradient(180deg, #2a1d36, #1b1325);
+  box-shadow: var(--frame);
+}
+.ee-cabinet-crest {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: italic 1.15rem var(--display);
+  color: var(--gold-hi);
+}
+.ee-cubbies {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+@media (min-width: 600px) {
+  .ee-cubbies {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.ee-cubby {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.ee-cubby-hole {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.88;
+  overflow: hidden;
+  border-radius: 999px 999px 4px 4px;
+  background:
+    radial-gradient(80% 50% at 50% 0%, rgba(160, 190, 240, 0.16), rgba(160, 190, 240, 0) 70%),
+    linear-gradient(180deg, #110c1a, #1c1427);
+  box-shadow:
+    inset 0 0 0 1px rgba(216, 185, 127, 0.45),
+    inset 0 12px 18px rgba(0, 0, 0, 0.6);
+  transition: box-shadow 0.4s;
+}
+.ee-cubby-hole .ee-sapphire {
+  position: absolute;
+  left: 9%;
+  width: 82%;
+  bottom: -6%;
+  transform: rotate(var(--tilt, -4deg));
+  transition: transform 0.9s var(--spring);
+}
+.ee-cubby:nth-child(odd) {
+  --tilt: 3.5deg;
+}
+.ee-cubby.is-open .ee-sapphire {
+  transform: translate3d(0, -24%, 0) rotate(0deg);
+}
+.ee-cubby.is-open .ee-sapphire-card {
+  transform: translate3d(0, -46%, 0);
+}
+.ee-cubby.is-sel .ee-cubby-hole {
+  box-shadow:
+    inset 0 0 0 1.5px var(--gold-hi),
+    inset 0 12px 18px rgba(0, 0, 0, 0.6),
+    0 0 26px rgba(160, 190, 240, 0.35);
+}
+.ee-cubby-plate {
+  max-width: 100%;
+  padding: 3px 9px;
+  border-radius: 3px;
+  font: 600 0.68rem/1.2 var(--text);
+  color: #2a1c10;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: linear-gradient(180deg, #f2dda6, #b8925a);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset;
+}
+.ee-cubby.is-you .ee-cubby-plate {
+  background: linear-gradient(180deg, #fff3d2, var(--gold-hi));
+}
+.ee-cubby:active .ee-cubby-hole {
+  transform: scale(0.97);
+}
+
+/* VI · golden keepsakes hanging from draped garlands */
+.ee-swags {
+  display: grid;
+  gap: 4px;
+  width: min(94vw, 780px);
+}
+.ee-swag {
+  position: relative;
+  height: 200px;
+}
+.ee-swag-rope {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 40px;
+  overflow: visible;
+}
+.ee-swag-rope path {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.ee-hang {
+  position: absolute;
+  width: min(15%, 78px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  animation: ee-dangle 4.8s ease-in-out infinite;
+  animation-delay: calc(var(--k) * -0.55s);
+}
+@keyframes ee-dangle {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+.ee-hang-ribbon {
+  width: 2px;
+  height: var(--len);
+  background: linear-gradient(180deg, var(--gold-hi), #c7a9e8);
+}
+.ee-hang-ribbon::before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--gold-hi);
+}
+.ee-hang .ee-keepsake {
+  width: 82%;
+}
+.ee-hang.is-open .ee-keepsake {
+  transform: rotate(-8deg) scale(1.08);
+}
+.ee-hang.is-sel .ee-keepsake {
+  filter: drop-shadow(0 0 14px rgba(242, 226, 182, 0.6));
+}
+.ee-hang-name {
+  max-width: 100%;
+  margin-top: 4px;
+  font-size: 0.66rem;
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ee-hang.is-sel .ee-hang-name {
+  color: var(--gold-hi);
+}
+
+/* VII · the champagne tower, poured from the top */
+.ee-tower {
+  --g: clamp(66px, 17vw, 112px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 40px;
+}
+.ee-tower-row {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+.ee-tower-row + .ee-tower-row {
+  margin-top: calc(var(--g) * -0.34);
+}
+.ee-glassbtn {
+  width: calc(var(--g) * 0.74);
+  min-width: 44px;
+  display: flex;
+  justify-content: center;
+  transition: transform 0.45s var(--spring);
+}
+.ee-glassbtn .ee-coupe {
+  height: var(--g);
+}
+.ee-glassbtn .ee-coupe img {
+  opacity: 0.6;
+  transition: opacity 0.6s;
+}
+.ee-glassbtn.is-lit .ee-coupe img {
+  opacity: 1;
+}
+.ee-glassbtn.is-lit .ee-coupe-glint {
+  animation: ee-glint 1.6s var(--glide) both;
+}
+@keyframes ee-glint {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+}
+.ee-glassbtn.is-sel {
+  transform: translate3d(0, -10px, 0);
+  position: relative;
+  z-index: 2;
+}
+.ee-glassbtn.is-sel .ee-coupe img {
+  filter: drop-shadow(0 0 12px rgba(242, 226, 182, 0.7));
+}
+.ee-glassbtn:active {
+  transform: rotate(-6deg) scale(0.96);
+}
+.ee-tower-tray {
+  width: 86%;
+  height: 5px;
+  margin-top: 2px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.ee-tower-pour {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 3px;
+  height: 56px;
+  margin-left: -1.5px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(255, 240, 200, 0), #f6e3a8);
+  opacity: 0;
+  transform-origin: 50% 0;
+  transition: opacity 0.4s;
+}
+.ee-tower.is-pouring .ee-tower-pour {
+  opacity: 1;
+  animation: ee-pour 0.7s ease-in-out infinite;
+}
+@keyframes ee-pour {
+  50% {
+    transform: scaleY(0.85);
+  }
+}
+
+/* the chosen one, in a small lit window */
 .ee-spot {
-  margin: 26px auto 0;
-  max-width: 480px;
+  max-width: 460px;
+  margin: 0 auto;
   min-height: 60px;
 }
 .ee-spot-card,
@@ -2731,15 +3087,27 @@
   margin-top: 8px;
 }
 .ee-spot-hint {
+  padding: 30px 20px;
   text-align: center;
-  font: italic 1rem var(--display);
+  font: italic 1.1rem/1.4 var(--display);
   color: var(--soft);
+  border: 1px dashed var(--gold-line);
+  border-radius: 50% 50% 10px 10px / 40px 40px 10px 10px;
+}
+.ee-stage {
+  max-width: 460px;
+  margin: 0 auto;
+}
+.ee-blessing.is-gold {
+  box-shadow:
+    var(--frame),
+    0 0 50px rgba(216, 185, 127, 0.16);
 }
 
 /* plain list view */
 .ee-listview {
-  margin: 22px auto 0;
   max-width: 640px;
+  margin: 26px auto 0;
   text-align: left;
 }
 .ee-listview summary {
@@ -2791,233 +3159,6 @@
   font-size: 0.78rem;
   color: var(--soft);
   text-align: right;
-}
-
-/* IV · balloons: a sky of dreams */
-.ee-bal-field {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0 2px;
-  max-width: 860px;
-  margin: 0 auto;
-  padding-top: 28px;
-}
-@media (min-width: 760px) {
-  .ee-bal-field {
-    grid-template-columns: repeat(9, minmax(0, 1fr));
-  }
-}
-.ee-bal {
-  position: relative;
-  min-width: 0;
-  height: 128px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  transition: transform 1.2s var(--glide);
-}
-.ee-bal:nth-child(even) {
-  margin-top: 34px;
-}
-.ee-bal-float {
-  display: block;
-  height: clamp(88px, 26vw, 112px);
-  transform-origin: 50% 100%;
-  animation: ee-sway 6s ease-in-out infinite;
-  animation-delay: var(--sway);
-}
-@keyframes ee-sway {
-  0%,
-  100% {
-    transform: rotate(-3deg) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: rotate(3deg) translate3d(0, -6px, 0);
-  }
-}
-.ee-bal.is-up {
-  transform: translate3d(0, -26px, 0);
-}
-.ee-bal-bf {
-  position: absolute;
-  top: -4px;
-  right: 2px;
-  width: 26px;
-}
-.ee-bal-field.is-released .ee-bal {
-  transform: translate3d(0, -130vh, 0);
-  transition: transform 3.4s cubic-bezier(0.5, 0, 0.75, 1) calc(var(--k) * 60ms);
-}
-
-/* V & VI · sapphire letters and golden keepsakes, floating in the air */
-.ee-envs,
-.ee-keepsakes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22px 14px;
-}
-@media (min-width: 600px) {
-  .ee-envs,
-  .ee-keepsakes {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-.ee-gift {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 18px 4px 4px;
-  min-height: 44px;
-  transition: transform 0.4s var(--spring);
-}
-.ee-gift > :first-child {
-  animation: ee-float 5.6s ease-in-out infinite;
-  animation-delay: calc(var(--k, 0) * -0.63s);
-}
-@keyframes ee-float {
-  50% {
-    translate: 0 -7px;
-  }
-}
-.ee-gift:nth-child(3n + 1) {
-  rotate: -2.5deg;
-}
-.ee-gift:nth-child(3n + 2) {
-  rotate: 1.8deg;
-}
-.ee-gift:nth-child(4n) {
-  rotate: -0.8deg;
-}
-.ee-gift:active {
-  transform: scale(0.95);
-}
-.ee-keepsakes .ee-keepsake {
-  width: 66%;
-}
-.ee-gift.is-open .ee-sapphire-card {
-  transform: translate3d(0, -48%, 0);
-}
-.ee-gift.is-open .ee-keepsake {
-  transform: translate3d(0, -6px, 0) rotate(-5deg);
-}
-.ee-gift-name {
-  font-size: 0.8rem;
-  line-height: 1.25;
-  color: var(--soft);
-  text-align: center;
-}
-.ee-gift.is-sel .ee-gift-name {
-  color: var(--moon);
-  text-decoration: underline;
-  text-decoration-color: var(--gold);
-  text-underline-offset: 4px;
-}
-.ee-gift.is-you .ee-gift-name::before {
-  content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 6px;
-  vertical-align: 0.15em;
-  border-radius: 50%;
-  background: var(--gold);
-}
-.ee-stage {
-  min-height: 72px;
-  margin: 28px 0 0;
-}
-.ee-blessing {
-  text-align: left;
-}
-.ee-blessing.is-gold {
-  box-shadow:
-    var(--frame),
-    0 0 50px rgba(216, 185, 127, 0.16);
-}
-.ee-blessing .ee-spot-msg {
-  margin-left: 0;
-}
-
-/* VII · toasts: crystal coupes */
-.ee-glasses {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 18px 2px;
-  max-width: 860px;
-  margin: 0 auto;
-}
-@media (min-width: 760px) {
-  .ee-glasses {
-    grid-template-columns: repeat(9, minmax(0, 1fr));
-  }
-}
-.ee-glassbtn {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  transform-origin: 50% 100%;
-  transition: transform 0.45s var(--spring);
-}
-.ee-glassbtn .ee-coupe {
-  height: clamp(64px, 17vw, 92px);
-}
-.ee-glassbtn .ee-coupe img {
-  opacity: 0.78;
-  transition: opacity 0.6s;
-}
-.ee-glassbtn.is-lit .ee-coupe img {
-  opacity: 1;
-}
-.ee-glassbtn.is-lit .ee-coupe-glint {
-  animation: ee-glint 1.6s var(--glide) both;
-}
-@keyframes ee-glint {
-  0% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  30% {
-    opacity: 1;
-    transform: scale(1.2);
-  }
-  100% {
-    opacity: 0.35;
-    transform: scale(1);
-  }
-}
-.ee-glass-name {
-  max-width: 64px;
-  font-size: 0.72rem;
-  line-height: 1.2;
-  color: var(--soft);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.ee-glassbtn.is-sel .ee-glass-name {
-  color: var(--gold-hi);
-}
-.ee-glassbtn:active {
-  transform: rotate(-6deg) scale(0.96);
-}
-.ee-glasses.is-raised .ee-glassbtn {
-  animation: ee-clink 1.1s var(--spring) both;
-  animation-delay: calc(var(--k) * 40ms);
-}
-.ee-glasses.is-raised .ee-glassbtn:nth-child(odd) {
-  --tilt: 9deg;
-}
-@keyframes ee-clink {
-  40% {
-    transform: translate3d(0, -14px, 0) rotate(var(--tilt, -9deg));
-  }
-  100% {
-    transform: none;
-  }
 }
 
 /* ── the program: a night written in the stars ───────────────────────────── */
