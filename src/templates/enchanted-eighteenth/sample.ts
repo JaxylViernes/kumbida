@@ -304,7 +304,7 @@ const base = deepMerge(enchantedGardenSample, {
   },
   guestbook: {
     heading: 'Leave a Little Magic',
-    sub: 'Every wish becomes a butterfly on her wish tree',
+    sub: 'Every wish arrives with a butterfly of its own',
     placeholder: 'A wish, a memory, a little advice for her eighteenth chapter…',
     shareLabel: 'Celestine may read my wish aloud or show it at the debut',
     privacyNote: 'Wishes are private to Celestine and her family unless you allow sharing.',
