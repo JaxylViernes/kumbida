@@ -13,13 +13,13 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent, ReactNode } from 'react';
-import { ArrowUp, BookOpen, ChevronLeft, ChevronRight, CalendarPlus, Check, Copy, Home, MapPin, Music2, Navigation, Pause, Play, Send, X } from 'lucide-react';
+import { ArrowUp, BookOpen, CalendarPlus, Check, Copy, Home, MapPin, Music2, Navigation, Pause, Play, Send, X } from 'lucide-react';
 import { downloadIcs, googleCalendarUrl, guest, invitation, mapsLink, two, useAmbientMusic, useCountdown, useFonts, useReveal } from '../../invitation/kit';
 import { getInvitationMeta } from '../../invitation/config/invitation';
 import { isLive } from '../../invitation/lib/backend';
 import { getDeviceReply, submitRsvp, validate, type StoredReply } from '../../invitation/lib/rsvp';
 import { myEntries, signGuestbook, validateEntry } from '../../invitation/lib/guestbook';
-import { Balloon, Butterfly, ButterflyOutline, Candle, CastleLine, Emph, Envelope, FAVICON, FIRST_ART, Flourish, Frame, GiftCard, Glass, Metamorphosis, Rose, Scene, Sky, TREE_TIPS, WishTree, Wreath, art } from './art';
+import { Balloon, Butterfly, ButterflyOutline, Candle, CastleLine, Crown, Emph, Envelope, FAVICON, FIRST_ART, Flourish, Frame, GiftCard, Glass, Metamorphosis, Rose, Scene, Sky, TREE_TIPS, WishTree, Wreath, art } from './art';
 import { chime, setSoundEnabled } from './sound';
 import { SINGULAR, TRADITION_VIEWS, guestSlot, no } from './traditions';
 import { DEFAULT_ORDER, SECTION_LABELS, enchantedEighteenthSample, type DebutConfig, type SectionId, type Tradition } from './sample';
@@ -87,11 +87,14 @@ function guestRoles(): string[] {
 
 const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
 
-function Chapter({ kicker, title, sub }: { kicker?: string; title: string; sub?: ReactNode }) {
+function Chapter({ kicker, title, sub, side = '' }: { kicker?: string; title: string; sub?: ReactNode; side?: 'l' | 'r' | '' }) {
   return (
     <header className="ee-chap" data-reveal>
+      <span className="ee-crest" data-knot={side} aria-hidden="true">
+        <Crown />
+      </span>
       {kicker && <p className="ee-kicker">{kicker}</p>}
-      <h2 className="ee-chap-title" data-perch>
+      <h2 className="ee-chap-title">
         <Emph>{title}</Emph>
       </h2>
       <Flourish className="ee-chap-fl" />
@@ -99,9 +102,6 @@ function Chapter({ kicker, title, sub }: { kicker?: string; title: string; sub?:
     </header>
   );
 }
-
-/** One screen of a multi-screen chapter: each snaps into place like a page. */
-const Screen = ({ children, className = '' }: { children: ReactNode; className?: string }) => <div className={`ee-screen ${className}`}>{children}</div>;
 
 const FIREFLIES = Array.from({ length: 14 }, (_, i) => ({
   x: (i * 37 + 11) % 100,
@@ -277,6 +277,7 @@ function Hero({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
       </div>
       <div className="ee-hero-words">
         {guest.name && <p className="ee-hero-dear">For {guest.name}</p>}
+        <Crown className="ee-hero-crown" />
         <p className="ee-script ee-hero-once">{D.hero.kicker}</p>
         <h1 className="ee-hero-name" data-perch aria-label={name()}>
           {name()
@@ -306,7 +307,7 @@ function Hero({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
       </div>
       <button className="ee-scrollhint" onClick={() => scrollToId(document.querySelector('.ee-sec + .ee-sec')?.id ?? 'ee-rsvp')}>
         <span>{D.hero.scrollHint}</span>
-        <i aria-hidden="true" />
+        <i aria-hidden="true" data-knot />
       </button>
     </section>
   );
@@ -331,17 +332,18 @@ function Intro() {
   const c = D.celebrant;
   const text = c.intro.trim();
   const first = text.charAt(0);
+  const loves = c.interests.filter(Boolean);
   return (
-    <section id="ee-intro" className="ee-sec ee-intro is-multi" data-chapter={SECTION_LABELS.intro} data-tone="blush">
-      <Screen>
-      <article className="ee-page" data-reveal>
-        <Frame>
+    <section id="ee-intro" className="ee-sec ee-story" data-chapter={SECTION_LABELS.intro} data-tone="blush">
+      <Chapter kicker="Her Story" title={D.introTitle} />
+      <article className="ee-decree" data-reveal>
+        <img className="ee-decree-garland" src={art('floral-garland')} alt="" loading="lazy" decoding="async" />
+        <div className="ee-decree-sheet">
           <div className="ee-emblem">
             <Wreath />
             <span className="ee-emblem-num">XVIII</span>
           </div>
-          <Chapter kicker="Act II · Her Story" title={D.introTitle} />
-          <p className="ee-intro-name">{fullName()}</p>
+          <p className="ee-decree-name">{fullName()}</p>
           {(c.nickname || c.birthday) && (
             <p className="ee-intro-nick">
               {c.nickname && <>“{c.nickname}”</>}
@@ -358,29 +360,24 @@ function Intro() {
               {text.slice(1)}
             </p>
           )}
-          <p className="ee-page-no" aria-hidden="true">
-            — i —
-          </p>
-        </Frame>
-      </article>
-      </Screen>
-      <Screen>
-      <article className="ee-page is-second" data-reveal>
-        <Frame>
-          {c.interests.filter(Boolean).length > 0 && (
-            <div className="ee-intro-block">
-              <p className="ee-kicker">She loves</p>
-              <ul className="ee-loves">
-                {c.interests.filter(Boolean).map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {c.dreams && (
-            <div className="ee-intro-block">
-              <p className="ee-kicker">She dreams</p>
-              <p className="ee-intro-dream">{c.dreams}</p>
+          {(loves.length > 0 || c.dreams) && (
+            <div className="ee-decree-cols">
+              {loves.length > 0 && (
+                <div>
+                  <p className="ee-kicker">She loves</p>
+                  <ul className="ee-loves">
+                    {loves.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {c.dreams && (
+                <div>
+                  <p className="ee-kicker">She dreams</p>
+                  <p className="ee-intro-dream">{c.dreams}</p>
+                </div>
+              )}
             </div>
           )}
           {c.quote && (
@@ -390,25 +387,32 @@ function Intro() {
             </blockquote>
           )}
           {c.message && <p className="ee-intro-msg">{c.message}</p>}
-          <p className="ee-signature" aria-label={`Signed, ${c.signature || name()}`}>
-            {c.signature || name()}
-          </p>
-          <p className="ee-page-no" aria-hidden="true">
-            — ii —
-          </p>
-        </Frame>
+          <div className="ee-decree-sign">
+            <p className="ee-signature" aria-label={`Signed, ${c.signature || name()}`}>
+              {c.signature || name()}
+            </p>
+            <img className="ee-decree-seal" src={art('wax-seal')} alt="" loading="lazy" decoding="async" />
+          </div>
+        </div>
       </article>
-      </Screen>
     </section>
   );
 }
 
+const FLUTTER = [5, 2, 7, 1, 6, 4];
+
 function Interlude() {
   return (
     <section id="ee-interlude" className="ee-sec ee-interlude" data-chapter={SECTION_LABELS.interlude} data-tone="pearl">
-      <Sky />
-      <Butterfly tone="pearl" flap className="ee-inter-bf" />
-      <p className="ee-inter-line" data-reveal data-perch>
+      <div className="ee-flutter" aria-hidden="true">
+        {FLUTTER.map((n, i) => (
+          <img key={n} className={`f${i}`} src={art(`butterfly-0${n}`)} alt="" loading="lazy" decoding="async" />
+        ))}
+      </div>
+      <span className="ee-crest is-quiet" data-knot aria-hidden="true">
+        <Butterfly tone="pearl" flap />
+      </span>
+      <p className="ee-inter-line" data-reveal>
         {D.interlude.line}
       </p>
     </section>
@@ -417,137 +421,66 @@ function Interlude() {
 
 // ── Act II · the metamorphosis ──────────────────────────────────────────────
 
-function Timeline() {
+function Timeline({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
   const tl = D.timeline;
-  const track = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const pathRef = useRef<SVGPathElement>(null);
-  const flyer = useRef<HTMLDivElement>(null);
-  const [geo, setGeo] = useState<{ d: string; w: number; h: number }>({ d: '', w: 1, h: 1 });
-  const [at, setAt] = useState(0);
 
-  // a flowing flight path through every medallion, across the row
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const measure = () => {
-      const r = el.getBoundingClientRect();
-      const pts = [...el.querySelectorAll<HTMLElement>('.ee-ms-dot')].map((d) => {
-        const b = d.getBoundingClientRect();
-        return [b.left + b.width / 2 - r.left, b.top + b.height / 2 - r.top] as const;
-      });
-      if (pts.length < 2) return;
-      let d = `M ${pts[0][0]} ${pts[0][1]}`;
-      for (let i = 1; i < pts.length; i++) {
-        const [x0, y0] = pts[i - 1];
-        const [x1, y1] = pts[i];
-        const k = (x1 - x0) * 0.4;
-        const sway = (i % 2 ? -1 : 1) * 26;
-        d += ` C ${x0 + k} ${y0 + sway}, ${x1 - k} ${y1 + sway}, ${x1} ${y1}`;
-      }
-      setGeo({ d, w: el.scrollWidth, h: r.height });
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  // the little butterfly follows the path as the guest swipes through her years
+  // the spine fills with gold as she grows; each year lights as the gold reaches it
   useEffect(() => {
-    const sc = track.current;
-    const path = pathRef.current;
-    if (!sc || !path || !geo.d) return;
-    const len = path.getTotalLength();
-    path.style.strokeDasharray = `${len}`;
+    const el = box.current;
+    const sc = scroller.current;
+    if (!el || !sc) return;
     let raf = 0;
     const tick = () => {
       raf = 0;
-      const max = sc.scrollWidth - sc.clientWidth;
-      const p = max > 0 ? Math.max(0, Math.min(1, sc.scrollLeft / max)) : 1;
-      const centre = sc.scrollLeft + sc.clientWidth / 2;
-      let cur = 0;
-      sc.querySelectorAll<HTMLElement>('.ee-ms').forEach((m, i) => {
-        const reached = m.offsetLeft < centre;
-        m.classList.toggle('is-reached', reached);
-        if (reached) cur = i;
-      });
-      setAt(cur);
-      const target = Math.min(len, len * (0.04 + p * 0.96));
-      path.style.strokeDashoffset = `${len - target}`;
-      const pt = path.getPointAtLength(target);
-      const ahead = path.getPointAtLength(Math.min(len, target + 4));
-      const ang = (Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180) / Math.PI;
-      if (flyer.current) flyer.current.style.transform = `translate(${pt.x}px, ${pt.y}px) rotate(${ang * 0.3}deg)`;
+      const r = el.getBoundingClientRect();
+      const reach = window.innerHeight * 0.62 - r.top;
+      el.style.setProperty('--fill', Math.max(0, Math.min(1, reach / r.height)).toFixed(4));
+      el.querySelectorAll<HTMLElement>('.ee-mt').forEach((m) => m.classList.toggle('is-reached', m.offsetTop + 34 < reach));
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(tick);
     };
     tick();
     sc.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
     return () => {
       sc.removeEventListener('scroll', on);
+      window.removeEventListener('resize', on);
       cancelAnimationFrame(raf);
     };
-  }, [geo]);
+  }, [scroller]);
 
-  const go = (dir: number) => {
-    const sc = track.current;
-    const card = sc?.querySelector<HTMLElement>('.ee-ms');
-    sc?.scrollBy({ left: dir * ((card?.offsetWidth ?? 280) + 18), behavior: reduced() ? 'auto' : 'smooth' });
-  };
   const n = tl.milestones.length;
   return (
-    <section id="ee-timeline" className="ee-sec ee-timeline" data-chapter={SECTION_LABELS.timeline} data-tone="lavender">
-      <Sky />
-      <Chapter kicker="Her Metamorphosis" title={tl.title} sub={tl.subtitle} />
-      <div className="ee-tl-track" ref={track} tabIndex={0} aria-label="Her years — swipe to read on">
-        <div className="ee-tl" ref={box}>
-          <svg className="ee-tl-path" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden="true">
-            <path d={geo.d} className="ee-tl-ghost" />
-            <path ref={pathRef} d={geo.d} className="ee-tl-line" />
-          </svg>
-          <div className="ee-tl-flyer" ref={flyer} aria-hidden="true">
-            <Butterfly tone="gold" flap />
-          </div>
-          <ol className="ee-ms-list">
-            {tl.milestones.map((m, i) => (
-              <li key={i} className="ee-ms">
-                <div className="ee-ms-medal" aria-hidden="true">
-                  <Metamorphosis i={i} count={n} />
-                  <span className="ee-ms-dot" />
-                </div>
-                <div className="ee-ms-text">
-                  <p className="ee-ms-age">{m.age}</p>
-                  <h3 className="ee-ms-title">{m.title}</h3>
-                  <p className="ee-ms-body">{m.text}</p>
-                  {m.quote && <p className="ee-ms-quote">“{m.quote}”</p>}
-                  {m.family && <p className="ee-ms-family">{m.family}</p>}
-                </div>
-              </li>
-            ))}
-            <li className="ee-ms is-finale">
-              <div className="ee-ms-medal is-open" aria-hidden="true">
-                <Butterfly tone="gold" flap className="ee-tl-big" />
-                <span className="ee-ms-dot" />
+    <section id="ee-timeline" className="ee-sec ee-growth" data-chapter={SECTION_LABELS.timeline} data-tone="lavender">
+      <Chapter kicker="Her Metamorphosis" title={tl.title} sub={tl.subtitle} side="r" />
+      <div className="ee-mt-wrap" ref={box}>
+        <span className="ee-mt-spine" aria-hidden="true">
+          <i />
+        </span>
+        <ol className="ee-mt-list">
+          {tl.milestones.map((m, i) => (
+            <li key={i} className="ee-mt" data-reveal>
+              <div className="ee-mt-medal" aria-hidden="true">
+                <Metamorphosis i={i} count={n} />
               </div>
-              <div className="ee-ms-text">
-                <p className="ee-tl-fly">{tl.finale}</p>
+              <div className="ee-mt-text">
+                <p className="ee-mt-age">{m.age}</p>
+                <h3 className="ee-mt-title">{m.title}</h3>
+                <p className="ee-mt-body">{m.text}</p>
+                {m.quote && <p className="ee-mt-quote">“{m.quote}”</p>}
+                {m.family && <p className="ee-mt-family">{m.family}</p>}
               </div>
             </li>
-          </ol>
-        </div>
-      </div>
-      <div className="ee-tl-nav">
-        <button onClick={() => go(-1)} aria-label="Earlier" disabled={at === 0}>
-          <ChevronLeft size={18} />
-        </button>
-        <span className="ee-tl-count" aria-live="polite">
-          {at + 1} <i>/</i> {n + 1}
-        </span>
-        <button onClick={() => go(1)} aria-label="Later" disabled={at >= n}>
-          <ChevronRight size={18} />
-        </button>
+          ))}
+          <li className="ee-mt is-finale" data-reveal>
+            <div className="ee-mt-medal is-open" aria-hidden="true">
+              <Butterfly tone="gold" flap />
+            </div>
+            <p className="ee-mt-fly">{tl.finale}</p>
+          </li>
+        </ol>
       </div>
     </section>
   );
@@ -561,12 +494,8 @@ function EventCard() {
   const rec = invitation.details.reception;
   const cd = useCountdown(w.iso);
   return (
-    <section id="ee-event" className="ee-sec ee-event is-multi" data-chapter={SECTION_LABELS.event} data-tone="blue">
-      <Sky />
-      <Screen>
-      <p className="ee-kicker ee-card-kicker" data-reveal>
-        Act III · The Night
-      </p>
+    <section id="ee-event" className="ee-sec ee-event" data-chapter={SECTION_LABELS.event} data-tone="blue">
+      <Chapter kicker="The Night" title={D.event.title} />
       <div className="ee-card" data-reveal>
         <Frame>
           <Butterfly tone="gold" className="ee-card-crest" />
@@ -606,10 +535,7 @@ function EventCard() {
           {D.event.timezone && <p className="ee-card-tz">All times in {D.event.timezone}</p>}
         </Frame>
       </div>
-      </Screen>
-      <Screen className="is-count">
-      <Chapter kicker="Until the night" title={D.event.title} />
-      <div className="ee-count" data-reveal>
+      <div className="ee-count" data-reveal aria-label="Countdown">
         {cd.done ? (
           <p className="ee-count-done">{D.event.arrived}</p>
         ) : (
@@ -636,7 +562,6 @@ function EventCard() {
           <CalendarPlus size={14} /> Apple · Outlook
         </button>
       </div>
-      </Screen>
     </section>
   );
 }
@@ -655,96 +580,46 @@ const TREASURE_ART: Record<Tradition['id'], ReactNode> = {
 
 function Treasures() {
   const list = D.traditions.filter((t) => t.visible && t.participants.some((p) => !p.hidden && p.name.trim()));
-  const [act, setAct] = useState<Tradition['id']>(list[0]?.id ?? 'roses');
-  const cur = list.find((t) => t.id === act) ?? list[0];
   return (
-    <section id="ee-treasures" className="ee-sec ee-treasures" data-chapter={SECTION_LABELS.treasures} data-tone="gold">
-      <Sky />
-      <Chapter kicker="The Enchanted Entourage" title={D.treasures.title} sub={D.treasures.text} />
-      <div className="ee-cabinet" role="list">
+    <section id="ee-treasures" className="ee-sec ee-court" data-chapter={SECTION_LABELS.treasures} data-tone="gold">
+      <Chapter kicker="Her Court" title={D.treasures.title} sub={D.treasures.text} />
+      <ul className="ee-court-list">
         {list.map((t, i) => (
-          <div key={t.id} role="listitem" className={`ee-niche is-${t.id} ${cur?.id === t.id ? 'is-on' : ''}`} style={{ ['--k' as string]: i, ['--acc' as string]: t.accent } as CSSProperties} data-reveal>
-            <button
-              className="ee-niche-btn"
-              onClick={() => (cur?.id === t.id ? scrollToId(`ee-${t.id}`) : setAct(t.id))}
-              onPointerEnter={(e) => e.pointerType === 'mouse' && setAct(t.id)}
-              aria-pressed={cur?.id === t.id}
-              aria-controls="ee-niche-panel"
-            >
-              <span className="ee-niche-arch">
-                <span className="ee-niche-art">{TREASURE_ART[t.id]}</span>
+          <li key={t.id} data-reveal style={{ ['--k' as string]: i, ['--acc' as string]: t.accent } as CSSProperties}>
+            <button className={`ee-door is-${t.id}`} onClick={() => scrollToId(`ee-${t.id}`)}>
+              <span className="ee-door-arch">
+                <span className="ee-door-art">{TREASURE_ART[t.id]}</span>
               </span>
-              <span className="ee-niche-no">{ROMAN[i] ?? i + 1}</span>
-              <span className="ee-niche-name">{t.title}</span>
+              <span className="ee-door-no">{ROMAN[i] ?? i + 1}</span>
+              <span className="ee-door-name">{t.title}</span>
+              <span className="ee-door-sub">{t.name}</span>
             </button>
-          </div>
+          </li>
         ))}
-      </div>
-      {cur && (
-        <div id="ee-niche-panel" className="ee-niche-panel" aria-live="polite">
-          <div key={cur.id} className="ee-niche-info">
-            <p className="ee-kicker">
-              {cur.chapter} · {cur.name}
-            </p>
-            <p className="ee-niche-sub">{cur.subtitle}</p>
-            <button className="ee-btn is-gold" onClick={() => scrollToId(`ee-${cur.id}`)}>
-              Open this chapter
-            </button>
-          </div>
-        </div>
-      )}
+      </ul>
     </section>
   );
 }
 
 // ── Act III · the program ───────────────────────────────────────────────────
 
-/** Splits the evening into pages that each fit one screen. */
-function pagesOf<T>(items: T[], first: number, rest: number): T[][] {
-  const out: T[][] = [items.slice(0, first)];
-  for (let i = first; i < items.length; i += rest) out.push(items.slice(i, i + rest));
-  return out.filter((p) => p.length);
-}
-
 function Program() {
   const items = D.program.items.filter((x) => !x.hidden && x.title.trim());
-  const pages = pagesOf(items, 7, 9);
-  let k = 0;
   return (
-    <section id="ee-program" className={`ee-sec ee-program ${pages.length > 1 ? 'is-multi' : ''}`} data-chapter={SECTION_LABELS.program} data-tone="blue">
-      <Sky />
-      {pages.map((page, pi) => {
-        const list = (
-          <ol className="ee-prog" start={k + 1}>
-            {page.map((x) => {
-              const i = k++;
-              return (
-                <li key={i} data-reveal style={{ ['--k' as string]: i % 7 } as CSSProperties}>
-                  <span className="ee-prog-time">{x.time}</span>
-                  <span className="ee-prog-star" aria-hidden="true" />
-                  <span className="ee-prog-what">
-                    {x.title}
-                    {x.note && <small>{x.note}</small>}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        );
-        const body = (
-          <>
-            {pi === 0 ? (
-              <Chapter kicker="The Order of the Evening" title={D.program.title} sub={D.program.subtitle} />
-            ) : (
-              <p className="ee-kicker ee-prog-more" data-reveal>
-                The evening continues
-              </p>
-            )}
-            {list}
-          </>
-        );
-        return pages.length > 1 ? <Screen key={pi}>{body}</Screen> : <div key={pi} className="ee-prog-page">{body}</div>;
-      })}
+    <section id="ee-program" className="ee-sec ee-program" data-chapter={SECTION_LABELS.program} data-tone="blue">
+      <Chapter kicker="The Order of the Evening" title={D.program.title} sub={D.program.subtitle} />
+      <ol className="ee-prog">
+        {items.map((x, i) => (
+          <li key={i} data-reveal style={{ ['--k' as string]: i % 6 } as CSSProperties}>
+            <span className="ee-prog-time">{x.time}</span>
+            <span className="ee-prog-star" aria-hidden="true" />
+            <span className="ee-prog-what">
+              {x.title}
+              {x.note && <small>{x.note}</small>}
+            </span>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -794,7 +669,6 @@ function Film() {
   );
   return (
     <section id="ee-film" className="ee-sec ee-film" data-chapter={SECTION_LABELS.film} data-tone="gold">
-      <Sky />
       <Chapter title={f.title} sub={f.description} />
       <div className="ee-films">
         {f.video && card('film', `The film${f.duration ? ` · ${f.duration}` : ''}`, f.poster)}
@@ -835,11 +709,10 @@ function Venue() {
   ).filter(([, t]) => t);
   return (
     <section id="ee-venue" className="ee-sec ee-venue" data-chapter={SECTION_LABELS.venue} data-tone="lavender">
-      <Sky />
+      <Chapter kicker="The Celebration" title={invitation.details.heading || 'Where the Magic Happens'} />
       <div className="ee-page is-venue" data-reveal>
         <Frame>
           <CastleLine className="ee-venue-art" />
-          <Chapter kicker="Act IV · The Celebration" title={invitation.details.heading || 'Where the Magic Happens'} />
           {(x.hall || v.label) && <p className="ee-kicker ee-venue-hall">{x.hall || v.label}</p>}
           <h3 className="ee-venue-name">{v.name}</h3>
           <p className="ee-venue-addr">{v.address.join(', ')}</p>
@@ -900,9 +773,7 @@ function Dress() {
   const x = D.dress;
   const groups = [dc.ladies, dc.gentlemen, ...x.groups].filter((g) => g.text);
   return (
-    <section id="ee-dress" className="ee-sec ee-dress is-multi" data-chapter={SECTION_LABELS.dress} data-tone="blush">
-      <Sky />
-      <Screen>
+    <section id="ee-dress" className="ee-sec ee-dress" data-chapter={SECTION_LABELS.dress} data-tone="blush">
       <Chapter kicker="Attire" title={dc.heading} sub={dc.style} />
       {groups.length > 0 && (
         <div className="ee-dress-groups" data-reveal>
@@ -924,11 +795,6 @@ function Dress() {
           ))}
         </div>
       )}
-      </Screen>
-      <Screen>
-      <p className="ee-kicker ee-dress-more" data-reveal>
-        A few details
-      </p>
       {(x.reserved.length > 0 || dc.avoid.length > 0) && (
         <div className="ee-dress-notes" data-reveal>
           {x.reserved.length > 0 && (
@@ -974,7 +840,6 @@ function Dress() {
           </ul>
         </div>
       )}
-      </Screen>
     </section>
   );
 }
@@ -1023,7 +888,7 @@ function Wishes() {
     setSent(true);
     if (reduced() || !tree.current) return setMine(now);
     // turn back to the tree page, then let the butterfly fly to its branch
-    tree.current.closest('.ee-screen')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    tree.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => {
       const tb = tree.current?.getBoundingClientRect();
       if (tb) {
@@ -1035,10 +900,10 @@ function Wishes() {
   };
 
   return (
-    <section id="ee-wishes" className="ee-sec ee-wishes is-multi" data-chapter={SECTION_LABELS.wishes} data-tone="blue">
-      <Sky />
-      <Screen className="is-tree">
+    <section id="ee-wishes" className="ee-sec ee-wishes" data-chapter={SECTION_LABELS.wishes} data-tone="blue">
       <Chapter kicker="The Wish Tree" title={gb.heading} sub={gb.sub} />
+      <div className="ee-wish-grid">
+      <div className="ee-wish-side">
         <div className="ee-wish-tree" ref={tree} data-reveal>
           <WishTree lit={mine.length} />
           {mine.map((_, i) => {
@@ -1063,8 +928,7 @@ function Wishes() {
             </ul>
           </div>
         )}
-      </Screen>
-      <Screen className="is-form">
+      </div>
         <form ref={form} className="ee-wish-form" onSubmit={submit} noValidate data-reveal>
           {full ? (
             <p className="ee-wish-thanks">You’ve left her some beautiful wishes — thank you.</p>
@@ -1115,7 +979,7 @@ function Wishes() {
             </p>
           )}
         </form>
-      </Screen>
+      </div>
       {flight && <FlyingWish {...flight} onDone={() => setFlight(null)} />}
     </section>
   );
@@ -1209,10 +1073,9 @@ function Rsvp() {
 
   return (
     <section id="ee-rsvp" className="ee-sec ee-rsvp" data-chapter={SECTION_LABELS.rsvp} data-tone="lavender">
-      <Sky />
+      <Chapter kicker="Répondez s’il vous plaît" title={r.heading} sub={r.deadline ? `Kindly reply by ${r.deadline}` : undefined} />
       <div className="ee-page is-rsvp" data-reveal>
         <Frame>
-          <Chapter kicker="Répondez s’il vous plaît" title={r.heading} sub={r.deadline ? `Kindly reply by ${r.deadline}` : undefined} />
           {!isLive() && <p className="ee-demo">{o.demoNote}</p>}
           {reply ? (
             <div className={`ee-rsvp-done ${fresh ? 'is-fresh' : ''}`} role="status">
@@ -1362,71 +1225,50 @@ function Rsvp() {
 
 // ── Act IV · finale: sunrise over the castle ────────────────────────────────
 
-function Finale({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
+function Finale() {
   const f = D.finale;
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    const sc = scroller.current;
-    if (!el || !sc) return;
-    let raf = 0;
-    const tick = () => {
-      raf = 0;
-      const r = el.getBoundingClientRect();
-      const p = Math.max(0, Math.min(1, (window.innerHeight - r.top) / (r.height + window.innerHeight * 0.1)));
-      el.style.setProperty('--dawn', p.toFixed(3));
-    };
-    const on = () => {
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-    tick();
-    sc.addEventListener('scroll', on, { passive: true });
-    return () => {
-      sc.removeEventListener('scroll', on);
-      cancelAnimationFrame(raf);
-    };
-  }, [scroller]);
   return (
-    <section id="ee-finale" ref={ref} className="ee-sec ee-finale is-multi" data-chapter={SECTION_LABELS.finale} data-tone="gold">
-      <Sky />
-      <span className="ee-sun" aria-hidden="true" />
-      <Scene className="ee-finale-scene" sunrise />
-      <Screen className="is-dusk">
-        <Chapter kicker="The End · and a Beginning" title={f.title} />
-        <div className="ee-fin-lines">
-          {f.lines.filter(Boolean).map((l, i) => (
-            <p key={i} data-reveal style={{ ['--k' as string]: i } as CSSProperties}>
-              {l}
-            </p>
+    <section id="ee-finale" className="ee-sec ee-finale" data-chapter={SECTION_LABELS.finale} data-tone="gold">
+      <Chapter kicker="The End · and a Beginning" title={f.title} />
+      <div className="ee-fin-lines">
+        {f.lines.filter(Boolean).map((l, i) => (
+          <p key={i} data-reveal style={{ ['--k' as string]: i } as CSSProperties}>
+            {l}
+          </p>
+        ))}
+      </div>
+      <p className="ee-script ee-fin-name" data-reveal>
+        {name()}
+      </p>
+      <p className="ee-fin-sub" data-reveal>
+        {f.subtitle} · {invitation.wedding.short}
+      </p>
+      <div className="ee-dawn">
+        <span className="ee-sun" aria-hidden="true" />
+        <div className="ee-dawn-flight" aria-hidden="true">
+          {[3, 2, 1, 4, 8].map((n, i) => (
+            <img key={n} className={`d${i}`} src={art(`butterfly-0${n}`)} alt="" loading="lazy" decoding="async" />
           ))}
         </div>
-        <p className="ee-script ee-fin-name" data-reveal>
-          {name()}
-        </p>
-        <p className="ee-fin-sub" data-reveal>
-          {f.subtitle} · {invitation.wedding.short}
-        </p>
-      </Screen>
-      <Screen className="is-dawn">
-        <Butterfly tone="gold" flap className="ee-fin-bf" />
-        <p className="ee-fin-msg" data-reveal>
-          {invitation.wording.closing}
-        </p>
-        <div className="ee-actions is-center" data-reveal>
-          <button className="ee-btn is-gold" onClick={() => scrollToId('ee-rsvp')}>
-            Confirm attendance
-          </button>
-          <button className="ee-btn" onClick={() => scrollToId('ee-wishes')}>
-            Leave a wish
-          </button>
-          <button className="ee-btn" onClick={downloadIcs}>
-            Save the date
-          </button>
+        <div className="ee-dawn-card" data-reveal>
+          <p className="ee-fin-msg">{invitation.wording.closing}</p>
+          <div className="ee-actions is-center">
+            <button className="ee-btn is-gold" onClick={() => scrollToId('ee-rsvp')}>
+              Confirm attendance
+            </button>
+            <button className="ee-btn" onClick={() => scrollToId('ee-wishes')}>
+              Leave a wish
+            </button>
+            <button className="ee-btn" onClick={downloadIcs}>
+              Save the date
+            </button>
+          </div>
         </div>
-        <button className="ee-link ee-fin-top" onClick={() => scrollToId('ee-hero')}>
-          <ArrowUp size={13} /> Return to the beginning
-        </button>
-      </Screen>
+        <Scene className="ee-finale-scene" sunrise />
+      </div>
+      <button className="ee-link ee-fin-top" onClick={() => scrollToId('ee-hero')}>
+        <ArrowUp size={13} /> Return to the beginning
+      </button>
     </section>
   );
 }
@@ -1436,7 +1278,6 @@ function Finale({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
 function Nav({ sections, current, progress, music, playing }: { sections: SectionId[]; current: SectionId; progress: number; music: { toggle: () => void; setLevel: (n: number) => void }; playing: boolean }) {
   const [menu, setMenu] = useState(false);
   const [vol, setVol] = useState(100);
-  const inTradition = traditionsById().has(current as Tradition['id']);
   const go = (s: SectionId) => {
     setMenu(false);
     scrollToId(`ee-${s}`);
@@ -1484,23 +1325,11 @@ function Nav({ sections, current, progress, music, playing }: { sections: Sectio
         </div>
         <span className="ee-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       </nav>
-      {inTradition && (
-        <button className="ee-back-trove" onClick={() => go('treasures')}>
-          ‹ All treasures
-        </button>
-      )}
       <nav className="ee-dock" aria-label="Quick links">
-        {inTradition ? (
-          <button onClick={() => go('treasures')}>
-            <ChevronLeft size={15} strokeWidth={1.5} />
-            <span>Treasures</span>
-          </button>
-        ) : (
-          <button onClick={() => go('hero')}>
-            <Home size={15} strokeWidth={1.5} />
-            <span>Begin</span>
-          </button>
-        )}
+        <button onClick={() => go('hero')}>
+          <Home size={15} strokeWidth={1.5} />
+          <span>Begin</span>
+        </button>
         <button onClick={() => setMenu(true)}>
           <BookOpen size={15} strokeWidth={1.5} />
           <span>Chapters</span>
@@ -1537,49 +1366,188 @@ function Nav({ sections, current, progress, music, playing }: { sections: Sectio
   );
 }
 
-/** The luminous companion: perches beside the current chapter's heading. */
-function Companion({ scroller, current }: { scroller: React.RefObject<HTMLDivElement>; current: SectionId }) {
+/**
+ * The golden thread: one gilded ribbon that ties every chapter's crest
+ * together, sweeping out to the page's edge between them. It draws itself
+ * as the guest reads, and a painted butterfly rides its tip.
+ */
+function Thread({ scroller, main }: { scroller: React.RefObject<HTMLDivElement>; main: React.RefObject<HTMLElement> }) {
+  const svg = useRef<SVGSVGElement>(null);
+  const line = useRef<SVGPathElement>(null);
+  const guide = useRef<HTMLDivElement>(null);
+  const [geo, setGeo] = useState({ d: '', w: 1, h: 1 });
+
+  // trace the thread through every crest
+  useEffect(() => {
+    const host = main.current;
+    if (!host) return;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const w = host.clientWidth;
+      const h = host.scrollHeight;
+      // layout offsets, not screen rects: reveal animations mustn't bend the thread
+      const at = (el: HTMLElement) => {
+        let x = el.offsetWidth / 2;
+        let y = el.offsetHeight / 2;
+        let n: HTMLElement | null = el;
+        while (n && n !== host) {
+          x += n.offsetLeft;
+          y += n.offsetTop;
+          n = n.offsetParent as HTMLElement | null;
+        }
+        return { x, y };
+      };
+      const knots = [...host.querySelectorAll<HTMLElement>('[data-knot]')]
+        .filter((k) => k.offsetParent)
+        .map((k) => ({ ...at(k), side: k.dataset.knot }))
+        .filter((k, i, a) => i === 0 || k.y > a[i - 1].y + 40);
+      if (knots.length < 2) return;
+      const edge = w < 720 ? 11 : Math.max(36, w / 2 - Math.min(560, w * 0.42));
+      let d = `M ${knots[0].x.toFixed(1)} ${knots[0].y.toFixed(1)}`;
+      let right = false;
+      for (let i = 1; i < knots.length; i++) {
+        const a = knots[i - 1];
+        const b = knots[i];
+        right = a.side === 'r' ? true : a.side === 'l' ? false : !right;
+        const sx = right ? w - edge : edge;
+        const gap = b.y - a.y;
+        const out = Math.min(170, gap * 0.28);
+        const inn = Math.min(130, gap * 0.22);
+        // slip out sideways from the crest, run down the margin, drop into the next crest from above
+        d += ` C ${(a.x + (sx - a.x) * 0.6).toFixed(1)} ${a.y.toFixed(1)}, ${sx} ${(a.y + out * 0.2).toFixed(1)}, ${sx} ${(a.y + out).toFixed(1)}`;
+        if (b.y - inn > a.y + out) d += ` L ${sx} ${(b.y - inn).toFixed(1)}`;
+        d += ` C ${sx} ${(b.y - inn * 0.25).toFixed(1)}, ${b.x.toFixed(1)} ${(b.y - inn * 0.9).toFixed(1)}, ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+      }
+      setGeo({ d, w, h });
+    };
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    };
+    measure();
+    const ro = new ResizeObserver(on);
+    ro.observe(host);
+    // fonts and paintings settle the layout a moment later
+    const t = window.setTimeout(on, 1200);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+    };
+  }, [main]);
+
+  // draw to the reader's eye line; the butterfly glides there
+  useEffect(() => {
+    const sc = scroller.current;
+    const path = line.current;
+    const bf = guide.current;
+    if (!sc || !path || !bf || !geo.d) return;
+    const len = path.getTotalLength();
+    // sample the path once so "where is y?" is a quick lookup
+    const step = 6;
+    const ys: number[] = [];
+    for (let l = 0; l <= len; l += step) ys.push(path.getPointAtLength(l).y);
+    const lengthAt = (y: number) => {
+      let lo = 0;
+      let hi = ys.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (ys[mid] < y) lo = mid + 1;
+        else hi = mid;
+      }
+      return Math.min(len, lo * step);
+    };
+    path.style.strokeDasharray = `${len} ${len}`;
+    const still = reduced();
+    let cur = lengthAt(sc.scrollTop + sc.clientHeight * 0.55);
+    let raf = 0;
+    const frame = () => {
+      const goal = lengthAt(sc.scrollTop + sc.clientHeight * 0.55);
+      cur += still ? goal - cur : (goal - cur) * 0.14;
+      if (Math.abs(goal - cur) < 0.5) cur = goal;
+      path.style.strokeDashoffset = `${len - cur}`;
+      const p = path.getPointAtLength(cur);
+      const q = path.getPointAtLength(Math.min(len, cur + 8));
+      const heading = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
+      const bank = Math.max(-38, Math.min(38, (90 - heading) * -0.5));
+      bf.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${bank.toFixed(1)}deg)`;
+      bf.classList.toggle('is-moving', Math.abs(goal - cur) > 2);
+      raf = cur === goal ? 0 : requestAnimationFrame(frame);
+    };
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    frame();
+    sc.addEventListener('scroll', on, { passive: true });
+    return () => {
+      sc.removeEventListener('scroll', on);
+      cancelAnimationFrame(raf);
+    };
+  }, [geo, scroller]);
+
+  return (
+    <div className="ee-thread" aria-hidden="true">
+      <svg ref={svg} width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`}>
+        <defs>
+          <linearGradient id="ee-thread-gold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#F4E4BD" />
+            <stop offset=".5" stopColor="#D4B886" />
+            <stop offset="1" stopColor="#F4E4BD" />
+          </linearGradient>
+        </defs>
+        <path d={geo.d} className="ee-thread-ghost" />
+        <path ref={line} d={geo.d} className="ee-thread-line" />
+      </svg>
+      <div ref={guide} className="ee-guide">
+        <Butterfly tone="gold" flap />
+      </div>
+    </div>
+  );
+}
+
+/** The sky behind the whole story: night that turns, page by page, toward dawn. */
+const DRIFTERS = [
+  { n: 5, cls: 'a' },
+  { n: 2, cls: 'b' },
+  { n: 7, cls: 'c' },
+  { n: 4, cls: 'd' },
+];
+
+function Heaven({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [tone, setTone] = useState<'lavender' | 'blush' | 'gold' | 'blue' | 'pearl'>('gold');
   useEffect(() => {
     const sc = scroller.current;
     const el = ref.current;
     if (!sc || !el) return;
-    const sec = document.getElementById(`ee-${current}`);
-    const perch = current === 'hero' ? null : sec?.querySelector<HTMLElement>('[data-perch]');
-    setTone(((sec?.dataset.tone as 'gold') || 'gold') as 'gold');
     let raf = 0;
-    const place = () => {
+    const tick = () => {
       raf = 0;
-      if (!perch) return el.classList.remove('is-on');
-      // perch on the end of the heading's last line of text
-      const range = document.createRange();
-      range.selectNodeContents(perch);
-      const rects = range.getClientRects();
-      const r = rects[rects.length - 1] ?? perch.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const vis = r.bottom > 70 && r.top < vh - 90;
-      el.classList.toggle('is-on', vis);
-      if (!vis) return;
-      const x = Math.min(window.innerWidth - 40, r.right + 6);
-      const y = r.top - 14;
-      el.style.transform = `translate(${x}px, ${y}px)`;
+      el.style.setProperty('--prog', (sc.scrollTop / Math.max(1, sc.scrollHeight - sc.clientHeight)).toFixed(4));
     };
     const on = () => {
-      if (!raf) raf = requestAnimationFrame(place);
+      if (!raf) raf = requestAnimationFrame(tick);
     };
-    place();
+    tick();
     sc.addEventListener('scroll', on, { passive: true });
-    window.addEventListener('resize', on);
     return () => {
       sc.removeEventListener('scroll', on);
-      window.removeEventListener('resize', on);
       cancelAnimationFrame(raf);
     };
-  }, [current, scroller]);
+  }, [scroller]);
   return (
-    <div ref={ref} className="ee-companion" aria-hidden="true">
-      <Butterfly tone={tone} flap />
+    <div ref={ref} className="ee-heaven" aria-hidden="true">
+      <span className="ee-heaven-dusk" />
+      <span className="ee-heaven-rose" />
+      <span className="ee-heaven-stars">
+        <span className="ee-stars" />
+        <span className="ee-stars is-b" />
+      </span>
+      <span className="ee-heaven-dust" />
+      <div className="ee-drift">
+        {DRIFTERS.map((b) => (
+          <img key={b.cls} className={b.cls} src={art(`butterfly-0${b.n}`)} alt="" loading="lazy" decoding="async" />
+        ))}
+      </div>
     </div>
   );
 }
@@ -1626,6 +1594,7 @@ export default function EighteenthApp() {
   useFonts('family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Pinyon+Script&family=Jost:wght@400;500');
   const sections = useSections();
   const scroller = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const music = useAmbientMusic();
   const opened = (() => {
     try {
@@ -1733,7 +1702,7 @@ export default function EighteenthApp() {
       case 'interlude':
         return <Interlude key={s} />;
       case 'timeline':
-        return <Timeline key={s} />;
+        return <Timeline key={s} scroller={scroller} />;
       case 'event':
         return <EventCard key={s} />;
       case 'treasures':
@@ -1751,7 +1720,7 @@ export default function EighteenthApp() {
       case 'rsvp':
         return <Rsvp key={s} />;
       case 'finale':
-        return <Finale key={s} scroller={scroller} />;
+        return <Finale key={s} />;
       default:
         return null;
     }
@@ -1759,8 +1728,12 @@ export default function EighteenthApp() {
 
   return (
     <div className={`ee-root is-${stage} ${entering ? 'is-entering' : ''}`} style={ART_VARS}>
+      <Heaven scroller={scroller} />
       <div className="ee-scroll" ref={scroller}>
-        <main>{sections.map(render)}</main>
+        <main ref={mainRef}>
+          {stage === 'open' && <Thread scroller={scroller} main={mainRef} />}
+          {sections.map(render)}
+        </main>
         <footer className="ee-foot">
           <ButterflyOutline className="ee-foot-bf" />
           <p>
@@ -1771,7 +1744,6 @@ export default function EighteenthApp() {
       {stage === 'open' && (
         <>
           <Nav sections={sections} current={current} progress={progress} music={{ toggle: toggleMusic, setLevel: music.setLevel }} playing={music.playing} />
-          <Companion scroller={scroller} current={current} />
         </>
       )}
       {stage === 'gate' && <Gate onOpen={openGate} onSkip={enter} />}

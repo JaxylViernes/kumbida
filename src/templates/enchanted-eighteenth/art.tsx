@@ -126,6 +126,24 @@ export const Corner = ({ className = '' }: { className?: string }) => (
   </svg>
 );
 
+/** A fine-line tiara: five points, pearls, a butterfly at the crown's heart. */
+export const Crown = ({ className = '' }: { className?: string }) => (
+  <svg viewBox="0 0 96 48" className={`ee-crown ${className}`} aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 40 C34 35 62 35 84 40" strokeWidth="1.2" />
+    <path d="M14 36 C34 31.5 62 31.5 82 36" strokeWidth=".7" opacity=".7" />
+    <path d="M12 40 L16 20 L29 30 L48 9 L67 30 L80 20 L84 40" strokeWidth="1.1" />
+    <path d="M29 30 C36 26 42 27 48 33 C54 27 60 26 67 30" strokeWidth=".7" opacity=".75" />
+    <circle cx="16" cy="17.5" r="2.2" fill="currentColor" stroke="none" />
+    <circle cx="80" cy="17.5" r="2.2" fill="currentColor" stroke="none" />
+    <circle cx="29" cy="27.5" r="1.4" fill="currentColor" stroke="none" />
+    <circle cx="67" cy="27.5" r="1.4" fill="currentColor" stroke="none" />
+    <path d="M48 7 C45 3 41 2 40 4.5 C39 7 43 8.5 48 8 C53 8.5 57 7 56 4.5 C55 2 51 3 48 7 Z" fill="currentColor" stroke="none" />
+    <circle cx="30" cy="38" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="48" cy="37" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="66" cy="38" r=".9" fill="currentColor" stroke="none" />
+  </svg>
+);
+
 /** A gilded frame: four corner flourishes plus a double rule (CSS). */
 export function Frame({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (

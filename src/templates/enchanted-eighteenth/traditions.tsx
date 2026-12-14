@@ -1,17 +1,18 @@
 /**
  * The seven debut traditions. One participant data system (Tradition /
  * Participant in sample.ts) feeds seven different compositions:
- *   Roses — editorial portrait carousel      White roses — arched pearl portraits
+ *   Roses — a gallery of portrait cards       White roses — arched pearl portraits
  *   Candles — a constellation you light       Balloons — a sky of dreams to release
  *   Blue bills — sapphire envelopes to open   Bills — golden keepsakes to untie
  *   Toasts — crystal glasses that catch the light
  * Every composition also has a plain list view and an accessible dialog.
+ * Each tradition is one flowing chapter; nothing scrolls sideways.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, List, X } from 'lucide-react';
+import { List, X } from 'lucide-react';
 import { guest } from '../../invitation/kit';
-import { Balloon, Butterfly, Candle, Emph, Envelope, Flourish, GiftCard, Glass, Petal, Rose, RoseLine, Sky } from './art';
+import { Balloon, Butterfly, Candle, Emph, Envelope, Flourish, GiftCard, Glass, Petal, Rose, RoseLine } from './art';
 import { chime } from './sound';
 import type { Participant, Tradition } from './sample';
 
@@ -146,11 +147,15 @@ export function PersonDialog({ t, p, i, onClose }: { t: Tradition; p: Participan
 function Head({ t, art, count }: { t: Tradition; art?: ReactNode; count: number }) {
   return (
     <header className="ee-tr-head" data-reveal>
-      {art && <div className="ee-tr-art">{art}</div>}
+      {art && (
+        <div className="ee-tr-art" data-knot>
+          {art}
+        </div>
+      )}
       <p className="ee-kicker ee-tr-chapter">
         {t.chapter} · {t.name}
       </p>
-      <h2 className="ee-tr-title" data-perch>
+      <h2 className="ee-tr-title">
         <Emph>{t.title}</Emph>
       </h2>
       <Flourish className="ee-chap-fl" />
@@ -231,14 +236,10 @@ function useDialog() {
   return { open, show: setOpen, close: () => setOpen(null) };
 }
 
-/**
- * Every tradition is two pages: a title page (art, poem, meaning) and the
- * page where guests take part — each fits one screen.
- */
+/** One tradition: its title, its meaning, then the guests take part — one flowing chapter. */
 function Shell({ t, art, count, children }: { t: Tradition; art: ReactNode; count: number; children: ReactNode }) {
   return (
-    <section id={`ee-${t.id}`} className={`ee-sec ee-tr is-${t.id} is-multi`} data-chapter={t.title} data-tone={TONE[t.id]} style={{ ['--acc' as string]: t.accent } as CSSProperties}>
-      <Sky />
+    <section id={`ee-${t.id}`} className={`ee-sec ee-tr is-${t.id}`} data-chapter={t.title} data-tone={TONE[t.id]} style={{ ['--acc' as string]: t.accent } as CSSProperties}>
       <span className="ee-tr-glow" aria-hidden="true" />
       {t.id === 'balloons' && (
         <div className="ee-clouds" aria-hidden="true">
@@ -247,17 +248,12 @@ function Shell({ t, art, count, children }: { t: Tradition; art: ReactNode; coun
           <span />
         </div>
       )}
-      <div className="ee-screen is-title">
-        <Head t={t} count={count} art={art} />
-        <YouBadge t={t} />
-      </div>
-      <div className="ee-screen is-play">
-        <header className="ee-play-head" data-reveal>
-          <p className="ee-kicker">{t.title}</p>
-          <p className="ee-play-hint">{PLAY_HINT[t.id]}</p>
-        </header>
-        <div className="ee-tr-inner">{children}</div>
-      </div>
+      <Head t={t} count={count} art={art} />
+      <YouBadge t={t} />
+      <p className="ee-play-hint" data-reveal>
+        {PLAY_HINT[t.id]}
+      </p>
+      <div className="ee-tr-inner">{children}</div>
     </section>
   );
 }
@@ -286,36 +282,27 @@ function YouBadge({ t }: { t: Tradition }) {
 
 // ── I. Roses — editorial portrait carousel ──────────────────────────────────
 
-/** A swipeable row of cards with arrows and a "view all" grid. */
-function Carousel({ label, count, children }: { label: string; count: number; children: ReactNode }) {
-  const track = useRef<HTMLDivElement>(null);
+/** A wrapping gallery: the first few, then the rest unfold on request. */
+function Gallery({ label, count, children }: { label: string; count: number; children: ReactNode }) {
   const [all, setAll] = useState(false);
-  const scroll = (dir: number) => {
-    const el = track.current;
-    if (!el) return;
-    const card = el.querySelector<HTMLElement>('.ee-rcard');
-    el.scrollBy({ left: dir * ((card?.offsetWidth ?? 200) + 16) * 2, behavior: 'smooth' });
+  const box = useRef<HTMLDivElement>(null);
+  const LIMIT = 8;
+  const toggle = () => {
+    if (all) box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setAll((v) => !v);
   };
   return (
     <>
-      <div ref={track} className={`ee-rtrack ${all ? 'is-all' : ''}`} role="list" aria-label={label}>
+      <div ref={box} className={`ee-gallery ${all ? 'is-all' : ''}`} role="list" aria-label={label} style={{ ['--limit' as string]: LIMIT } as CSSProperties}>
         {children}
       </div>
-      <div className="ee-rose-nav">
-        {!all && (
-          <button onClick={() => scroll(-1)} aria-label={`Previous ${label}`}>
-            <ChevronLeft size={18} />
+      {count > LIMIT && (
+        <div className="ee-gallery-more">
+          <button className="ee-btn" onClick={toggle} aria-expanded={all}>
+            {all ? 'Show fewer' : `Meet all ${count}`}
           </button>
-        )}
-        <button className="ee-link" onClick={() => setAll((v) => !v)} aria-expanded={all}>
-          {all ? 'Show as a row' : `View all ${count}`}
-        </button>
-        {!all && (
-          <button onClick={() => scroll(1)} aria-label={`Next ${label}`}>
-            <ChevronRight size={18} />
-          </button>
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 }
@@ -326,14 +313,14 @@ export function Roses({ t }: { t: Tradition }) {
   const me = guestSlot(t);
   return (
     <Shell t={t} count={people.length} art={<Rose />}>
-      <Carousel label="roses" count={people.length}>
+      <Gallery label="roses" count={people.length}>
         {people.map((p, i) => (
           <button
             key={p.id}
             role="listitem"
             className={`ee-rcard ${p.featured ? 'is-featured' : ''} ${i === me ? 'is-you' : ''}`}
             onClick={() => d.show(i)}
-            style={{ ['--k' as string]: i } as CSSProperties}
+            style={{ ['--k' as string]: i % 8 } as CSSProperties}
           >
             <Portrait p={p} i={i} motif={<RoseLine className="ee-pp-rose" />} />
             <span className="ee-rcard-no">No. {no(i)}</span>
@@ -343,7 +330,7 @@ export function Roses({ t }: { t: Tradition }) {
             {p.relation && <span className="ee-rcard-rel">{p.relation}</span>}
           </button>
         ))}
-      </Carousel>
+      </Gallery>
       {d.open !== null && <PersonDialog t={t} p={people[d.open]} i={d.open} onClose={d.close} />}
     </Shell>
   );
@@ -357,15 +344,15 @@ export function WhiteRoses({ t }: { t: Tradition }) {
   const me = guestSlot(t);
   return (
     <Shell t={t} count={people.length} art={<Rose white />}>
-      <Carousel label="white roses" count={people.length}>
+      <Gallery label="white roses" count={people.length}>
         {people.map((p, i) => (
-          <button key={p.id} role="listitem" className={`ee-arch ee-rcard ${i === me ? 'is-you' : ''}`} onClick={() => d.show(i)}>
+          <button key={p.id} role="listitem" className={`ee-arch ee-rcard ${i === me ? 'is-you' : ''}`} onClick={() => d.show(i)} style={{ ['--k' as string]: i % 8 } as CSSProperties}>
             <Portrait p={p} i={i} />
             <span className="ee-arch-name">{p.name}</span>
             {p.relation && <span className="ee-arch-rel">{p.relation}</span>}
           </button>
         ))}
-      </Carousel>
+      </Gallery>
       {d.open !== null && <PersonDialog t={t} p={people[d.open]} i={d.open} onClose={d.close} />}
     </Shell>
   );
