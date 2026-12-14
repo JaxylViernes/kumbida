@@ -37,6 +37,13 @@ export const GROUND: Record<SectionId, Ground> = {
 const Order = createContext<SectionId[]>([]);
 export const OrderProvider = Order.Provider;
 
+export function roman(n: number) {
+  const r: [number, string][] = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+  let out = '';
+  for (const [v, l] of r) while (n >= v) (out += l), (n -= v);
+  return out;
+}
+
 export const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
@@ -51,6 +58,12 @@ export function Sec({ id, className = '', label, style, children, innerRef }: { 
   const edges = g === 'page' ? `${prev !== 'page' ? 'edge-t' : ''} ${next !== 'page' ? 'edge-b' : ''}` : '';
   return (
     <section ref={innerRef} id={`ee-${id}`} className={`ee-sec is-${g} ${edges} ${className}`} data-chapter={label} style={style}>
+      {/* the folio: a chapter number set huge in the margin, recto and verso like a printed book */}
+      {i > 0 && (
+        <span className={`ee-folio ${i % 2 ? 'is-recto' : 'is-verso'}`} aria-hidden="true">
+          {roman(i)}
+        </span>
+      )}
       {children}
     </section>
   );
@@ -82,7 +95,7 @@ export function Head({ kicker, title, sub, className = '', level = 2 }: { kicker
       <H className="ee-head-title">
         <Words text={title} />
       </H>
-      <Rule className="ee-head-rule" />
+      <Rule className="ee-head-rule" perch />
       {sub && <p className="ee-head-sub">{sub}</p>}
     </header>
   );

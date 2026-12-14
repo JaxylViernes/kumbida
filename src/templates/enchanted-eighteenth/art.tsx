@@ -68,11 +68,20 @@ export function ButterflyOutline({ className = '', style }: { className?: string
 
 // ── Ornament ────────────────────────────────────────────────────────────────
 
-/** A hairline with a small butterfly at its heart: the one divider used throughout. */
-export const Rule = ({ className = '' }: { className?: string }) => (
+/**
+ * A hairline with a small butterfly at its heart: the one divider used
+ * throughout. With `perch`, the travelling guide butterfly can land on it.
+ */
+export const Rule = ({ className = '', perch = false }: { className?: string; perch?: boolean }) => (
   <span className={`ee-rule ${className}`} aria-hidden="true">
     <i />
-    <ButterflyOutline />
+    {perch ? (
+      <span className="ee-rule-bf" data-perch>
+        <ButterflyOutline />
+      </span>
+    ) : (
+      <ButterflyOutline />
+    )}
     <i />
   </span>
 );

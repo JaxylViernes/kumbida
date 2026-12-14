@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { List, X } from 'lucide-react';
 import { guest } from '../../invitation/kit';
-import { Balloon, Butterfly, Candle, Envelope, GiftCard, Glass, Rose, RoseLine } from './art';
+import { Balloon, Butterfly, Candle, Envelope, GiftCard, Glass, Rose, RoseLine, Rule } from './art';
 import { chime } from './sound';
 import { Sec, Words } from './story';
 import type { Participant, Tradition } from './sample';
@@ -239,6 +239,7 @@ function Shell({ t, count, children, wide = false }: { t: Tradition; count: numb
             <Words text={t.title} />
           </h2>
           <p className="ee-tr-name">{t.name}</p>
+          <Rule className="ee-head-rule" perch />
           <p className="ee-tr-sub">{t.subtitle}</p>
           {t.description && <p className="ee-tr-desc">{t.description}</p>}
           <span className="ee-sr">{count} participants.</span>
@@ -291,6 +292,7 @@ export function Roses({ t }: { t: Tradition }) {
   return (
     <Shell t={t} count={people.length}>
       <div className="ee-dancecard" data-reveal="page">
+        <i className="ee-perch is-card" data-perch />
         <p className="ee-dancecard-title">Her dance card</p>
         <Unfold
           items={people}

@@ -24,7 +24,7 @@ import { BF, Butterfly, ButterflyOutline, CastleLine, Corner, FAVICON, FIRST_ART
 import { chime, setSoundEnabled } from './sound';
 import { SINGULAR, TREASURE_ART, TRADITION_VIEWS, guestSlot, no } from './traditions';
 import { DEFAULT_ORDER, SECTION_LABELS, enchantedEighteenthSample, type DebutConfig, type SectionId, type Tradition } from './sample';
-import { Head, OrderProvider, Sec, Words, reduced, scrollToId } from './story';
+import { Head, OrderProvider, Sec, reduced, scrollToId } from './story';
 import { deepMerge } from '../../lib/merge';
 import './eighteenth.css';
 
@@ -97,31 +97,6 @@ function guestRoles(): string[] {
 
 /** "a, b and c" */
 const joinWords = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
-
-/** Writes how far a section has travelled through the viewport (0 → 1) to `--sp`. */
-function useSectionProgress(ref: React.RefObject<HTMLElement>, scroller: React.RefObject<HTMLDivElement>) {
-  useEffect(() => {
-    const el = ref.current;
-    const sc = scroller.current;
-    if (!el || !sc || reduced()) return;
-    let raf = 0;
-    const tick = () => {
-      raf = 0;
-      const r = el.getBoundingClientRect();
-      const p = (window.innerHeight - r.top) / (window.innerHeight + r.height);
-      el.style.setProperty('--sp', Math.max(0, Math.min(1, p)).toFixed(4));
-    };
-    const on = () => {
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-    tick();
-    sc.addEventListener('scroll', on, { passive: true });
-    return () => {
-      sc.removeEventListener('scroll', on);
-      cancelAnimationFrame(raf);
-    };
-  }, [ref, scroller]);
-}
 
 // ── the loader ──────────────────────────────────────────────────────────────
 
@@ -201,6 +176,7 @@ function Gate({ onOpen, onSkip }: { onOpen: () => void; onSkip: () => void }) {
           </div>
           <img className="ee-env-pocket" src={art('envelope-pocket')} alt="" draggable={false} />
           <img className="ee-env-flap" src={art('envelope-flap')} alt="" draggable={false} />
+          <Butterfly tone="gold" flap eager className="ee-seal-bf" />
           <button className="ee-seal" onClick={open} aria-label={D.envelope.cta} disabled={step !== 'closed'}>
             <img className="is-whole" src={art('wax-seal')} alt="" draggable={false} />
             <img className="is-broken" src={art('wax-seal-broken')} alt="" draggable={false} />
@@ -299,6 +275,7 @@ function Hero({ scroller, play }: { scroller: React.RefObject<HTMLDivElement>; p
               </Fragment>
             ))}
           </h1>
+          <i className="ee-perch is-hero" data-perch aria-hidden="true" />
           {!reduced() && (
             <div className="ee-gather" aria-hidden="true">
               {GATHER.map((b, i) => (
@@ -421,18 +398,27 @@ const RISERS = [
   { n: 'butterfly-01', x: 56, s: 0.5, k: 2.2 },
 ];
 
-function Interlude({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
-  const ref = useRef<HTMLElement>(null);
-  useSectionProgress(ref, scroller);
+const WORD_TONES: Tone[] = ['blush', 'lavender', 'gold', 'pearl', 'blue'];
+
+function Interlude() {
+  const words = D.interlude.line.trim().split(/\s+/);
   return (
-    <Sec id="interlude" label={SECTION_LABELS.interlude} className="ee-interlude" innerRef={ref}>
+    <Sec id="interlude" label={SECTION_LABELS.interlude} className="ee-interlude">
       <div className="ee-risers" aria-hidden="true">
         {RISERS.map((r) => (
           <img key={r.n} src={art(r.n)} alt="" loading="lazy" decoding="async" style={{ left: `${r.x}%`, ['--s' as string]: r.s, ['--k' as string]: r.k } as CSSProperties} />
         ))}
       </div>
-      <p className="ee-inter-line" data-reveal="head">
-        <Words text={D.interlude.line} />
+      <p className="ee-inter-line" data-reveal aria-label={D.interlude.line}>
+        {words.map((w, i) => (
+          <Fragment key={i}>
+            <span className="ee-iw" aria-hidden="true" style={{ ['--i' as string]: i, ['--dir' as string]: i % 2 ? 1 : -1 } as CSSProperties}>
+              <span className="ee-iw-t">{w}</span>
+              <Butterfly tone={WORD_TONES[i % WORD_TONES.length]} flap className="ee-iw-bf" />
+            </span>
+            {i < words.length - 1 ? ' ' : ''}
+          </Fragment>
+        ))}
       </p>
     </Sec>
   );
@@ -481,6 +467,7 @@ function Timeline({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
             {tl.milestones.map((m, i) => (
               <li key={i} className={`ee-mt ${i % 2 ? 'is-r' : 'is-l'}`} data-reveal>
                 <span className="ee-mt-medal" aria-hidden="true">
+                  <i className="ee-perch is-medal" data-perch />
                   <Metamorphosis i={i} count={n} />
                 </span>
                 <div className="ee-mt-text">
@@ -554,6 +541,7 @@ function EventCard() {
       <div className="ee-wrap">
         <Head kicker="The night" title={D.event.title} className="is-center" />
         <article className="ee-invite" data-reveal="page">
+          <i className="ee-perch is-card" data-perch aria-hidden="true" />
           <Corner className="tl" />
           <Corner className="tr" />
           <Corner className="bl" />
@@ -958,6 +946,7 @@ function Wishes() {
         <div className="ee-wish-grid">
           <div className="ee-wish-side">
             <div className="ee-wish-tree" ref={tree} data-reveal="bloom">
+              <i className="ee-perch is-tree" data-perch aria-hidden="true" />
               <WishTree lit={mine.length} />
               {mine.map((_, i) => {
                 const [x, y] = TREE_TIPS[i % TREE_TIPS.length];
@@ -1150,6 +1139,7 @@ function Rsvp() {
       <div className="ee-wrap is-narrow">
         <Head kicker="Répondez, s’il vous plaît" title={r.heading} sub={r.deadline ? `Kindly reply by ${r.deadline}` : undefined} className="is-center" />
         <div className="ee-paper ee-rsvp-card" ref={top} data-reveal="page">
+          <i className="ee-perch is-card" data-perch aria-hidden="true" />
           {!isLive() && <p className="ee-demo">{o.demoNote}</p>}
           {reply ? (
             <div className={`ee-rsvp-done ${fresh ? 'is-fresh' : ''}`} role="status">
@@ -1306,8 +1296,54 @@ function Rsvp() {
 
 // ── finale: sunrise over the castle ─────────────────────────────────────────
 
+interface Flock {
+  id: number;
+  x: number;
+  y: number;
+}
+const FLOCK_TONES: Tone[] = ['gold', 'blush', 'lavender', 'blue', 'pearl', 'blush'];
+
+/** Eighteen butterflies, one for each year, rising from where the guest let them go. */
+function FlockFlight({ flock }: { flock: Flock }) {
+  return (
+    <div className="ee-flock" aria-hidden="true">
+      {Array.from({ length: 18 }, (_, i) => {
+        const spread = (i / 17 - 0.5) * 2;
+        const j = ((flock.id >> (i % 8)) % 13) - 6;
+        return (
+          <span
+            key={`${flock.id}${i}`}
+            style={
+              {
+                left: flock.x,
+                top: flock.y,
+                ['--dx' as string]: `${(spread * 52 + j).toFixed(1)}vw`,
+                ['--dy' as string]: `${-(78 + (i % 5) * 9)}vh`,
+                ['--mx' as string]: `${(spread * 18 - j * 1.5).toFixed(1)}vw`,
+                ['--my' as string]: `${-(22 + (i % 4) * 7)}vh`,
+                ['--dur' as string]: `${3.4 + (i % 4) * 0.35}s`,
+                animationDelay: `${i * 70}ms`,
+                width: `${26 + (i % 3) * 8}px`,
+              } as CSSProperties
+            }
+          >
+            <Butterfly tone={FLOCK_TONES[i % FLOCK_TONES.length]} flap eager />
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 function Finale() {
   const f = D.finale;
+  const [flock, setFlock] = useState<Flock | null>(null);
+  const release = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setFlock({ id: Date.now(), x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    chime('done');
+    window.setTimeout(() => setFlock(null), 5600);
+  };
   return (
     <Sec id="finale" label={SECTION_LABELS.finale} className="ee-finale">
       <div className="ee-fin-words">
@@ -1320,6 +1356,7 @@ function Finale() {
           ))}
         </div>
         <p className="ee-fin-name" data-reveal="bloom">
+          <i className="ee-perch is-hero" data-perch aria-hidden="true" />
           {name()}
         </p>
         <p className="ee-fin-sub" data-reveal>
@@ -1330,6 +1367,17 @@ function Finale() {
         <p className="ee-fin-msg" data-reveal>
           {invitation.wording.closing}
         </p>
+        {!reduced() && (
+          <button className="ee-release" onClick={release} disabled={!!flock} data-reveal="bloom">
+            <span className="ee-release-bfs" aria-hidden="true">
+              <Butterfly tone="gold" flap />
+              <Butterfly tone="blush" flap />
+              <Butterfly tone="lavender" flap />
+            </span>
+            <span>{flock ? 'Eighteen years, set free' : 'Set eighteen butterflies free'}</span>
+          </button>
+        )}
+        {flock && <FlockFlight flock={flock} />}
         <div className="ee-actions" data-reveal>
           <button className="ee-btn is-light" onClick={() => scrollToId('ee-rsvp')}>
             Reply to the invitation
@@ -1382,6 +1430,168 @@ const Heaven = () => (
   </div>
 );
 
+// ── the guide: one golden butterfly that travels through the whole book ──────
+
+/**
+ * It rests on the butterfly in each chapter's rule, on the timeline's medals,
+ * on the invitation and the reply card; as the guest scrolls it lifts off and
+ * flies to whichever resting place is nearest their eye line, trailing gold
+ * dust. Where it has rested, the ornament stays gilded. Tap it to be led to
+ * the next chapter. Every move is a single transform on one fixed element.
+ */
+function Guide({ scroller, active, wakeAfter }: { scroller: React.RefObject<HTMLDivElement>; active: boolean; wakeAfter: number }) {
+  const bf = useRef<HTMLButtonElement>(null);
+  const dustBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const sc = scroller.current;
+    const g = bf.current;
+    const box = dustBox.current;
+    if (!sc || !g || !box || !active || reduced()) return;
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))), { root: sc, rootMargin: '-60px 0px -90px 0px' });
+    const watch = () => sc.querySelectorAll('[data-perch]').forEach((p) => io.observe(p));
+    watch();
+    const mo = new MutationObserver(watch);
+    mo.observe(sc, { childList: true, subtree: true });
+
+    const dust = [...box.children] as HTMLElement[];
+    let d = 0;
+    let x = window.innerWidth / 2;
+    let y = window.innerHeight * 0.3;
+    let vx = 0;
+    let vy = 0;
+    let raf = 0;
+    let still = 0;
+    let lastDust = 0;
+    let awake = false;
+    let home: Element | null = null;
+
+    const pick = () => {
+      const H = window.innerHeight;
+      const eye = H * 0.44;
+      let best: Element | null = null;
+      let bd = Infinity;
+      let bx = 0;
+      let by = 0;
+      seen.forEach((p) => {
+        const r = p.getBoundingClientRect();
+        const cy = r.top + r.height / 2;
+        const dist = Math.abs(cy - eye);
+        if (dist < bd) {
+          bd = dist;
+          best = p;
+          bx = r.left + r.width / 2;
+          by = cy;
+        }
+      });
+      return best ? { p: best as Element, x: bx, y: by } : null;
+    };
+
+    const sprinkle = (now: number) => {
+      if (now - lastDust < 55 || !dust.length) return;
+      lastDust = now;
+      const el = dust[d++ % dust.length];
+      const jx = (Math.random() - 0.5) * 16;
+      el.animate(
+        [
+          { transform: `translate3d(${x}px, ${y}px, 0) scale(1)`, opacity: 0.95 },
+          { transform: `translate3d(${x + jx}px, ${y + 26 + Math.random() * 18}px, 0) scale(0.2)`, opacity: 0 },
+        ],
+        { duration: 900 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.3,1)' },
+      );
+    };
+
+    const frame = (now: number) => {
+      raf = 0;
+      if (!awake) return;
+      const t = now / 1000;
+      const target = pick();
+      let tx: number;
+      let ty: number;
+      if (target) {
+        tx = target.x;
+        ty = target.y;
+      } else {
+        // nothing to rest on: drift along the margin at the reader's eye line
+        tx = window.innerWidth - (window.innerWidth < 760 ? 26 : window.innerWidth * 0.07);
+        ty = window.innerHeight * 0.44 + Math.sin(t * 1.4) * 22;
+      }
+      const next = target?.p ?? null;
+      if (next !== home) {
+        if (home) {
+          home.classList.remove('is-perched');
+          home.classList.add('is-visited');
+        }
+        home = next;
+      }
+      vx = (vx + (tx - x) * 0.05) * 0.8;
+      vy = (vy + (ty - y) * 0.05) * 0.8;
+      x += vx;
+      y += vy;
+      const speed = Math.hypot(vx, vy);
+      const flying = speed > 0.35 || Math.hypot(tx - x, ty - y) > 2;
+      const bob = flying ? Math.sin(t * 10) * Math.min(4, speed) : 0;
+      const bank = flying ? Math.max(-38, Math.min(38, vx * 2.4)) : 0;
+      g.style.transform = `translate3d(${x.toFixed(1)}px, ${(y + bob).toFixed(1)}px, 0) rotate(${bank.toFixed(1)}deg)`;
+      g.classList.toggle('is-flying', flying);
+      if (flying && speed > 2.5) sprinkle(now);
+      if (!flying) home?.classList.add('is-perched');
+      still = flying ? 0 : still + 1;
+      // rest the loop once it has landed; scrolling or resizing wakes it again
+      if (target ? still < 20 : true) raf = requestAnimationFrame(frame);
+    };
+    const wake = () => {
+      if (!raf && awake) raf = requestAnimationFrame(frame);
+    };
+    const t = window.setTimeout(() => {
+      const first = pick();
+      if (first) {
+        x = first.x;
+        y = first.y;
+      }
+      awake = true;
+      g.classList.add('is-awake');
+      wake();
+    }, wakeAfter);
+    sc.addEventListener('scroll', wake, { passive: true });
+    window.addEventListener('resize', wake);
+    return () => {
+      clearTimeout(t);
+      io.disconnect();
+      mo.disconnect();
+      cancelAnimationFrame(raf);
+      sc.removeEventListener('scroll', wake);
+      window.removeEventListener('resize', wake);
+    };
+    // the guide wakes once, when the book first opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scroller, active]);
+
+  // tapped, it leads the guest on to the next chapter
+  const lead = () => {
+    const sc = scroller.current;
+    if (!sc) return;
+    const next = [...sc.querySelectorAll<HTMLElement>('.ee-sec')].find((s) => s.getBoundingClientRect().top > 90);
+    if (!next) return;
+    chime('rise');
+    next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  if (!active || reduced()) return null;
+  return (
+    <>
+      <div className="ee-dust" ref={dustBox} aria-hidden="true">
+        {Array.from({ length: 16 }, (_, i) => (
+          <i key={i} />
+        ))}
+      </div>
+      <button ref={bf} className="ee-guide" onClick={lead} tabIndex={-1} aria-hidden="true">
+        <Butterfly tone="gold" flap eager />
+      </button>
+    </>
+  );
+}
+
 // ── butterflies that scatter where a guest taps the night ───────────────────
 
 interface Burst {
@@ -1393,9 +1603,31 @@ const SCATTER_TONES: Tone[] = ['lavender', 'blush', 'gold'];
 
 function Scatter({ scroller, on }: { scroller: React.RefObject<HTMLDivElement>; on: boolean }) {
   const [bursts, setBursts] = useState<Burst[]>([]);
+  const trail = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const sc = scroller.current;
-    if (!sc || !on || reduced()) return;
+    const box = trail.current;
+    if (!sc || !box || !on || reduced()) return;
+    const motes = [...box.children] as HTMLElement[];
+    let k = 0;
+    let last = 0;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.timeStamp - last < 40) return;
+      const t = e.target as Element;
+      if (!t.closest('.is-plate') || t.closest('.ee-paper, .ee-spot-card, .ee-blessing, form')) return;
+      last = e.timeStamp;
+      const m = motes[k++ % motes.length];
+      const drift = (Math.random() - 0.5) * 30;
+      m.animate(
+        [
+          { transform: `translate3d(${e.clientX}px, ${e.clientY}px, 0) scale(1)`, opacity: 0.9 },
+          { transform: `translate3d(${e.clientX + drift}px, ${e.clientY + 30 + Math.random() * 20}px, 0) scale(0.1)`, opacity: 0 },
+        ],
+        { duration: 1000 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)' },
+      );
+    };
+    sc.addEventListener('pointermove', move, { passive: true });
+    const off = () => sc.removeEventListener('pointermove', move);
     const down = (e: PointerEvent) => {
       const t = e.target as Element;
       if (!t.closest('.is-plate') || t.closest('button, a, input, textarea, select, label, summary, details, video, iframe, form, [role="dialog"], .ee-paper')) return;
@@ -1404,10 +1636,18 @@ function Scatter({ scroller, on }: { scroller: React.RefObject<HTMLDivElement>; 
       window.setTimeout(() => setBursts((b) => b.filter((x) => x.id !== id)), 1600);
     };
     sc.addEventListener('pointerdown', down, { passive: true });
-    return () => sc.removeEventListener('pointerdown', down);
+    return () => {
+      off();
+      sc.removeEventListener('pointerdown', down);
+    };
   }, [scroller, on]);
   return (
     <div className="ee-scatter" aria-hidden="true">
+      <div className="ee-motes" ref={trail}>
+        {Array.from({ length: 18 }, (_, i) => (
+          <i key={i} />
+        ))}
+      </div>
       {bursts.map((b) =>
         SCATTER_TONES.map((tone, i) => (
           <span
@@ -1473,7 +1713,6 @@ function Nav({ sections, current, music, playing }: { sections: SectionId[]; cur
         </div>
         <span className="ee-progress" aria-hidden="true">
           <i />
-          <Butterfly tone="gold" className="ee-progress-bf" />
         </span>
       </nav>
       <nav className={`ee-dock ${current === 'hero' ? 'is-resting' : ''}`} aria-label="Quick links">
@@ -1636,18 +1875,29 @@ export default function EighteenthApp() {
       rootMargin: '-45% 0px -50% 0px',
     });
     sc.querySelectorAll('.ee-sec').forEach((s) => io.observe(s));
+    const inView = new Set<HTMLElement>();
+    const near = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? inView.add(e.target as HTMLElement) : inView.delete(e.target as HTMLElement))), { root: sc });
+    if (!reduced()) sc.querySelectorAll('.ee-sec').forEach((s) => near.observe(s));
     let raf = 0;
     const tick = () => {
       raf = 0;
       root.style.setProperty('--read', (sc.scrollTop / Math.max(1, sc.scrollHeight - sc.clientHeight)).toFixed(4));
+      const H = window.innerHeight;
+      inView.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--sp', Math.max(0, Math.min(1, (H - r.top) / (H + r.height))).toFixed(4));
+      });
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(tick);
     };
     tick();
     sc.addEventListener('scroll', on, { passive: true });
+    const settle = window.setTimeout(tick, 400);
     return () => {
       io.disconnect();
+      near.disconnect();
+      clearTimeout(settle);
       sc.removeEventListener('scroll', on);
       cancelAnimationFrame(raf);
     };
@@ -1666,7 +1916,7 @@ export default function EighteenthApp() {
       case 'intro':
         return <Intro key={s} />;
       case 'interlude':
-        return <Interlude key={s} scroller={scroller} />;
+        return <Interlude key={s} />;
       case 'timeline':
         return <Timeline key={s} scroller={scroller} />;
       case 'event':
@@ -1707,6 +1957,7 @@ export default function EighteenthApp() {
       </div>
       {stage === 'open' && <Nav sections={sections} current={current} music={{ toggle: toggleMusic, setLevel: music.setLevel }} playing={music.playing} />}
       <Scatter scroller={scroller} on={stage === 'open'} />
+      <Guide scroller={scroller} active={stage === 'open'} wakeAfter={3300} />
       {stage === 'gate' && <Gate onOpen={openGate} onSkip={enter} />}
       {stage === 'loading' && <Loader onDone={loaded} />}
     </div>
