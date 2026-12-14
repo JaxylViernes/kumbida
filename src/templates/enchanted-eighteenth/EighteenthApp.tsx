@@ -13,13 +13,13 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent, ReactNode } from 'react';
-import { ArrowUp, BookOpen, ChevronLeft, ChevronRight, CalendarPlus, Check, Copy, Home, MapPin, Music2, Navigation, Pause, Play, Send, X } from 'lucide-react';
+import { ArrowUp, BookOpen, ChevronLeft, CalendarPlus, Check, Copy, Home, MapPin, Music2, Navigation, Pause, Play, Send, X } from 'lucide-react';
 import { downloadIcs, googleCalendarUrl, guest, invitation, mapsLink, two, useAmbientMusic, useCountdown, useFonts, useReveal } from '../../invitation/kit';
 import { getInvitationMeta } from '../../invitation/config/invitation';
 import { isLive } from '../../invitation/lib/backend';
 import { getDeviceReply, submitRsvp, validate, type StoredReply } from '../../invitation/lib/rsvp';
 import { myEntries, signGuestbook, validateEntry } from '../../invitation/lib/guestbook';
-import { Balloon, Butterfly, ButterflyOutline, Candle, CastleLine, Emph, Envelope, FAVICON, FIRST_ART, Flourish, Frame, GiftCard, Glass, Metamorphosis, Rose, Scene, Sky, TREE_TIPS, WishTree, Wreath, art } from './art';
+import { Balloon, Butterfly, ButterflyOutline, Candle, CastleLine, Emph, Envelope, FAVICON, FIRST_ART, Flourish, Frame, GiftCard, Glass, Metamorphosis, Rose, Scene, Sky, TREE_TIPS, VenueMap, WishTree, Wreath, art } from './art';
 import { chime, setSoundEnabled } from './sound';
 import { SINGULAR, TRADITION_VIEWS, guestSlot, no } from './traditions';
 import { DEFAULT_ORDER, SECTION_LABELS, enchantedEighteenthSample, type DebutConfig, type SectionId, type Tradition } from './sample';
@@ -168,66 +168,171 @@ function Loader({ onDone }: { onDone: () => void }) {
 
 // ── Act I · the sealed invitation ───────────────────────────────────────────
 
-function Gate({ onOpen, onSkip }: { onOpen: () => void; onSkip: () => void }) {
-  const [step, setStep] = useState<'closed' | 'opening'>('closed');
+/** Gold dust thrown out by the breaking seal: angle, distance, size, delay. */
+const DUST = Array.from({ length: 28 }, (_, i) => ({
+  a: (i * 137.5) % 360,
+  d: 70 + ((i * 53) % 150),
+  s: 3 + (i % 4) * 1.5,
+  t: (i % 5) * 0.03,
+}));
+
+/** The butterflies that escape when the envelope opens. */
+const ESCAPE: { tone: 'lavender' | 'blush' | 'gold' | 'blue' | 'pearl'; x: number; y: number; r: number; d: number; w: number }[] = [
+  { tone: 'gold', x: -34, y: -62, r: -18, d: 0, w: 46 },
+  { tone: 'lavender', x: 30, y: -70, r: 16, d: 0.12, w: 38 },
+  { tone: 'blush', x: -44, y: -38, r: -30, d: 0.25, w: 30 },
+  { tone: 'pearl', x: 42, y: -44, r: 26, d: 0.32, w: 34 },
+  { tone: 'blue', x: 8, y: -84, r: 4, d: 0.45, w: 26 },
+];
+
+/**
+ * The sealed envelope. Break the seal and gold dust bursts out, the flap
+ * folds back, butterflies escape, and the invitation itself rises out of the
+ * envelope and unfolds to fill the screen, to be read before going in.
+ */
+function Gate({ onBreak, onEnter }: { onBreak: () => void; onEnter: () => void }) {
+  const [step, setStep] = useState<'closed' | 'breaking' | 'revealed' | 'leaving'>('closed');
   const roles = useMemo(guestRoles, []);
-  const open = () => {
+  const timers = useRef<number[]>([]);
+  const enterBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => {
+    if (step === 'revealed') timers.current.push(window.setTimeout(() => enterBtn.current?.focus({ preventScroll: true }), 900));
+  }, [step]);
+  const w = invitation.wedding;
+  const v = invitation.details.ceremony;
+
+  const breakSeal = () => {
     if (step !== 'closed') return;
-    setStep('opening');
+    onBreak();
     chime('open');
-    setTimeout(onOpen, reduced() ? 100 : 2900);
+    if (reduced()) return setStep('revealed');
+    setStep('breaking');
+    timers.current.push(window.setTimeout(() => setStep('revealed'), 2700));
   };
+  const enter = () => {
+    if (step === 'leaving') return;
+    if (reduced()) return onEnter();
+    setStep('leaving');
+    timers.current.push(window.setTimeout(onEnter, 850));
+  };
+
   return (
     <div className={`ee-gate is-${step}`}>
       <Sky moon />
       <Scene className="ee-gate-scene" />
-      <div className="ee-gate-stage">
-        {guest.name ? (
-          <p className="ee-gate-dear">
-            For <span>{guest.name}</span>
-          </p>
-        ) : (
-          <p className="ee-kicker ee-gate-kicker">The Enchanted Eighteenth</p>
-        )}
-        <div className="ee-envelope">
-          <div className="ee-envelope-back" />
-          <div className="ee-envelope-card">
-            <span className="ee-envelope-card-rule" aria-hidden="true" />
-            <p className="ee-kicker">You are invited</p>
-            <p className="ee-script ee-envelope-name">{name()}</p>
-            <p className="ee-envelope-date">{invitation.wedding.short}</p>
-          </div>
-          <div className="ee-envelope-front">
-            <span className="ee-envelope-rule" aria-hidden="true" />
-            <p className="ee-envelope-to">{guest.name ? `${invitation.wording.envelopeFor} ${guest.name}` : `The debut of ${name()}`}</p>
-          </div>
-          <div className="ee-envelope-flap" />
-          <button className="ee-seal" onClick={open} aria-label={D.envelope.cta}>
-            <span className="ee-seal-wax">
-              <img src={art('wax-seal')} alt="" draggable={false} />
-              <img className="is-broken" src={art('wax-seal-broken')} alt="" draggable={false} />
-            </span>
-            <span className="ee-seal-shards" aria-hidden="true">
-              {Array.from({ length: 14 }, (_, i) => (
-                <i key={i} style={{ ['--a' as string]: `${i * 26}deg`, ['--d' as string]: `${40 + (i % 4) * 18}px` } as CSSProperties} />
+      <span className="ee-gate-glow" aria-hidden="true" />
+
+      <div className="ee-gate-stage" aria-hidden={step === 'revealed'}>
+        <header className="ee-gate-top">
+          <p className="ee-kicker">By royal invitation</p>
+          {guest.name ? (
+            <p className="ee-gate-for">
+              <span>Prepared for</span>
+              <b>{guest.name}</b>
+            </p>
+          ) : (
+            <p className="ee-gate-for">
+              <span>The Enchanted Eighteenth</span>
+            </p>
+          )}
+        </header>
+
+        <div className="ee-roy">
+          <div className="ee-roy-float">
+            <div className="ee-roy-back" />
+            <div className="ee-roy-card" aria-hidden="true">
+              <span className="ee-roy-card-rule" />
+              <p className="ee-kicker">You are invited</p>
+              <p className="ee-script">{name()}</p>
+              <p className="ee-roy-card-date">{w.short}</p>
+            </div>
+            <div className="ee-roy-pocket">
+              <p className="ee-roy-name">
+                <span className="ee-script">{name()}</span>
+                <small>is turning eighteen</small>
+              </p>
+            </div>
+            <div className="ee-roy-flap">
+              <span className="ee-roy-flap-in" />
+            </div>
+            <div className="ee-roy-escape" aria-hidden="true">
+              {ESCAPE.map((b, i) => (
+                <span
+                  key={i}
+                  style={{ ['--x' as string]: `${b.x}vw`, ['--y' as string]: `${b.y}vh`, ['--r' as string]: `${b.r}deg`, ['--d' as string]: `${b.d}s`, width: b.w } as CSSProperties}
+                >
+                  <Butterfly tone={b.tone} flap />
+                </span>
               ))}
-            </span>
-          </button>
-          <Butterfly tone="lavender" flap className="ee-gate-bf" />
+            </div>
+            <button className="ee-roy-seal" onClick={breakSeal} disabled={step !== 'closed'} aria-label={`${D.envelope.cta} and open the invitation`}>
+              <span className="ee-roy-ring" aria-hidden="true" />
+              <img className="is-whole" src={art('wax-seal')} alt="" draggable={false} />
+              <img className="is-left" src={art('wax-seal-broken')} alt="" draggable={false} />
+              <img className="is-right" src={art('wax-seal-broken')} alt="" draggable={false} />
+              <span className="ee-roy-dust" aria-hidden="true">
+                {DUST.map((p, i) => (
+                  <i
+                    key={i}
+                    style={{ ['--a' as string]: `${p.a}deg`, ['--d' as string]: `${p.d}px`, ['--s' as string]: `${p.s}px`, ['--t' as string]: `${p.t}s` } as CSSProperties}
+                  />
+                ))}
+              </span>
+            </button>
+          </div>
+          <span className="ee-roy-shadow" aria-hidden="true" />
         </div>
-        <p className="ee-gate-line">{D.envelope.line}</p>
-        {roles.length > 0 && (
-          <p className="ee-gate-special">
-            {D.envelope.special} <span>{roles.join(' · ')}</span>
-          </p>
-        )}
-        <button className="ee-btn is-gold ee-gate-cta" onClick={open} disabled={step !== 'closed'}>
-          {D.envelope.cta}
-        </button>
+
+        <div className="ee-gate-foot">
+          <p className="ee-gate-line">{D.envelope.line}</p>
+          <button className="ee-btn is-gold ee-gate-cta" onClick={breakSeal} disabled={step !== 'closed'}>
+            {D.envelope.cta}
+          </button>
+          <p className="ee-gate-hint">or press the wax seal</p>
+        </div>
       </div>
-      <button className="ee-skip" onClick={onSkip}>
-        {D.envelope.skip}
-      </button>
+
+      {/* the invitation, unfolded */}
+      <div className="ee-reveal" role="dialog" aria-modal="true" aria-hidden={step !== 'revealed' && step !== 'leaving'} aria-labelledby="ee-reveal-name">
+        <article className="ee-reveal-card">
+          <img className="ee-reveal-flora is-tl" src={art('floral-corner')} alt="" draggable={false} />
+          <img className="ee-reveal-flora is-br" src={art('floral-corner')} alt="" draggable={false} />
+          <span className="ee-reveal-rule" aria-hidden="true" />
+          <Butterfly tone="gold" className="ee-reveal-crest" />
+          <p className="ee-reveal-together">{invitation.wording.together}</p>
+          <h1 id="ee-reveal-name" className="ee-reveal-name">
+            <span className="ee-script">{name()}</span>
+            {fullName() !== name() && <small>{fullName()}</small>}
+          </h1>
+          <p className="ee-reveal-invite">{invitation.wording.invite}</p>
+          <div className="ee-reveal-date" aria-label={`${w.weekday}, ${w.month} ${w.day}, ${w.year}`}>
+            <span>{w.weekday}</span>
+            <b>{w.day}</b>
+            <span>
+              {w.month} {w.year}
+            </span>
+          </div>
+          <p className="ee-reveal-time">{w.timeWords}</p>
+          <p className="ee-reveal-venue">{v.name}</p>
+          {v.address[0] && <p className="ee-reveal-addr">{v.address.join(', ')}</p>}
+          {(guest.name || roles.length > 0) && (
+            <p className="ee-reveal-you">
+              {guest.name && <span>Reserved for {guest.name}</span>}
+              {roles.length > 0 && <b>{roles.join(' · ')}</b>}
+            </p>
+          )}
+          <button ref={enterBtn} className="ee-btn is-gold ee-reveal-go" onClick={enter} tabIndex={step === 'revealed' ? 0 : -1}>
+            Enter her fairytale
+          </button>
+        </article>
+      </div>
+
+      {step === 'closed' && (
+        <button className="ee-skip" onClick={onEnter}>
+          {D.envelope.skip}
+        </button>
+      )}
     </div>
   );
 }
@@ -417,35 +522,40 @@ function Interlude() {
 
 // ── Act II · the metamorphosis ──────────────────────────────────────────────
 
-function Timeline() {
+function Timeline({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
   const tl = D.timeline;
-  const track = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const flyer = useRef<HTMLDivElement>(null);
   const [geo, setGeo] = useState<{ d: string; w: number; h: number }>({ d: '', w: 1, h: 1 });
-  const [at, setAt] = useState(0);
 
-  // a flowing flight path through every medallion, across the row
+  // a flowing flight path down through every medallion
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
     const measure = () => {
-      const r = el.getBoundingClientRect();
-      const pts = [...el.querySelectorAll<HTMLElement>('.ee-ms-dot')].map((d) => {
-        const b = d.getBoundingClientRect();
-        return [b.left + b.width / 2 - r.left, b.top + b.height / 2 - r.top] as const;
-      });
+      // offsets, not client rects, so the reveal transforms don't bend the path
+      const at = (d: HTMLElement) => {
+        let x = d.offsetWidth / 2;
+        let y = d.offsetHeight / 2;
+        for (let n: HTMLElement | null = d; n && n !== el; n = n.offsetParent as HTMLElement | null) {
+          x += n.offsetLeft;
+          y += n.offsetTop;
+        }
+        return [x, y] as const;
+      };
+      const r = { width: el.offsetWidth, height: el.offsetHeight };
+      const pts = [...el.querySelectorAll<HTMLElement>('.ee-ms-dot')].map(at);
       if (pts.length < 2) return;
       let d = `M ${pts[0][0]} ${pts[0][1]}`;
       for (let i = 1; i < pts.length; i++) {
         const [x0, y0] = pts[i - 1];
         const [x1, y1] = pts[i];
-        const k = (x1 - x0) * 0.4;
-        const sway = (i % 2 ? -1 : 1) * 26;
-        d += ` C ${x0 + k} ${y0 + sway}, ${x1 - k} ${y1 + sway}, ${x1} ${y1}`;
+        const k = (y1 - y0) * 0.42;
+        const sway = (i % 2 ? 1 : -1) * Math.min(34, r.width * 0.06);
+        d += ` C ${x0 + sway} ${y0 + k}, ${x1 + sway} ${y1 - k}, ${x1} ${y1}`;
       }
-      setGeo({ d, w: el.scrollWidth, h: r.height });
+      setGeo({ d, w: r.width, h: r.height });
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -453,32 +563,28 @@ function Timeline() {
     return () => ro.disconnect();
   }, []);
 
-  // the little butterfly follows the path as the guest swipes through her years
+  // the line draws itself and a butterfly rides it as the guest reads down
   useEffect(() => {
-    const sc = track.current;
+    const sc = scroller.current;
+    const el = box.current;
     const path = pathRef.current;
-    if (!sc || !path || !geo.d) return;
+    if (!sc || !el || !path || !geo.d) return;
     const len = path.getTotalLength();
     path.style.strokeDasharray = `${len}`;
+    const items = [...el.querySelectorAll<HTMLElement>('.ee-ms')];
     let raf = 0;
     const tick = () => {
       raf = 0;
-      const max = sc.scrollWidth - sc.clientWidth;
-      const p = max > 0 ? Math.max(0, Math.min(1, sc.scrollLeft / max)) : 1;
-      const centre = sc.scrollLeft + sc.clientWidth / 2;
-      let cur = 0;
-      sc.querySelectorAll<HTMLElement>('.ee-ms').forEach((m, i) => {
-        const reached = m.offsetLeft < centre;
-        m.classList.toggle('is-reached', reached);
-        if (reached) cur = i;
-      });
-      setAt(cur);
-      const target = Math.min(len, len * (0.04 + p * 0.96));
+      const r = el.getBoundingClientRect();
+      const eye = window.innerHeight * 0.55;
+      const p = Math.max(0, Math.min(1, (eye - r.top) / Math.max(1, r.height)));
+      items.forEach((m) => m.classList.toggle('is-reached', m.getBoundingClientRect().top < eye));
+      const target = Math.max(0.001, len * p);
       path.style.strokeDashoffset = `${len - target}`;
       const pt = path.getPointAtLength(target);
       const ahead = path.getPointAtLength(Math.min(len, target + 4));
-      const ang = (Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180) / Math.PI;
-      if (flyer.current) flyer.current.style.transform = `translate(${pt.x}px, ${pt.y}px) rotate(${ang * 0.3}deg)`;
+      const ang = (Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180) / Math.PI - 90;
+      if (flyer.current) flyer.current.style.transform = `translate(${pt.x}px, ${pt.y}px) rotate(${ang * 0.35}deg)`;
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(tick);
@@ -489,65 +595,47 @@ function Timeline() {
       sc.removeEventListener('scroll', on);
       cancelAnimationFrame(raf);
     };
-  }, [geo]);
+  }, [geo, scroller]);
 
-  const go = (dir: number) => {
-    const sc = track.current;
-    const card = sc?.querySelector<HTMLElement>('.ee-ms');
-    sc?.scrollBy({ left: dir * ((card?.offsetWidth ?? 280) + 18), behavior: reduced() ? 'auto' : 'smooth' });
-  };
   const n = tl.milestones.length;
   return (
     <section id="ee-timeline" className="ee-sec ee-timeline" data-chapter={SECTION_LABELS.timeline} data-tone="lavender">
       <Sky />
       <Chapter kicker="Her Metamorphosis" title={tl.title} sub={tl.subtitle} />
-      <div className="ee-tl-track" ref={track} tabIndex={0} aria-label="Her years — swipe to read on">
-        <div className="ee-tl" ref={box}>
-          <svg className="ee-tl-path" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden="true">
-            <path d={geo.d} className="ee-tl-ghost" />
-            <path ref={pathRef} d={geo.d} className="ee-tl-line" />
-          </svg>
-          <div className="ee-tl-flyer" ref={flyer} aria-hidden="true">
-            <Butterfly tone="gold" flap />
-          </div>
-          <ol className="ee-ms-list">
-            {tl.milestones.map((m, i) => (
-              <li key={i} className="ee-ms">
-                <div className="ee-ms-medal" aria-hidden="true">
-                  <Metamorphosis i={i} count={n} />
-                  <span className="ee-ms-dot" />
-                </div>
-                <div className="ee-ms-text">
-                  <p className="ee-ms-age">{m.age}</p>
-                  <h3 className="ee-ms-title">{m.title}</h3>
-                  <p className="ee-ms-body">{m.text}</p>
-                  {m.quote && <p className="ee-ms-quote">“{m.quote}”</p>}
-                  {m.family && <p className="ee-ms-family">{m.family}</p>}
-                </div>
-              </li>
-            ))}
-            <li className="ee-ms is-finale">
-              <div className="ee-ms-medal is-open" aria-hidden="true">
-                <Butterfly tone="gold" flap className="ee-tl-big" />
+      <div className="ee-tl" ref={box}>
+        <svg className="ee-tl-path" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden="true">
+          <path d={geo.d} className="ee-tl-ghost" />
+          <path ref={pathRef} d={geo.d} className="ee-tl-line" />
+        </svg>
+        <div className="ee-tl-flyer" ref={flyer} aria-hidden="true">
+          <Butterfly tone="gold" flap />
+        </div>
+        <ol className="ee-ms-list">
+          {tl.milestones.map((m, i) => (
+            <li key={i} className={`ee-ms ${i % 2 ? 'is-b' : 'is-a'}`} data-reveal>
+              <div className="ee-ms-medal" aria-hidden="true">
+                <Metamorphosis i={i} count={n} />
                 <span className="ee-ms-dot" />
               </div>
               <div className="ee-ms-text">
-                <p className="ee-tl-fly">{tl.finale}</p>
+                <p className="ee-ms-age">{m.age}</p>
+                <h3 className="ee-ms-title">{m.title}</h3>
+                <p className="ee-ms-body">{m.text}</p>
+                {m.quote && <p className="ee-ms-quote">“{m.quote}”</p>}
+                {m.family && <p className="ee-ms-family">{m.family}</p>}
               </div>
             </li>
-          </ol>
-        </div>
-      </div>
-      <div className="ee-tl-nav">
-        <button onClick={() => go(-1)} aria-label="Earlier" disabled={at === 0}>
-          <ChevronLeft size={18} />
-        </button>
-        <span className="ee-tl-count" aria-live="polite">
-          {at + 1} <i>/</i> {n + 1}
-        </span>
-        <button onClick={() => go(1)} aria-label="Later" disabled={at >= n}>
-          <ChevronRight size={18} />
-        </button>
+          ))}
+          <li className="ee-ms is-finale" data-reveal>
+            <div className="ee-ms-medal is-open" aria-hidden="true">
+              <Butterfly tone="gold" flap className="ee-tl-big" />
+              <span className="ee-ms-dot" />
+            </div>
+            <div className="ee-ms-text">
+              <p className="ee-tl-fly">{tl.finale}</p>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
   );
@@ -810,11 +898,13 @@ function Film() {
 
 function Venue() {
   const v = invitation.details.ceremony;
+  const w = invitation.wedding;
   const x = D.venue;
   const [more, setMore] = useState(false);
   const [map, setMap] = useState(false);
   const [copied, setCopied] = useState(false);
   const address = [v.name, ...v.address].filter(Boolean).join(', ');
+  const region = v.address.filter(Boolean).join(' · ');
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(address);
@@ -833,61 +923,73 @@ function Venue() {
       ['Contact', x.contact],
     ] as const
   ).filter(([, t]) => t);
+  const hall = x.hall && x.hall !== v.name ? x.hall : '';
   return (
     <section id="ee-venue" className="ee-sec ee-venue" data-chapter={SECTION_LABELS.venue} data-tone="lavender">
       <Sky />
-      <div className="ee-page is-venue" data-reveal>
-        <Frame>
-          <CastleLine className="ee-venue-art" />
-          <Chapter kicker="Act IV · The Celebration" title={invitation.details.heading || 'Where the Magic Happens'} />
-          {(x.hall || v.label) && <p className="ee-kicker ee-venue-hall">{x.hall || v.label}</p>}
-          <h3 className="ee-venue-name">{v.name}</h3>
-          <p className="ee-venue-addr">{v.address.join(', ')}</p>
-          <div className="ee-actions is-center">
-            <a className="ee-btn is-ink" href={mapsLink(v)} target="_blank" rel="noreferrer">
-              <MapPin size={14} /> Open in Maps
-            </a>
-            <a className="ee-btn" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer">
-              <Navigation size={14} /> Directions
-            </a>
-            <button className="ee-btn" onClick={copy}>
-              {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy address'}
-            </button>
-          </div>
+      <Chapter kicker="The Celebration" title={invitation.details.heading || 'Where the Magic Happens'} sub="Follow the golden road to the ball" />
+      <div className="ee-vcard" data-reveal>
+        <img className="ee-vcard-flora" src={art('floral-corner')} alt="" draggable={false} />
+        <span className="ee-vcard-rule" aria-hidden="true" />
+        <VenueMap place={v.name} region={region} still={reduced()} />
+      </div>
+      <div className="ee-vinfo" data-reveal>
+        {hall && <p className="ee-kicker">{hall}</p>}
+        <h3 className="ee-vinfo-name">{v.name}</h3>
+        {region && <p className="ee-vinfo-addr">{v.address.join(', ')}</p>}
+        <p className="ee-vinfo-when">
+          <span>{w.weekday}</span>
+          <i aria-hidden="true" />
+          <span>
+            {w.month} {w.day}, {w.year}
+          </span>
+          <i aria-hidden="true" />
+          <span>{clock()}</span>
+        </p>
+        <div className="ee-actions is-center">
+          <a className="ee-btn is-gold" href={mapsLink(v)} target="_blank" rel="noreferrer">
+            <MapPin size={14} /> Open in Maps
+          </a>
+          <a className="ee-btn" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer">
+            <Navigation size={14} /> Directions
+          </a>
+          <button className="ee-btn" onClick={copy}>
+            {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy address'}
+          </button>
+        </div>
+        <div className="ee-vinfo-links">
           {(extras.length > 0 || x.website) && (
             <button className="ee-link" onClick={() => setMore((m) => !m)} aria-expanded={more}>
               {more ? 'Fewer details' : 'Venue details'}
             </button>
           )}
-          {more && (
-            <dl className="ee-venue-more">
-              {extras.map(([k, t]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{t}</dd>
-                </div>
-              ))}
-              {x.website && (
-                <div>
-                  <dt>Website</dt>
-                  <dd>
-                    <a href={x.website} target="_blank" rel="noreferrer">
-                      {x.website.replace(/^https?:\/\//, '')}
-                    </a>
-                  </dd>
-                </div>
-              )}
-            </dl>
+          {x.map && !map && (
+            <button className="ee-link" onClick={() => setMap(true)}>
+              Show the real map
+            </button>
           )}
-          {x.map &&
-            (map ? (
-              <iframe className="ee-map" title={`Map of ${v.name}`} loading="lazy" src={`https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`} />
-            ) : (
-              <button className="ee-link" onClick={() => setMap(true)}>
-                Show the map
-              </button>
+        </div>
+        {more && (
+          <dl className="ee-venue-more">
+            {extras.map(([k, t]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{t}</dd>
+              </div>
             ))}
-        </Frame>
+            {x.website && (
+              <div>
+                <dt>Website</dt>
+                <dd>
+                  <a href={x.website} target="_blank" rel="noreferrer">
+                    {x.website.replace(/^https?:\/\//, '')}
+                  </a>
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
+        {x.map && map && <iframe className="ee-map" title={`Map of ${v.name}`} loading="lazy" src={`https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`} />}
       </div>
     </section>
   );
@@ -1673,7 +1775,7 @@ export default function EighteenthApp() {
     setStage('open');
     setTimeout(() => setEntering(false), 2400);
   }, []);
-  const openGate = () => {
+  const breakSeal = () => {
     // the seal tap is a user gesture, so music may start here if wanted
     let pref: string | null = null;
     try {
@@ -1682,7 +1784,6 @@ export default function EighteenthApp() {
       /* ignore */
     }
     if (pref === 'on' || (pref === null && invitation.music.startOnOpen)) music.play();
-    enter();
   };
   const toggleMusic = () => {
     try {
@@ -1733,7 +1834,7 @@ export default function EighteenthApp() {
       case 'interlude':
         return <Interlude key={s} />;
       case 'timeline':
-        return <Timeline key={s} />;
+        return <Timeline key={s} scroller={scroller} />;
       case 'event':
         return <EventCard key={s} />;
       case 'treasures':
@@ -1774,7 +1875,7 @@ export default function EighteenthApp() {
           <Companion scroller={scroller} current={current} />
         </>
       )}
-      {stage === 'gate' && <Gate onOpen={openGate} onSkip={enter} />}
+      {stage === 'gate' && <Gate onBreak={breakSeal} onEnter={enter} />}
       {stage === 'loading' && <Loader onDone={loaded} />}
     </div>
   );

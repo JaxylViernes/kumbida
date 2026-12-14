@@ -9,8 +9,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, List, X } from 'lucide-react';
-import { guest } from '../../invitation/kit';
+import { List, X } from 'lucide-react';
+import { guest, invitation } from '../../invitation/kit';
 import { Balloon, Butterfly, Candle, Emph, Envelope, Flourish, GiftCard, Glass, Petal, Rose, RoseLine, Sky } from './art';
 import { chime } from './sound';
 import type { Participant, Tradition } from './sample';
@@ -220,7 +220,7 @@ function Spotlight({ t, p, i, onMore, children }: { t: Tradition; p: Participant
           </button>
         </div>
       ) : (
-        <p className="ee-spot-hint">Choose one to reveal who it belongs to.</p>
+        <p className="ee-spot-hint">Tap any name to read their message.</p>
       )}
     </div>
   );
@@ -284,66 +284,59 @@ function YouBadge({ t }: { t: Tradition }) {
   );
 }
 
-// ── I. Roses — editorial portrait carousel ──────────────────────────────────
+// ── I. Roses — her dance card ───────────────────────────────────────────────
 
-/** A swipeable row of cards with arrows and a "view all" grid. */
-function Carousel({ label, count, children }: { label: string; count: number; children: ReactNode }) {
-  const track = useRef<HTMLDivElement>(null);
-  const [all, setAll] = useState(false);
-  const scroll = (dir: number) => {
-    const el = track.current;
-    if (!el) return;
-    const card = el.querySelector<HTMLElement>('.ee-rcard');
-    el.scrollBy({ left: dir * ((card?.offsetWidth ?? 200) + 16) * 2, behavior: 'smooth' });
-  };
-  return (
-    <>
-      <div ref={track} className={`ee-rtrack ${all ? 'is-all' : ''}`} role="list" aria-label={label}>
-        {children}
-      </div>
-      <div className="ee-rose-nav">
-        {!all && (
-          <button onClick={() => scroll(-1)} aria-label={`Previous ${label}`}>
-            <ChevronLeft size={18} />
-          </button>
-        )}
-        <button className="ee-link" onClick={() => setAll((v) => !v)} aria-expanded={all}>
-          {all ? 'Show as a row' : `View all ${count}`}
-        </button>
-        {!all && (
-          <button onClick={() => scroll(1)} aria-label={`Next ${label}`}>
-            <ChevronRight size={18} />
-          </button>
-        )}
-      </div>
-    </>
-  );
+/** Columns that fit the screen: phones get three across, wider screens six. */
+function useCols(narrow: number, wide: number) {
+  const q = '(min-width: 720px)';
+  const [c, setC] = useState(() => (typeof window !== 'undefined' && window.matchMedia(q).matches ? wide : narrow));
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setC(m.matches ? wide : narrow);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, [narrow, wide]);
+  return c;
 }
 
 export function Roses({ t }: { t: Tradition }) {
   const people = useMemo(() => visiblePeople(t), [t]);
   const d = useDialog();
   const me = guestSlot(t);
+  const her = invitation.couple.one.first || 'the debutante';
   return (
     <Shell t={t} count={people.length} art={<Rose />}>
-      <Carousel label="roses" count={people.length}>
-        {people.map((p, i) => (
-          <button
-            key={p.id}
-            role="listitem"
-            className={`ee-rcard ${p.featured ? 'is-featured' : ''} ${i === me ? 'is-you' : ''}`}
-            onClick={() => d.show(i)}
-            style={{ ['--k' as string]: i } as CSSProperties}
-          >
-            <Portrait p={p} i={i} motif={<RoseLine className="ee-pp-rose" />} />
-            <span className="ee-rcard-no">No. {no(i)}</span>
-            <span className="ee-rcard-name">
-              <Petal /> {p.name}
-            </span>
-            {p.relation && <span className="ee-rcard-rel">{p.relation}</span>}
-          </button>
-        ))}
-      </Carousel>
+      <div className="ee-dance" data-reveal>
+        <span className="ee-dance-rule" aria-hidden="true" />
+        <header className="ee-dance-head">
+          <RoseLine className="ee-dance-rose" />
+          <p className="ee-dance-kicker">The dance card of</p>
+          <p className="ee-dance-her">{her}</p>
+          <p className="ee-dance-sub">
+            {people.length} {people.length === 1 ? 'dance' : 'dances'} · {people.length} {people.length === 1 ? 'rose' : 'roses'}
+          </p>
+        </header>
+        <ol className="ee-dance-list" aria-label={t.title}>
+          {people.map((p, i) => (
+            <li key={p.id} style={{ ['--k' as string]: i } as CSSProperties}>
+              <button className={`ee-dance-row ${p.featured ? 'is-featured' : ''} ${i === me ? 'is-you' : ''}`} onClick={() => d.show(i)}>
+                <span className="ee-dance-no">{no(i)}</span>
+                <span className="ee-dance-who">
+                  <span className="ee-dance-name">{p.name}</span>
+                  {(p.relation || p.song) && (
+                    <span className="ee-dance-rel">
+                      {p.relation}
+                      {p.relation && p.song && ' · '}
+                      {p.song && <>♪ {p.song}</>}
+                    </span>
+                  )}
+                </span>
+                {i === me ? <span className="ee-dance-you">You</span> : <Petal />}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
       {d.open !== null && <PersonDialog t={t} p={people[d.open]} i={d.open} onClose={d.close} />}
     </Shell>
   );
@@ -357,15 +350,15 @@ export function WhiteRoses({ t }: { t: Tradition }) {
   const me = guestSlot(t);
   return (
     <Shell t={t} count={people.length} art={<Rose white />}>
-      <Carousel label="white roses" count={people.length}>
+      <div className="ee-arches" role="list" aria-label={t.title}>
         {people.map((p, i) => (
-          <button key={p.id} role="listitem" className={`ee-arch ee-rcard ${i === me ? 'is-you' : ''}`} onClick={() => d.show(i)}>
+          <button key={p.id} role="listitem" className={`ee-arch ${i === me ? 'is-you' : ''}`} onClick={() => d.show(i)} style={{ ['--k' as string]: i % 6 } as CSSProperties} data-reveal>
             <Portrait p={p} i={i} />
             <span className="ee-arch-name">{p.name}</span>
             {p.relation && <span className="ee-arch-rel">{p.relation}</span>}
           </button>
         ))}
-      </Carousel>
+      </div>
       {d.open !== null && <PersonDialog t={t} p={people[d.open]} i={d.open} onClose={d.close} />}
     </Shell>
   );
@@ -373,17 +366,16 @@ export function WhiteRoses({ t }: { t: Tradition }) {
 
 // ── III. Candles — a constellation of wishes ────────────────────────────────
 
-/** Gentle constellation positions (percent) for n candles. */
-function constellation(n: number): [number, number][] {
-  const cols = Math.min(6, Math.max(3, Math.ceil(n / 3)));
-  const rows = Math.ceil(n / cols);
+/** Constellation positions (percent of the sky) for n candles in rows of `cols`. */
+function constellation(n: number, cols: number): [number, number][] {
+  const rows = Math.max(1, Math.ceil(n / cols));
   return Array.from({ length: n }, (_, i) => {
     const r = Math.floor(i / cols);
     const c = i % cols;
     const inRow = Math.min(cols, n - r * cols);
-    const x = 8 + ((c + 0.5) / inRow) * 84 + (r % 2 ? 3 : -3);
-    const y = 6 + (r / Math.max(1, rows - 1 || 1)) * 52 + Math.sin(c * 1.7 + r) * 4;
-    return [x, rows === 1 ? 40 : y];
+    const x = ((c + 0.5) / inRow) * 100;
+    const y = (r / rows) * 100 + Math.sin(c * 1.7 + r) * (12 / rows);
+    return [x, Math.max(0, y)];
   });
 }
 
@@ -391,7 +383,9 @@ const LIT_KEY = 'ee-candles-lit';
 
 export function Candles({ t }: { t: Tradition }) {
   const people = useMemo(() => visiblePeople(t), [t]);
-  const pos = useMemo(() => constellation(people.length), [people.length]);
+  const cols = useCols(3, 6);
+  const pos = useMemo(() => constellation(people.length, cols), [people.length, cols]);
+  const rows = Math.ceil(people.length / cols);
   const [lit, setLit] = useState<Set<number>>(() => {
     try {
       return new Set(JSON.parse(sessionStorage.getItem(LIT_KEY) || '[]') as number[]);
@@ -429,7 +423,7 @@ export function Candles({ t }: { t: Tradition }) {
 
   return (
     <Shell t={t} count={people.length} art={<Candle lit height={0.9} />}>
-      <div className="ee-csky" role="group" aria-label={`${t.title} — tap a candle to light it`}>
+      <div className="ee-csky" role="group" aria-label={`${t.title} — tap a candle to light it`} style={{ ['--rows' as string]: rows, ['--cols' as string]: cols } as CSSProperties}>
         {stars.map((s) => (
           <span key={s.id} className="ee-rising-star" style={{ left: `${s.x}%` }} aria-hidden="true" />
         ))}
@@ -437,7 +431,8 @@ export function Candles({ t }: { t: Tradition }) {
           {litList.slice(1).map((i, k) => {
             const a = pos[litList[k]];
             const b = pos[i];
-            return <line key={i} x1={a[0]} y1={a[1] + 6} x2={b[0]} y2={b[1] + 6} />;
+            const dy = 40 / rows;
+            return <line key={i} x1={a[0]} y1={a[1] + dy} x2={b[0]} y2={b[1] + dy} />;
           })}
         </svg>
         {people.map((p, i) => (
@@ -450,7 +445,7 @@ export function Candles({ t }: { t: Tradition }) {
             aria-label={`Candle ${i + 1}: ${p.name}`}
           >
             <Candle lit={lit.has(i)} height={0.7 + ((i * 7) % 4) * 0.1} />
-            <span className="ee-cand-name">{p.name.split(' ')[0]}</span>
+            <span className="ee-cand-name">{p.name}</span>
           </button>
         ))}
       </div>
@@ -500,6 +495,7 @@ export function Balloons({ t }: { t: Tradition }) {
           >
             <Balloon hue={i} />
             {sel === i && <Butterfly tone="blush" flap className="ee-bal-bf" />}
+            <span className="ee-bal-tag">{p.name}</span>
           </button>
         ))}
       </div>
@@ -654,6 +650,7 @@ export function Toasts({ t }: { t: Tradition }) {
           >
             <Glass />
             <span className="ee-glass-no">{no(i)}</span>
+            <span className="ee-glass-name">{p.name}</span>
           </button>
         ))}
       </div>

@@ -1,0 +1,26 @@
+{
+  "$comment": "Link previews. Each entry becomes a real page at <site>/<path>/ with its own title, description and picture, so Messenger, Viber and Facebook show a card instead of a bare link. Images are paths inside public/. Run automatically after every build (scripts/share-pages.mjs).",
+  "site": {
+    "title": "Kumbida · Digital invitations",
+    "description": "Beautiful digital invitations for weddings and debuts, with RSVPs, wishes and maps.",
+    "image": "previews/enchanted-eighteenth-envelope.jpg"
+  },
+  "pages": [
+    {
+      "path": "i/generose",
+      "title": "Generose’s Enchanted Eighteenth",
+      "description": "You are invited · Monday, January 4, 2027 · 5:00 PM · The Avenue Event Center, Lelemaan, Manaoag, Pangasinan",
+      "image": "share/generose.jpg",
+      "width": 1200,
+      "height": 630
+    },
+    { "path": "demo/enchanted-garden", "title": "Enchanted Garden · a Kumbida invitation", "description": "Open the envelope and step into the garden.", "image": "previews/enchanted-garden-envelope.jpg" },
+    { "path": "demo/capiz", "title": "Capiz · a Kumbida invitation", "description": "Open the envelope and step inside.", "image": "previews/capiz-envelope.jpg" },
+    { "path": "demo/starlight", "title": "Starlight · a Kumbida invitation", "description": "Open the envelope and step inside.", "image": "previews/starlight-envelope.jpg" },
+    { "path": "demo/the-edit", "title": "The Edit · a Kumbida invitation", "description": "Open the envelope and step inside.", "image": "previews/the-edit-envelope.jpg" },
+    { "path": "demo/patisserie", "title": "Patisserie · a Kumbida invitation", "description": "Open the envelope and step inside.", "image": "previews/patisserie-envelope.jpg" },
+    { "path": "demo/lumiere", "title": "Lumière · a Kumbida invitation", "description": "Open the envelope and step inside.", "image": "previews/lumiere-envelope.jpg" },
+    { "path": "demo/enchanted-eighteenth", "title": "The Enchanted Eighteenth · a Kumbida debut invitation", "description": "Break the wax seal and open a fairytale.", "image": "previews/enchanted-eighteenth-envelope.jpg" },
+    { "path": "demo/metamorphosis", "title": "Metamorphosis · a Kumbida debut invitation", "description": "A modern debut told as a butterfly’s becoming.", "image": "previews/metamorphosis-envelope.jpg" }
+  ]
+}

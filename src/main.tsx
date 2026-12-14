@@ -46,6 +46,7 @@ async function startLive(slug: string) {
     import('./invitation/boot'), // downloads while the database answers
   ]);
   let inv: PublicInvitation | null = null;
+  let failed = false;
   try {
     inv = await rpc<PublicInvitation | null>('get_invitation', {
       p_slug: slug,
@@ -54,8 +55,16 @@ async function startLive(slug: string) {
     });
   } catch (e) {
     console.error('[invitation]', e);
-    return showMissing('Oh no…', 'We couldn’t open this invitation. Please check your connection and try again.');
+    failed = true;
   }
+  if (!inv) {
+    // an invitation the team prepared ahead of the database (see src/invitations/clients.ts)
+    const { CLIENTS } = await import('./invitations/clients');
+    const client = CLIENTS[slug.toLowerCase()];
+    const t = client && findTemplate(client.template);
+    if (client && t) return bootInvitation(root, deepMerge(t.sample, client.config), null, t.layout);
+  }
+  if (failed) return showMissing('Oh no…', 'We couldn’t open this invitation. Please check your connection and try again.');
   const template = inv && findTemplate(inv.template_slug);
   if (!inv || !template) {
     return showMissing('Kumbida', 'This invitation isn’t available yet. Please check the link with the couple.');

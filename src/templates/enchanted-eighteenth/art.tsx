@@ -429,3 +429,82 @@ export function WishTree({ lit }: { lit: number }) {
 export const FAVICON = `data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100"><rect width="120" height="100" rx="22" fill="#1B1530"/><g fill="#CDBDEC" stroke="#D4B886" stroke-width="1.5"><path d="${UPPER}"/><path d="${LOWER}"/><g transform="translate(120 0) scale(-1 1)"><path d="${UPPER}"/><path d="${LOWER}"/></g></g><ellipse cx="60" cy="52" rx="2" ry="13" fill="#D4B886"/></svg>`,
 )}`;
+
+// ── The way to the ball: a hand-drawn map to the venue ──────────────────────
+
+/** The road from "you" to the venue (viewBox 0 0 360 250). */
+const ROAD = 'M34 226 C 78 222, 92 192, 128 186 S 196 190, 206 160 S 196 112, 236 104 S 270 84, 284 70';
+const TREES: [number, number, number][] = [
+  [62, 160, 1], [76, 168, 0.8], [50, 176, 0.9], [300, 170, 1], [316, 180, 0.8], [288, 188, 0.85], [150, 222, 0.9], [168, 228, 0.75],
+  [104, 104, 0.8], [118, 96, 1], [132, 108, 0.75], [246, 200, 0.9], [338, 160, 0.8], [176, 60, 0.85], [192, 52, 0.7],
+];
+
+/**
+ * A fairytale map: hills, a river, little woods, a compass rose and a gold
+ * road that draws itself from the guest to the venue, with a butterfly
+ * flying the way. Decorative only: the real map is one tap away.
+ */
+export function VenueMap({ place, region, still = false }: { place: string; region: string; still?: boolean }) {
+  return (
+    <svg className="ee-vmap" viewBox="0 0 360 250" role="img" aria-label={`An illustrated map to ${place}`}>
+      <defs>
+        <radialGradient id="ee-vm-glow">
+          <stop offset="0" stopColor="#fff3cf" stopOpacity="0.95" />
+          <stop offset="1" stopColor="#f0d58e" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {/* hills */}
+      <path className="ee-vm-hill" d="M0 150 C 40 120, 90 126, 130 146 S 210 150, 250 128 S 330 118, 360 132 V 250 H 0 Z" />
+      <path className="ee-vm-hill is-near" d="M0 196 C 50 178, 110 186, 160 204 S 270 196, 360 178 V 250 H 0 Z" />
+      {/* river */}
+      <path className="ee-vm-river" d="M-4 110 C 40 116, 60 90, 98 92 S 150 128, 200 130 S 262 136, 300 138 S 342 128, 364 124" />
+      <path className="ee-vm-river is-glint" d="M-4 110 C 40 116, 60 90, 98 92 S 150 128, 200 130 S 262 136, 300 138 S 342 128, 364 124" />
+      {/* a little bridge where the road crosses the river */}
+      <path className="ee-vm-bridge" d="M200 132 q 8 -8 16 0 M198 128 h 20" />
+      {/* woods */}
+      {TREES.map(([x, y, s], i) => (
+        <g key={i} className="ee-vm-tree" transform={`translate(${x} ${y}) scale(${s})`}>
+          <path d="M0 -16 C 7 -10, 9 -2, 0 0 C -9 -2, -7 -10, 0 -16 Z" />
+          <path d="M0 0 V 5" />
+        </g>
+      ))}
+      {/* compass rose */}
+      <g className="ee-vm-compass" transform="translate(40 44)">
+        <circle r="17" />
+        <circle r="12.5" className="is-inner" />
+        <path d="M0 -24 L 3.5 -3.5 L 0 0 L -3.5 -3.5 Z" className="is-n" />
+        <path d="M0 24 L 3.5 3.5 L 0 0 L -3.5 3.5 Z" />
+        <path d="M-24 0 L -3.5 -3.5 L 0 0 L -3.5 3.5 Z" />
+        <path d="M24 0 L 3.5 -3.5 L 0 0 L 3.5 3.5 Z" />
+        <text y="-28">N</text>
+      </g>
+      {/* the road */}
+      <path className="ee-vm-road-bed" d={ROAD} />
+      <path className="ee-vm-road" d={ROAD} pathLength={1} />
+      {/* where the guest begins */}
+      <g className="ee-vm-start" transform="translate(34 226)">
+        <circle r="4.5" />
+        <text x="10" y="4">you are here</text>
+      </g>
+      {/* the venue: a little pavilion under a glow */}
+      <g className="ee-vm-venue" transform="translate(300 52)">
+        <circle r="34" fill="url(#ee-vm-glow)" className="ee-vm-halo" />
+        <path className="ee-vm-hall" d="M-17 14 V -1 M17 14 V -1 M-9 14 V 1 M9 14 V 1 M-21 14 H 21 M-20 -1 H 20 L 0 -15 Z M0 -15 V -22 M0 -22 l 6 2 l -6 2" />
+        <path className="ee-vm-door" d="M-3.5 14 V 7 a 3.5 3.5 0 0 1 7 0 V 14" />
+      </g>
+      <image className="ee-vm-pin" href={art('wax-seal')} x="271" y="56" width="26" height="27" />
+      {/* labels */}
+      <text className="ee-vm-place" x="284" y="104" textAnchor="middle" textLength={place.length > 24 ? 140 : undefined} lengthAdjust="spacingAndGlyphs">
+        {place}
+      </text>
+      <text className="ee-vm-region" x="284" y="116" textAnchor="middle" textLength={region.length > 34 ? 140 : undefined} lengthAdjust="spacingAndGlyphs">
+        {region}
+      </text>
+      {/* a butterfly flies the road */}
+      <g className="ee-vm-flyer">
+        <image href={art('butterfly-03')} x="-9" y="-9" width="18" height="18" />
+        {!still && <animateMotion dur="7s" repeatCount="indefinite" path={ROAD} keyPoints="0;1;1" keyTimes="0;0.8;1" calcMode="linear" />}
+      </g>
+    </svg>
+  );
+}
