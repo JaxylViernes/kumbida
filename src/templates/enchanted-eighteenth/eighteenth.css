@@ -6600,3 +6600,31 @@ html.lite .ee-root .ee-sparkles {
   font-variation-settings: 'opsz' 18;
   font-weight: 500;
 }
+
+/* reserved places whose names are still to come: written softly, like pencil */
+.is-pending .ee-dance-name,
+.is-pending .ee-arch-name,
+.is-pending .ee-cand-name,
+.is-pending .ee-bal-tag,
+.is-pending .ee-envbtn-name,
+.is-pending .ee-glass-name {
+  font-style: italic;
+  opacity: 0.62;
+  letter-spacing: 0.01em;
+}
+.ee-dance-row.is-pending .ee-dance-name {
+  color: var(--plum);
+}
+.ee-arch.is-pending .ee-pp {
+  opacity: 0.78;
+}
+.ee-pp-rose.is-reserved {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 34%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  color: var(--gold-ink);
+  opacity: 0.55;
+}

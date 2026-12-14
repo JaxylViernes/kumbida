@@ -35,7 +35,7 @@ export function guestSlot(t: Tradition): number {
   if (!guest.name) return -1;
   const me = normName(guest.name);
   if (!me) return -1;
-  return visiblePeople(t).findIndex((p) => normName(p.name) === me);
+  return visiblePeople(t).findIndex((p) => !p.pending && normName(p.name) === me);
 }
 
 export const initials = (name: string) =>
@@ -62,9 +62,9 @@ export const SINGULAR: Record<Tradition['id'], string> = {
 function Portrait({ p, i, className = '', motif }: { p: Participant; i: number; className?: string; motif?: ReactNode }) {
   return (
     <div className={`ee-pp ${className}`} aria-hidden="true">
-      {motif}
+      {motif ?? (p.pending ? <RoseLine className="ee-pp-rose is-reserved" /> : null)}
       <span className="ee-pp-no">{no(i)}</span>
-      <span className="ee-pp-in">{initials(p.name)}</span>
+      <span className="ee-pp-in">{p.pending ? '' : initials(p.name)}</span>
     </div>
   );
 }
@@ -132,6 +132,7 @@ export function PersonDialog({ t, p, i, onClose }: { t: Tradition; p: Participan
         <h3 id="ee-dialog-name" className="ee-dialog-name">
           {p.name}
         </h3>
+        {p.pending && <p className="ee-dialog-msg">This place in her fairytale is reserved — the name will be announced soon.</p>}
         {p.nickname && <p className="ee-dialog-nick">“{p.nickname}”</p>}
         {p.relation && <p className="ee-dialog-rel">{p.relation}</p>}
         {p.message && <blockquote className="ee-dialog-msg">{p.message}</blockquote>}
@@ -319,7 +320,7 @@ export function Roses({ t }: { t: Tradition }) {
         <ol className="ee-dance-list" aria-label={t.title}>
           {people.map((p, i) => (
             <li key={p.id} style={{ ['--k' as string]: i } as CSSProperties}>
-              <button className={`ee-dance-row ${p.featured ? 'is-featured' : ''} ${i === me ? 'is-you' : ''}`} onClick={() => d.show(i)}>
+              <button className={`ee-dance-row ${p.featured ? 'is-featured' : ''} ${p.pending ? 'is-pending' : ''} ${i === me ? 'is-you' : ''}`} onClick={() => d.show(i)}>
                 <span className="ee-dance-no">{no(i)}</span>
                 <span className="ee-dance-who">
                   <span className="ee-dance-name">{p.name}</span>
@@ -352,7 +353,7 @@ export function WhiteRoses({ t }: { t: Tradition }) {
     <Shell t={t} count={people.length} art={<Rose white />}>
       <div className="ee-arches" role="list" aria-label={t.title}>
         {people.map((p, i) => (
-          <button key={p.id} role="listitem" className={`ee-arch ${i === me ? 'is-you' : ''}`} onClick={() => d.show(i)} style={{ ['--k' as string]: i % 6 } as CSSProperties} data-reveal>
+          <button key={p.id} role="listitem" className={`ee-arch ${i === me ? 'is-you' : ''} ${p.pending ? 'is-pending' : ''}`} onClick={() => d.show(i)} style={{ ['--k' as string]: i % 6 } as CSSProperties} data-reveal>
             <Portrait p={p} i={i} />
             <span className="ee-arch-name">{p.name}</span>
             {p.relation && <span className="ee-arch-rel">{p.relation}</span>}
@@ -438,7 +439,7 @@ export function Candles({ t }: { t: Tradition }) {
         {people.map((p, i) => (
           <button
             key={p.id}
-            className={`ee-cand ${lit.has(i) ? 'is-lit' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
+            className={`ee-cand ${lit.has(i) ? 'is-lit' : ''} ${p.pending ? 'is-pending' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
             style={{ left: `${pos[i][0]}%`, top: `${pos[i][1]}%` }}
             onClick={() => light(i)}
             aria-pressed={lit.has(i)}
@@ -488,7 +489,7 @@ export function Balloons({ t }: { t: Tradition }) {
         {people.map((p, i) => (
           <button
             key={p.id}
-            className={`ee-bal ${up.has(i) ? 'is-up' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
+            className={`ee-bal ${up.has(i) ? 'is-up' : ''} ${p.pending ? 'is-pending' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
             style={{ ['--k' as string]: i, ['--sway' as string]: `${(i % 5) * 0.6}s` } as CSSProperties}
             onClick={() => pick(i)}
             aria-label={`Balloon ${i + 1}: ${p.name}`}
@@ -558,7 +559,7 @@ export function BlueBills({ t }: { t: Tradition }) {
         {people.map((p, i) => (
           <button
             key={p.id}
-            className={`ee-envbtn ${opened.has(i) ? 'is-open' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
+            className={`ee-envbtn ${opened.has(i) ? 'is-open' : ''} ${p.pending ? 'is-pending' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
             onClick={() => pick(i)}
             aria-label={`Envelope ${i + 1}: ${p.name}`}
           >
@@ -593,7 +594,7 @@ export function Bills({ t }: { t: Tradition }) {
         {people.map((p, i) => (
           <button
             key={p.id}
-            className={`ee-giftbtn ${opened.has(i) ? 'is-open' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
+            className={`ee-giftbtn ${opened.has(i) ? 'is-open' : ''} ${p.pending ? 'is-pending' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
             onClick={() => pick(i)}
             aria-label={`Keepsake ${i + 1}: ${p.name}`}
           >
@@ -643,7 +644,7 @@ export function Toasts({ t }: { t: Tradition }) {
         {people.map((p, i) => (
           <button
             key={p.id}
-            className={`ee-glassbtn ${lit.has(i) ? 'is-lit' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
+            className={`ee-glassbtn ${lit.has(i) ? 'is-lit' : ''} ${p.pending ? 'is-pending' : ''} ${sel === i ? 'is-sel' : ''} ${i === me ? 'is-you' : ''}`}
             onClick={() => pick(i)}
             aria-label={`Glass ${i + 1}: ${p.name}`}
             style={{ ['--k' as string]: i } as CSSProperties}

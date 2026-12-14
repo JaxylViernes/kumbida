@@ -32,6 +32,8 @@ export interface Participant {
   amount?: string;
   featured?: boolean;
   hidden?: boolean;
+  /** a reserved place whose name isn't known yet (shown as "To be announced") */
+  pending?: boolean;
 }
 
 export interface Tradition {
