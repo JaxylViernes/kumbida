@@ -86,6 +86,37 @@ export const Rule = ({ className = '', perch = false }: { className?: string; pe
   </span>
 );
 
+/**
+ * A rose window: the round, many-petalled window at the head of every lit
+ * window in the castle. Its heart is an outline butterfly where the guide
+ * butterfly comes to rest, and stays gilded after it leaves.
+ */
+const FOILS = Array.from({ length: 8 }, (_, k) => {
+  const a = (k * Math.PI) / 4;
+  return { x: 50 + 29 * Math.sin(a), y: 50 - 29 * Math.cos(a), lx: 50 + 42 * Math.sin(a), ly: 50 - 42 * Math.cos(a), sx: 50 + 15 * Math.sin(a), sy: 50 - 15 * Math.cos(a) };
+});
+export function RoseWindow({ className = '' }: { className?: string }) {
+  return (
+    <span className={`ee-rosewin ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 100 100" fill="none" stroke="currentColor">
+        <circle cx="50" cy="50" r="47" className="ee-rosewin-glass" />
+        <circle cx="50" cy="50" r="47" strokeWidth="1.2" />
+        <circle cx="50" cy="50" r="42" strokeWidth=".7" />
+        {FOILS.map((f, k) => (
+          <g key={k}>
+            <circle cx={f.x} cy={f.y} r="10.5" strokeWidth=".8" />
+            <line x1={f.sx} y1={f.sy} x2={f.lx} y2={f.ly} strokeWidth=".6" />
+          </g>
+        ))}
+        <circle cx="50" cy="50" r="15" strokeWidth=".9" />
+      </svg>
+      <span className="ee-rule-bf ee-rosewin-heart" data-perch>
+        <ButterflyOutline />
+      </span>
+    </span>
+  );
+}
+
 /** One gilded corner; the invitation card turns it into all four. */
 export const Corner = ({ className = '' }: { className?: string }) => (
   <svg viewBox="0 0 64 64" className={`ee-corner ${className}`} aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round">

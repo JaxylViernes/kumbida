@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { List, X } from 'lucide-react';
 import { guest } from '../../invitation/kit';
-import { Balloon, Butterfly, Candle, Envelope, GiftCard, Glass, Rose, RoseLine, Rule } from './art';
+import { Balloon, Butterfly, ButterflyOutline, Candle, Envelope, GiftCard, Glass, Rose, RoseLine, Rule } from './art';
 import { chime } from './sound';
 import { Sec, Words } from './story';
 import type { Participant, Tradition } from './sample';
@@ -291,8 +291,12 @@ export function Roses({ t }: { t: Tradition }) {
   const me = guestSlot(t);
   return (
     <Shell t={t} count={people.length}>
-      <div className="ee-dancecard" data-reveal="page">
-        <i className="ee-perch is-card" data-perch />
+      <div className="ee-dancecard" data-reveal="window">
+        <span className="ee-tassel" aria-hidden="true" />
+        <div className="ee-dancecard-in">
+        <span className="ee-rule-bf ee-dancecard-perch" data-perch aria-hidden="true">
+          <ButterflyOutline />
+        </span>
         <p className="ee-dancecard-title">Her dance card</p>
         <Unfold
           items={people}
@@ -310,6 +314,7 @@ export function Roses({ t }: { t: Tradition }) {
             </button>
           )}
         />
+        </div>
       </div>
       {d.open !== null && <PersonDialog t={t} p={people[d.open]} i={d.open} onClose={d.close} />}
     </Shell>

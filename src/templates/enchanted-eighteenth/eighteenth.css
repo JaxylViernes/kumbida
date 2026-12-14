@@ -1,40 +1,56 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   THE ENCHANTED EIGHTEENTH
-   An illustrated fairy-tale gift book: night colour plates of her kingdom,
-   ivory text pages joined to them by deckled paper edges, and butterflies as
-   the only living, moving thing. Gold is an accent: hairlines, numerals, the
-   seal. Lavender belongs to the paintings, never to the interface.
+   THE ENCHANTED EIGHTEENTH · THE BUTTERFLY CASTLE
+   The guest enters her castle on a moonlit night. Every chapter is a room:
+   a lit tower window, a tower of windows that light as she grows, great
+   doors that swing open on the invitation, a hall of treasures in glowing
+   alcoves, a ballroom dance card, a garden trellis, a wardrobe of ribbons, a
+   magic mirror, a letter sealed in wax, and the castle again at sunrise.
+   One golden butterfly guides the guest through it all.
+
+   Light only ever comes from magical things: the moon, lit windows,
+   candles, gold, and the butterflies themselves.
 
    Type     Ibarra Real Nova (names and headlines) · Albert Sans (reading)
-   Motion   arrivals ease like a butterfly landing; only transform and opacity
-            animate; prefers-reduced-motion gets a calm, complete page.
+   Motion   transform and opacity only; nothing ever restyles the whole page
+            on scroll; prefers-reduced-motion gets a still, complete castle.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .ee-root {
-  /* palette */
-  --night: #1b1322; /* midnight plum: the sky */
-  --plum: #3b2741;
-  --moon: #f6ebe4; /* type on the night */
-  --ivory: #fbeedb; /* the paper painting */
-  --paper-hi: #fff8ee; /* cards laid on the paper */
-  --ink: #2a1c2c; /* type on paper */
-  --ink-soft: #66505f;
-  --blush: #e8c6c0; /* dusk */
-  --gold: #c9a66b; /* champagne, on the night */
-  --gold-ink: #85622b; /* the same gold, legible on paper */
-  --error: #9b2c3a;
+  --night: #120d1c;
+  --plum: #2a1c36;
+  --moon: #f8efe8;
+  --soft: rgba(248, 239, 232, 0.74);
+  --line: rgba(248, 239, 232, 0.2);
+  --gold: #d8b97f;
+  --gold-hi: #f2e2b6;
+  --gold-line: rgba(216, 185, 127, 0.5);
+  --lilac: #cbbbe9;
+  --blush: #eac3c0;
+  --ink: #241829;
+  --error: #ffb4b4;
+  --fg: var(--moon);
+  --accent: var(--gold);
+
+  /* a lit window: dusk violet above, a warm candle glow rising from the sill */
+  --window:
+    radial-gradient(90% 42% at 50% 104%, rgba(242, 178, 140, 0.24), rgba(242, 178, 140, 0) 72%),
+    radial-gradient(70% 30% at 50% 0%, rgba(203, 187, 233, 0.2), rgba(203, 187, 233, 0) 70%),
+    linear-gradient(180deg, #221731 0%, #2c1d39 55%, #3a2340 100%);
+  --frame:
+    inset 0 0 0 1px rgba(216, 185, 127, 0.62),
+    inset 0 0 0 7px rgba(18, 13, 28, 0.55),
+    inset 0 0 0 8px rgba(216, 185, 127, 0.22),
+    0 50px 90px -50px rgba(0, 0, 0, 0.9);
 
   --display: 'Ibarra Real Nova', 'Iowan Old Style', Georgia, serif;
   --text: 'Albert Sans', 'Segoe UI', 'Helvetica Neue', sans-serif;
 
-  /* motion: arrive like landing, lift like taking off */
   --glide: cubic-bezier(0.16, 0.84, 0.24, 1);
   --lift: cubic-bezier(0.55, 0, 0.25, 1);
   --spring: cubic-bezier(0.34, 1.45, 0.5, 1);
 
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
-  --deckle: 44px;
 
   position: fixed;
   inset: 0;
@@ -48,7 +64,6 @@
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
-  font-kerning: normal;
 }
 @media (min-width: 760px) {
   .ee-root {
@@ -86,9 +101,7 @@
   padding: 0;
   list-style: none;
 }
-:where(.ee-root) h1,
-:where(.ee-root) h2,
-:where(.ee-root) h3 {
+:where(.ee-root) :is(h1, h2, h3) {
   font-weight: 400;
 }
 :where(.ee-root) button {
@@ -118,11 +131,8 @@
   outline-offset: 3px;
   border-radius: 3px;
 }
-.ee-root .is-page :focus-visible {
-  outline-color: var(--gold-ink);
-}
 .ee-root ::selection {
-  background: rgba(201, 166, 107, 0.4);
+  background: rgba(216, 185, 127, 0.4);
 }
 .ee-sr {
   position: absolute !important;
@@ -136,14 +146,54 @@
   border: 0;
 }
 
-/* ── the two grounds ─────────────────────────────────────────────────────── */
+/* ── rooms ───────────────────────────────────────────────────────────────── */
 
 .ee-sec {
   position: relative;
-  padding: clamp(92px, 15vw, 156px) 22px;
+  padding: clamp(96px, 16vw, 168px) 22px;
 }
-/* clip, never a hidden scroller: scrollIntoView must move the page, not a section */
+/* each room has its own light: a soft wash behind its contents */
+.ee-sec::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(60% 40% at 50% 42%, var(--wash, rgba(0, 0, 0, 0)), rgba(0, 0, 0, 0) 72%);
+}
+.ee-intro,
+.ee-venue {
+  --wash: rgba(242, 178, 140, 0.1);
+}
+.ee-event,
+.ee-treasures,
+.ee-tr.is-bills {
+  --wash: rgba(216, 185, 127, 0.11);
+}
+.ee-growth,
+.ee-wishes,
+.ee-tr.is-whiteRoses {
+  --wash: rgba(203, 187, 233, 0.1);
+}
+.ee-tr.is-roses,
+.ee-tr.is-toasts {
+  --wash: rgba(234, 195, 192, 0.1);
+}
+.ee-tr.is-candles {
+  --wash: rgba(255, 196, 120, 0.12);
+}
+.ee-tr.is-blueBills,
+.ee-tr.is-balloons {
+  --wash: rgba(160, 190, 240, 0.1);
+}
+/* rooms out of sight rest: their decorative loops pause until the guest returns */
+.ee-sec.is-away,
+.ee-sec.is-away * {
+  animation-play-state: paused !important;
+}
+/* clip, never a hidden scroller: scrollIntoView must move the page, not a room */
 .ee-hero,
+.ee-intro,
 .ee-interlude,
 .ee-finale,
 .ee-tr.is-balloons,
@@ -151,112 +201,57 @@
   overflow: hidden;
   overflow: clip;
 }
-.is-plate {
-  --fg: var(--moon);
-  --soft: rgba(246, 235, 228, 0.76);
-  --line: rgba(246, 235, 228, 0.24);
-  --accent: var(--gold);
-  color: var(--fg);
-}
-.is-page {
-  --fg: var(--ink);
-  --soft: var(--ink-soft);
-  --line: rgba(42, 28, 44, 0.18);
-  --accent: var(--gold-ink);
-  z-index: 2;
-  color: var(--fg);
-  background: var(--ivory) var(--art-paper-tile) 0 0 / 640px repeat;
-}
-/* deckled paper where a page meets the night */
-.is-page.edge-t::before,
-.is-page.edge-b::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: var(--deckle);
-  /* two copies half a tile apart, so neither shows its seam */
-  background:
-    var(--art-paper-deckle) 0 0 / 1000px auto repeat-x,
-    var(--art-paper-deckle) 500px 4px / 1000px auto repeat-x;
-  pointer-events: none;
-}
-.is-page.edge-t::before {
-  top: calc(1px - var(--deckle));
-}
-.is-page.edge-b::after {
-  bottom: calc(1px - var(--deckle));
-  transform: scaleY(-1);
-  background-position:
-    380px 0,
-    880px 4px;
-}
-
-/* layout */
 .ee-wrap {
   max-width: 1040px;
   margin: 0 auto;
 }
 .ee-wrap.is-narrow {
-  max-width: 640px;
+  max-width: 620px;
 }
-.ee-book {
-  max-width: 1120px;
-  margin: 0 auto;
+
+/* the folio: the chapter's number, huge and faint, recto and verso */
+.ee-folio {
+  position: absolute;
+  top: clamp(30px, 6vw, 70px);
+  z-index: -1;
+  font: italic 400 clamp(7.5rem, 36vw, 21rem) / 0.8 var(--display);
+  letter-spacing: -0.04em;
+  color: rgba(216, 185, 127, 0.07);
+  pointer-events: none;
+  user-select: none;
+  transform: translate3d(0, calc((var(--sp, 0.5) - 0.5) * -150px), 0);
 }
-.ee-col {
-  max-width: 40rem;
+.ee-folio.is-recto {
+  right: 3vw;
 }
-.ee-margin:empty,
-.ee-margin.is-wide-only {
+.ee-folio.is-verso {
+  left: 3vw;
+}
+.ee-hero .ee-folio,
+.ee-interlude .ee-folio {
   display: none;
-}
-@media (min-width: 900px) {
-  .ee-book {
-    display: grid;
-    grid-template-columns: minmax(170px, 1fr) minmax(0, 2.5fr);
-    gap: 72px;
-  }
-  .ee-margin:empty,
-  .ee-margin.is-wide-only {
-    display: block;
-  }
-  .ee-margin-bf {
-    width: 100%;
-    max-width: 190px;
-    position: sticky;
-    top: 130px;
-  }
-  .ee-margin-flowers {
-    width: 100%;
-    max-width: 230px;
-    position: sticky;
-    top: 120px;
-  }
-  .ee-margin {
-    padding-top: 10px;
-  }
 }
 
 /* ── type ────────────────────────────────────────────────────────────────── */
 
 .ee-head {
   max-width: 36rem;
-  margin-bottom: clamp(34px, 7vw, 56px);
+  margin-bottom: clamp(36px, 7vw, 60px);
 }
 .ee-head.is-center {
   margin-inline: auto;
   text-align: center;
 }
 .ee-head-kicker {
-  font: italic 400 1.12rem/1.3 var(--display);
-  color: var(--accent);
+  font: italic 400 1.14rem/1.3 var(--display);
+  color: var(--lilac);
   margin-bottom: 0.7rem;
 }
 .ee-head-title {
-  font: 400 clamp(2.2rem, 8.4vw, 4rem) / 1.04 var(--display);
+  font: 400 clamp(2.25rem, 8.6vw, 4.1rem) / 1.04 var(--display);
   letter-spacing: -0.012em;
   text-wrap: balance;
+  text-shadow: 0 0 40px rgba(203, 187, 233, 0.25);
 }
 .ee-w {
   display: inline-block;
@@ -278,24 +273,23 @@
   margin-inline: auto;
   max-width: 32rem;
 }
-
-/* the one divider: a hairline with a small butterfly at its heart */
 .ee-rule {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 132px;
-  color: var(--accent);
+  width: 136px;
+  color: var(--gold);
 }
 .ee-rule i {
   flex: 1;
   height: 1px;
   background: currentColor;
-  opacity: 0.55;
+  opacity: 0.6;
 }
-.ee-rule .ee-bfline {
-  width: 24px;
+.ee-rule .ee-bfline,
+.ee-rule-bf {
   flex: none;
+  width: 24px;
 }
 .ee-head-rule {
   margin-top: 1.3rem;
@@ -313,12 +307,13 @@
   gap: 0.55em;
   min-height: 48px;
   padding: 0 1.35em;
-  border: 1px solid var(--line);
+  border: 1px solid var(--gold-line);
   border-radius: 999px;
   font: 500 0.93rem/1.1 var(--text);
   letter-spacing: 0.01em;
   text-decoration: none;
-  color: var(--fg);
+  color: var(--moon);
+  background: rgba(18, 13, 28, 0.35);
   transition:
     transform 0.35s var(--spring),
     background-color 0.3s,
@@ -331,36 +326,31 @@
 .ee-btn:disabled {
   opacity: 0.45;
 }
+.ee-btn.is-light,
 .ee-btn.is-ink {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper-hi);
-}
-.ee-btn.is-light {
-  background: var(--moon);
-  border-color: var(--moon);
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+  border-color: var(--gold-hi);
   color: var(--ink);
 }
 .ee-btn.is-quiet {
+  background: none;
   border-color: transparent;
   text-decoration: underline;
   text-underline-offset: 5px;
-  text-decoration-color: var(--line);
+  text-decoration-color: var(--gold-line);
 }
 .ee-btn.is-done {
-  border-color: var(--accent);
+  border-color: var(--gold);
+  color: var(--gold-hi);
 }
 @media (hover: hover) {
   .ee-btn:hover:not(:disabled) {
-    border-color: var(--fg);
+    border-color: var(--gold);
+    background: rgba(216, 185, 127, 0.12);
   }
+  .ee-btn.is-light:hover:not(:disabled),
   .ee-btn.is-ink:hover:not(:disabled) {
-    background: var(--plum);
-    border-color: var(--plum);
-  }
-  .ee-btn.is-light:hover:not(:disabled) {
-    background: var(--blush);
-    border-color: var(--blush);
+    background: var(--gold-hi);
   }
 }
 .ee-link {
@@ -369,9 +359,9 @@
   gap: 0.4em;
   min-height: 44px;
   font: 500 0.92rem/1.2 var(--text);
-  color: var(--fg);
+  color: var(--moon);
   text-decoration: underline;
-  text-decoration-color: var(--accent);
+  text-decoration-color: var(--gold);
   text-underline-offset: 5px;
 }
 .ee-actions {
@@ -381,9 +371,6 @@
   gap: 10px;
   margin-top: 30px;
 }
-.ee-actions.is-left {
-  justify-content: flex-start;
-}
 .ee-skip {
   position: absolute;
   right: 14px;
@@ -391,13 +378,13 @@
   min-height: 44px;
   padding: 0 14px;
   font: 500 0.85rem var(--text);
-  color: rgba(246, 235, 228, 0.7);
+  color: rgba(248, 239, 232, 0.7);
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: rgba(246, 235, 228, 0.3);
+  text-decoration-color: rgba(248, 239, 232, 0.3);
 }
 
-/* ── reveals: each kind of thing arrives in its own way ──────────────────── */
+/* ── reveals ─────────────────────────────────────────────────────────────── */
 
 [data-reveal] {
   transition:
@@ -409,16 +396,28 @@
   opacity: 0;
   transform: translate3d(0, 22px, 0);
 }
-/* a page is laid down like paper */
-[data-reveal='page'] {
-  transform-origin: 30% 0;
-  transition-duration: 1.25s;
+/* a window rises into place, then its light comes on */
+[data-reveal='window'] {
+  transition-duration: 1.2s;
 }
-[data-reveal='page']:not(.is-in) {
+[data-reveal='window']:not(.is-in) {
   opacity: 0;
-  transform: translate3d(0, 36px, 0) rotate(-0.8deg);
+  transform: translate3d(0, 40px, 0) scale(0.97);
 }
-/* a painted thing blooms */
+[data-reveal='window']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  background: #120d1c;
+  opacity: 0.92;
+  pointer-events: none;
+  transition: opacity 1.6s var(--glide) 0.45s;
+}
+[data-reveal='window'].is-in::after {
+  opacity: 0;
+}
 [data-reveal='bloom'] {
   transition:
     opacity 1s var(--glide),
@@ -428,18 +427,16 @@
   opacity: 0;
   transform: scale(0.86) rotate(-4deg);
 }
-/* a list inks in, line by line */
 [data-reveal='ink'] > * {
   transition:
     opacity 0.8s var(--glide),
-    transform 0.8s var(--glide);
-  transition-delay: calc(var(--k, 0) * 55ms);
+    transform 0.9s var(--glide);
+  transition-delay: calc(var(--k, 0) * 60ms);
 }
 [data-reveal='ink']:not(.is-in) > * {
   opacity: 0;
-  transform: translate3d(-12px, 0, 0);
+  transform: translate3d(0, 18px, 0);
 }
-/* a heading: kicker, then words rising one after another, then the rule */
 [data-reveal='head'] .ee-w > span {
   transition: transform 1s var(--glide);
   transition-delay: calc(var(--i, 0) * 70ms + 120ms);
@@ -467,13 +464,6 @@
 }
 [data-reveal='head']:not(.is-in) .ee-rule i {
   transform: scaleX(0);
-}
-[data-reveal='head'] .ee-rule .ee-bfline {
-  transition: opacity 0.8s 0.3s, transform 1s var(--spring) 0.3s;
-}
-[data-reveal='head']:not(.is-in) .ee-rule .ee-bfline {
-  opacity: 0;
-  transform: translateY(6px) scale(0.6);
 }
 
 /* ── butterflies ─────────────────────────────────────────────────────────── */
@@ -543,8 +533,13 @@
   width: 100%;
   height: auto;
 }
+@keyframes ee-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
-/* ── the sky behind every plate ──────────────────────────────────────────── */
+/* ── the sky over the castle ─────────────────────────────────────────────── */
 
 .ee-heaven {
   position: absolute;
@@ -554,22 +549,25 @@
   overflow: hidden;
 }
 .ee-heaven-night,
-.ee-heaven-dawn,
 .ee-gate-sky {
   position: absolute;
   inset: 0;
-}
-.ee-heaven-night,
-.ee-gate-sky {
   background:
-    linear-gradient(180deg, rgba(27, 19, 34, 0.88) 0%, rgba(27, 19, 34, 0.66) 46%, rgba(46, 30, 52, 0.46) 100%),
+    linear-gradient(180deg, rgba(18, 13, 28, 0.86) 0%, rgba(18, 13, 28, 0.6) 46%, rgba(42, 28, 54, 0.42) 100%),
     var(--art-sky-night) center 30% / cover no-repeat,
     var(--night);
 }
-/* the night warms toward dawn over the last chapters */
+/* the sky drifts slowly past as the guest reads */
+.ee-heaven-night {
+  bottom: -30%;
+  will-change: transform;
+  transform: translate3d(0, calc(var(--read, 0) * -23%), 0);
+}
 .ee-heaven-dawn {
-  background: linear-gradient(180deg, #23182c 0%, #3f2b47 42%, #66445f 72%, #8f6577 100%);
-  opacity: calc(max(0, var(--read, 0) - 0.72) * 3.6);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #1d1428 0%, #3a2645 42%, #61405c 72%, #8c6273 100%);
+  opacity: calc(max(0, var(--read, 0) - 0.74) * 3.8);
 }
 .ee-stars {
   position: absolute;
@@ -577,16 +575,21 @@
   background-image:
     radial-gradient(1.1px 1.1px at 12% 18%, #fff 45%, transparent 55%),
     radial-gradient(0.9px 0.9px at 27% 64%, #fff 45%, transparent 55%),
-    radial-gradient(1.3px 1.3px at 41% 32%, #fff6df 45%, transparent 55%),
+    radial-gradient(1.4px 1.4px at 41% 32%, #fff6df 45%, transparent 55%),
     radial-gradient(0.8px 0.8px at 58% 12%, #fff 45%, transparent 55%),
     radial-gradient(1px 1px at 69% 47%, #fff 45%, transparent 55%),
     radial-gradient(1.4px 1.4px at 83% 22%, #fff 45%, transparent 55%),
     radial-gradient(0.8px 0.8px at 91% 71%, #fff 45%, transparent 55%),
     radial-gradient(1px 1px at 6% 83%, #fff 45%, transparent 55%);
   background-size: 380px 320px;
-  opacity: calc(0.5 - var(--read, 0) * 0.3);
+  opacity: 0.55;
+  animation: ee-twinkle 6s ease-in-out infinite alternate;
 }
-/* three butterflies cross the night, each at its own depth */
+@keyframes ee-twinkle {
+  from {
+    opacity: 0.3;
+  }
+}
 .ee-drift > span {
   position: absolute;
   display: block;
@@ -639,7 +642,7 @@
   }
 }
 
-/* butterflies that scatter where a guest taps the night */
+/* butterflies scatter where a guest taps the night */
 .ee-scatter {
   position: absolute;
   inset: 0;
@@ -667,6 +670,16 @@
     opacity: 0;
     transform: translate3d(var(--dx), var(--dy), 0) scale(1) rotate(var(--r));
   }
+}
+
+/* a ring of light: the moon's halo, the envelope's halo */
+.ee-halo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--gold);
+  animation: ee-spin 160s linear infinite;
 }
 
 /* ── the painted kingdom ─────────────────────────────────────────────────── */
@@ -713,14 +726,14 @@
 .ee-layer.l2 img {
   height: 86%;
   max-height: 520px;
-  filter: brightness(0.92) saturate(0.85);
+  filter: brightness(0.95) saturate(0.88);
 }
 .ee-layer.l3 {
   justify-content: space-between;
 }
 .ee-layer.l3 img {
   height: 96%;
-  filter: brightness(0.42) saturate(0.7);
+  filter: brightness(0.4) saturate(0.7);
 }
 .ee-layer.l3 .is-left {
   margin-left: clamp(-150px, -26vw, -60px);
@@ -731,27 +744,23 @@
 }
 .ee-layer.l4 img {
   height: clamp(56px, 13vh, 120px);
-  filter: brightness(0.46) saturate(0.7);
+  filter: brightness(0.44) saturate(0.7);
 }
-/* the meadow melts into the night below it */
 .ee-scene::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 26%;
-  background: linear-gradient(180deg, rgba(27, 19, 34, 0), var(--night));
+  height: 28%;
+  background: linear-gradient(180deg, rgba(18, 13, 28, 0), var(--night));
 }
 .ee-scene.is-sunrise .ee-layer img {
-  filter: saturate(0.85);
+  filter: saturate(0.88);
 }
 .ee-scene.is-sunrise .ee-layer.l3 img,
 .ee-scene.is-sunrise .ee-layer.l4 img {
-  filter: brightness(0.72) saturate(0.8);
-}
-.ee-scene.is-sunrise::after {
-  background: linear-gradient(180deg, rgba(27, 19, 34, 0), rgba(27, 19, 34, 0.9));
+  filter: brightness(0.7) saturate(0.8);
 }
 
 /* ── the loader ──────────────────────────────────────────────────────────── */
@@ -789,7 +798,7 @@
 .ee-loader-pct {
   font: 500 0.8rem var(--text);
   font-variant-numeric: tabular-nums;
-  color: rgba(246, 235, 228, 0.6);
+  color: rgba(248, 239, 232, 0.6);
 }
 
 /* ── the envelope ────────────────────────────────────────────────────────── */
@@ -820,6 +829,49 @@
   width: 100%;
   max-width: 460px;
 }
+/* the envelope floats in a ring of light, butterflies circling it */
+.ee-gate-halo {
+  position: absolute;
+  left: 50%;
+  top: calc(56px + min(86vw, 420px) * 0.2855);
+  z-index: -1;
+  width: min(128vw, 620px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.ee-gate-halo::before {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(203, 187, 233, 0.2), rgba(203, 187, 233, 0));
+}
+.ee-gate-orbit {
+  position: absolute;
+  inset: 10%;
+  animation: ee-spin 34s linear infinite;
+}
+.ee-gate-orbit > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  margin: -10px 0 0 -14px;
+  transform: rotate(var(--a)) translate3d(0, calc(min(128vw, 620px) * -0.4), 0) rotate(90deg);
+}
+.ee-gate-orbit .ee-bf-w {
+  animation-duration: 0.7s !important;
+}
+.ee-gate.is-opening .ee-gate-halo {
+  animation: ee-halo-burst 1.4s var(--glide) 0.3s forwards;
+}
+@keyframes ee-halo-burst {
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
 .ee-gate-for {
   font: italic 1.2rem/1.3 var(--display);
   color: var(--gold);
@@ -847,16 +899,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
   padding-top: 9%;
   border-radius: 2px;
-  background: var(--paper-hi);
+  background: #fff8ee;
   color: var(--ink);
-  box-shadow: 0 1px 0 rgba(42, 28, 44, 0.08);
 }
 .ee-env-card-small {
   font: italic 0.85rem/1.3 var(--display);
-  color: var(--ink-soft);
+  color: #66505f;
 }
 .ee-env-card-name {
   font: italic 400 clamp(1.9rem, 9vw, 2.6rem) / 1.1 var(--display);
@@ -864,7 +914,7 @@
 .ee-env-card-date {
   font: 500 0.72rem var(--text);
   letter-spacing: 0.12em;
-  color: var(--gold-ink);
+  color: #85622b;
 }
 .ee-env-pocket {
   position: absolute;
@@ -881,7 +931,6 @@
   width: 100%;
   height: auto;
   transform-origin: 50% 0;
-  backface-visibility: visible;
 }
 .ee-seal {
   position: absolute;
@@ -908,18 +957,8 @@
   animation: ee-seal-breathe 3.2s ease-in-out 1.2s infinite;
 }
 @keyframes ee-seal-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-  }
   50% {
     transform: scale(1.045);
-  }
-}
-@media (hover: hover) {
-  .ee-gate.is-closed .ee-seal:hover {
-    animation: none;
-    transform: scale(1.07) rotate(-3deg);
   }
 }
 .ee-seal-shards i {
@@ -933,6 +972,18 @@
   background: #9d3c6a;
   opacity: 0;
 }
+.ee-seal-bf {
+  position: absolute;
+  left: 57%;
+  top: 25%;
+  z-index: 7;
+  width: 15%;
+  min-width: 38px;
+  rotate: 14deg;
+}
+.ee-seal-bf .ee-bf-w {
+  animation-duration: 2.6s !important;
+}
 .ee-gate-line {
   margin-top: 34px;
   font: italic 400 clamp(1.5rem, 6.2vw, 2rem) / 1.25 var(--display);
@@ -942,7 +993,7 @@
 .ee-gate-special {
   margin-top: 12px;
   font-size: 0.92rem;
-  color: rgba(246, 235, 228, 0.78);
+  color: var(--soft);
   max-width: 30ch;
 }
 .ee-gate-cta {
@@ -952,15 +1003,8 @@
   font: 500 1rem var(--text);
   letter-spacing: 0.02em;
   border-bottom: 1px solid var(--gold);
-  transition: color 0.3s, border-color 0.3s;
 }
-@media (hover: hover) {
-  .ee-gate-cta:hover {
-    color: var(--gold);
-  }
-}
-/* the entrance sequence the first time she opens it */
-.ee-gate-stage > :not(.ee-env) {
+.ee-gate-stage > :not(.ee-env, .ee-gate-halo) {
   animation: ee-fade-up 1s var(--glide) both;
 }
 .ee-gate-for {
@@ -994,7 +1038,16 @@
     transform: none;
   }
 }
-/* opening (2.7s): the seal cracks, the flap lifts, the card rises, the night opens */
+@keyframes ee-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ee-in {
+  to {
+    opacity: 1;
+  }
+}
 .ee-gate.is-opening .ee-seal {
   animation: ee-seal-break 0.9s var(--lift) forwards;
 }
@@ -1007,10 +1060,22 @@
 .ee-gate.is-opening .ee-seal-shards i {
   animation: ee-shard 0.9s var(--glide) 0.18s forwards;
 }
-@keyframes ee-seal-break {
-  0% {
-    transform: scale(1);
+.ee-gate.is-opening .ee-seal-bf {
+  animation: ee-flyoff 1.3s var(--lift) forwards;
+}
+.ee-gate.is-opening .ee-seal-bf .ee-bf-w {
+  animation-duration: 0.4s !important;
+}
+@keyframes ee-flyoff {
+  30% {
+    transform: translate3d(14px, -30px, 0) rotate(-10deg);
   }
+  100% {
+    transform: translate3d(150px, -300px, 0) rotate(18deg) scale(0.7);
+    opacity: 0;
+  }
+}
+@keyframes ee-seal-break {
   18% {
     transform: scale(0.9);
   }
@@ -1031,16 +1096,6 @@
   100% {
     opacity: 0;
     transform: rotate(var(--a)) translate3d(0, calc(var(--d) * -1), 0) rotate(160deg);
-  }
-}
-@keyframes ee-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes ee-in {
-  to {
-    opacity: 1;
   }
 }
 .ee-gate.is-opening .ee-env-flap {
@@ -1070,7 +1125,7 @@
     transform: translate3d(0, -62%, 0);
   }
 }
-.ee-gate.is-opening .ee-gate-stage > :not(.ee-env) {
+.ee-gate.is-opening .ee-gate-stage > :not(.ee-env, .ee-gate-halo) {
   animation: ee-out 0.5s var(--glide) 0.1s forwards;
 }
 .ee-gate.is-opening {
@@ -1084,7 +1139,7 @@
   }
 }
 
-/* ── the first plate: her kingdom ────────────────────────────────────────── */
+/* ── the first room: the castle beneath the moon ─────────────────────────── */
 
 .ee-hero {
   min-height: 100svh;
@@ -1094,25 +1149,48 @@
   padding: calc(88px + var(--safe-t)) 20px 0;
   text-align: center;
 }
-/* the moon hangs in the open sky between her name and the castle */
+/* a great moon stands behind the castle, ringed with light */
+.ee-moonhalo {
+  position: absolute;
+  left: 50%;
+  bottom: calc(min(50svh, 560px) * 0.3);
+  width: min(82vw, 50svh, 560px);
+  aspect-ratio: 1;
+  margin-left: calc(min(82vw, 50svh, 560px) / -2);
+  pointer-events: none;
+  transform: translate3d(calc(var(--px, 0) * -3px), calc(var(--hs, 0) * 130px), 0);
+}
+.ee-moonhalo::before {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(242, 226, 182, 0.24), rgba(203, 187, 233, 0.08) 55%, rgba(203, 187, 233, 0));
+}
 .ee-moon {
   position: absolute;
-  top: 56svh;
-  left: 13vw;
-  width: clamp(40px, 11vw, 64px);
-  opacity: 0.9;
-}
-@media (min-width: 900px) {
-  .ee-moon {
-    top: clamp(90px, 14vh, 150px);
-    left: auto;
-    right: 9vw;
-    width: clamp(72px, 7vw, 108px);
-  }
+  inset: 21%;
+  width: 58%;
+  border-radius: 50%;
+  opacity: 0.94;
 }
 .ee-hero-scene {
   height: 50svh;
   max-height: 560px;
+}
+/* short phones: the castle and its moon sit a little lower and smaller */
+@media (max-height: 700px) {
+  .ee-hero-scene {
+    height: 44svh;
+  }
+  .ee-moonhalo {
+    width: min(72vw, 42svh);
+    margin-left: calc(min(72vw, 42svh) / -2);
+    bottom: calc(44svh * 0.26);
+  }
+  .ee-hero {
+    padding-top: calc(72px + var(--safe-t));
+  }
 }
 .ee-hero .ee-layer {
   will-change: transform;
@@ -1153,6 +1231,9 @@
   font: italic 400 min(11.5rem, 23vw, calc(196vw / var(--len, 9))) / 0.98 var(--display);
   letter-spacing: -0.02em;
   color: var(--moon);
+  text-shadow:
+    0 0 24px rgba(203, 187, 233, 0.45),
+    0 0 70px rgba(203, 187, 233, 0.25);
 }
 .ee-hero-word {
   display: inline-block;
@@ -1188,22 +1269,17 @@
   padding: 4px 10px;
   font: italic 0.98rem var(--display);
   color: var(--moon);
+  text-shadow: 0 1px 12px rgba(18, 13, 28, 0.95), 0 0 3px rgba(18, 13, 28, 0.9);
 }
 .ee-scrollhint-bf {
   width: 30px;
   animation: ee-hint 2.6s var(--glide) infinite;
 }
 @keyframes ee-hint {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
   50% {
     transform: translate3d(0, 8px, 0);
   }
 }
-
-/* the gathering: butterflies fly in from the night and become her name */
 .ee-gather {
   position: absolute;
   inset: 0;
@@ -1220,9 +1296,6 @@
 }
 .ee-hero.is-playing .ee-gather-bf.is-perch {
   animation-name: ee-gather-perch;
-}
-.ee-gather-bf.is-perch .ee-bf-w {
-  animation-duration: 2.8s !important;
 }
 @keyframes ee-gather {
   0% {
@@ -1255,8 +1328,11 @@
   44% {
     transform: translate3d(0, 0, 0) scale(1) rotate(0);
   }
-  100% {
+  90% {
     opacity: 1;
+  }
+  100% {
+    opacity: 0;
     transform: translate3d(0, -0.32em, 0) scale(0.72) rotate(-14deg);
   }
 }
@@ -1274,14 +1350,13 @@
     transform: none;
   }
 }
-.ee-hero :is(.ee-hero-dear, .ee-hero-once, .ee-hero-title, .ee-hero-date, .ee-hero-reply, .ee-scrollhint, .ee-moon) {
+.ee-hero :is(.ee-hero-dear, .ee-hero-once, .ee-hero-title, .ee-hero-date, .ee-hero-reply, .ee-scrollhint) {
   opacity: 0;
 }
-.ee-hero.is-playing :is(.ee-hero-dear, .ee-hero-once, .ee-hero-title, .ee-hero-date, .ee-hero-reply, .ee-scrollhint, .ee-moon) {
+.ee-hero.is-playing :is(.ee-hero-dear, .ee-hero-once, .ee-hero-title, .ee-hero-date, .ee-hero-reply, .ee-scrollhint) {
   animation: ee-fade-up 1.1s var(--glide) both;
 }
-.ee-hero.is-playing .ee-hero-dear,
-.ee-hero.is-playing .ee-moon {
+.ee-hero.is-playing .ee-hero-dear {
   animation-delay: 0.2s;
 }
 .ee-hero.is-playing .ee-hero-once {
@@ -1308,87 +1383,102 @@
   }
 }
 
-/* ── her story (a page) ──────────────────────────────────────────────────── */
+/* ── windows: every lit room of the castle ───────────────────────────────── */
 
-.ee-intro-flowers {
-  position: absolute;
-  top: calc(var(--deckle) * -0.6);
-  right: 0;
-  z-index: 1;
-  width: clamp(120px, 30vw, 260px);
-  transform: scaleX(-1);
-  pointer-events: none;
-}
-.ee-emblem {
+.ee-arch {
   position: relative;
-  width: 130px;
-  color: var(--gold-ink);
-  margin-bottom: 28px;
+  padding: min(calc(50vw - 16px), 300px) 26px 44px;
+  border-radius: 1000px 1000px 14px 14px;
+  background: var(--window);
+  box-shadow: var(--frame);
 }
-.ee-emblem span {
+.ee-arch.is-small {
+  padding: 52px 22px 26px;
+  border-radius: 50% 50% 10px 10px / 60px 60px 10px 10px;
+}
+/* the rose window at the head of each tall window */
+.ee-rosewin {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font: italic 1.6rem var(--display);
-  padding-top: 6px;
+  left: 50%;
+  display: block;
+  color: var(--gold);
+  translate: -50% 0;
 }
-@media (min-width: 900px) {
-  .ee-emblem {
-    width: 100%;
-    max-width: 200px;
-    position: sticky;
-    top: 110px;
+.ee-arch-rose {
+  top: min(8vw, 52px);
+  width: min(30vw, 172px);
+  aspect-ratio: 1;
+}
+.ee-rosewin svg {
+  width: 100%;
+  height: 100%;
+}
+.ee-rosewin-glass {
+  fill: rgba(203, 187, 233, 0.08);
+  stroke: none;
+}
+.ee-rosewin-heart {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26%;
+  translate: -50% -50%;
+}
+@media (min-width: 640px) {
+  .ee-arch {
+    padding-inline: 46px;
   }
-  .ee-emblem span {
-    font-size: 2.3rem;
-  }
 }
-.ee-intro-name {
-  font: italic 400 clamp(1.7rem, 5.6vw, 2.2rem) / 1.2 var(--display);
+
+/* ── her story: a tower window with flowers on the sill ──────────────────── */
+
+.ee-story {
+  margin-bottom: 70px;
 }
-.ee-intro-meta {
-  margin-top: 6px;
-  font-size: 0.92rem;
+.ee-story-name {
+  text-align: center;
+  font: italic 400 clamp(1.8rem, 6.4vw, 2.5rem) / 1.15 var(--display);
+  text-wrap: balance;
+}
+.ee-story-meta {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 0.9rem;
   color: var(--soft);
 }
 .ee-lede {
   margin-top: 30px;
-  font-size: 1.14rem;
-  line-height: 1.7;
+  font-size: 1.1rem;
+  line-height: 1.75;
   text-wrap: pretty;
 }
 .ee-dropcap {
-  position: relative;
   float: left;
   margin: 0.06em 0.12em -0.1em 0;
   font: 400 4.6em/0.8 var(--display);
-  color: var(--plum);
-}
-.ee-dropcap-bf {
-  position: absolute;
-  top: -0.22em;
-  right: -0.32em;
-  width: 0.36em;
-  transform: rotate(18deg);
+  color: var(--gold);
+  text-shadow: 0 0 24px rgba(216, 185, 127, 0.45);
 }
 .ee-facts {
   display: grid;
-  gap: 24px;
-  margin-top: 36px;
-  padding-top: 28px;
+  gap: 22px;
+  margin-top: 34px;
+  padding-top: 26px;
   border-top: 1px solid var(--line);
 }
-@media (min-width: 640px) {
+@media (min-width: 560px) {
   .ee-facts {
     grid-template-columns: 1fr 1fr;
-    gap: 36px;
+    gap: 32px;
   }
 }
 .ee-facts dt {
   font: italic 1.15rem var(--display);
-  color: var(--accent);
+  color: var(--gold);
   margin-bottom: 6px;
+}
+.ee-facts dd {
+  color: var(--soft);
 }
 .ee-loves li {
   position: relative;
@@ -1401,46 +1491,67 @@
   top: 0.72em;
   width: 5px;
   height: 5px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--gold);
   transform: rotate(45deg);
 }
 .ee-quote {
-  margin: 44px 0 0;
-  padding-left: 26px;
-  border-left: 1px solid var(--accent);
+  margin: 40px 0 0;
+  text-align: center;
 }
 .ee-quote p {
-  font: italic 400 clamp(1.4rem, 4.6vw, 1.75rem) / 1.35 var(--display);
+  font: italic 400 clamp(1.35rem, 4.6vw, 1.7rem) / 1.4 var(--display);
   text-wrap: balance;
+}
+.ee-quote p::before,
+.ee-quote p::after {
+  color: var(--gold);
+}
+.ee-quote p::before {
+  content: '“';
+}
+.ee-quote p::after {
+  content: '”';
 }
 .ee-quote figcaption {
   margin-top: 10px;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: var(--soft);
 }
-.ee-intro-msg {
-  margin-top: 36px;
+.ee-story-msg {
+  margin-top: 34px;
   color: var(--soft);
 }
 .ee-sign {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 16px;
-  margin-top: 22px;
+  margin-top: 26px;
 }
 .ee-signature {
-  font: italic 400 2.4rem/1 var(--display);
-  color: var(--plum);
+  font: italic 400 2.5rem/1 var(--display);
+  color: var(--gold-hi);
 }
 .ee-sign-seal {
   width: 58px;
   transform: rotate(-8deg);
 }
+/* the window box: flowers spilling over the sill */
+.ee-sill {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -54px;
+  z-index: 6;
+  width: 116%;
+  max-width: none;
+  pointer-events: none;
+}
 
-/* ── interlude (a plate) ─────────────────────────────────────────────────── */
+/* ── interlude: words that become butterflies ────────────────────────────── */
 
 .ee-interlude {
-  min-height: 72svh;
+  min-height: 76svh;
   display: grid;
   place-items: center;
   text-align: center;
@@ -1451,8 +1562,8 @@
   max-width: 16ch;
   font: italic 400 clamp(2.1rem, 8vw, 4rem) / 1.12 var(--display);
   text-wrap: balance;
+  text-shadow: 0 0 36px rgba(203, 187, 233, 0.35);
 }
-/* each word lifts off and becomes a butterfly as the guest reads past */
 .ee-iw {
   --x: max(0, var(--sp, 0) - 0.47 - var(--i) * 0.022);
   position: relative;
@@ -1481,7 +1592,7 @@
   will-change: transform;
 }
 
-/* ── her metamorphosis (a page) ──────────────────────────────────────────── */
+/* ── her metamorphosis: a tower of windows that light as she grows ───────── */
 
 .ee-mt-wrap {
   position: relative;
@@ -1499,7 +1610,7 @@
 .ee-mt-spine i {
   position: absolute;
   inset: 0;
-  background: var(--gold-ink);
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
   transform-origin: 50% 0;
   transform: scaleY(var(--fill, 0));
 }
@@ -1507,8 +1618,8 @@
   position: relative;
   display: grid;
   grid-template-columns: 56px 1fr;
-  gap: 20px;
-  padding-bottom: 52px;
+  gap: 18px;
+  padding-bottom: 40px;
 }
 .ee-mt-medal {
   position: relative;
@@ -1518,16 +1629,23 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--ivory);
   color: var(--soft);
+  background: radial-gradient(circle, #2c1d39, #1a1224);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 0 0 5px var(--night),
+    0 0 0 6px rgba(216, 185, 127, 0.15);
   transition:
     color 0.8s,
-    border-color 0.8s;
+    box-shadow 0.8s;
 }
 .ee-mt.is-reached .ee-mt-medal {
-  color: var(--gold-ink);
-  border-color: var(--gold-ink);
+  color: var(--gold-hi);
+  box-shadow:
+    inset 0 0 0 1px var(--gold),
+    0 0 0 5px var(--night),
+    0 0 0 6px rgba(216, 185, 127, 0.45),
+    0 0 30px rgba(242, 226, 182, 0.3);
 }
 .ee-meta {
   width: 40px;
@@ -1541,13 +1659,27 @@
   opacity: 1;
   transform: none;
 }
+/* each year is a window; it lights when the gold reaches it */
+.ee-mt-text.ee-arch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #120d1c;
+  opacity: 0.6;
+  pointer-events: none;
+  transition: opacity 1.2s var(--glide);
+}
+.ee-mt.is-reached .ee-mt-text.ee-arch::after {
+  opacity: 0;
+}
 .ee-mt-age {
   font: italic 1.08rem var(--display);
-  color: var(--accent);
+  color: var(--gold);
 }
 .ee-mt-title {
   margin: 2px 0 8px;
-  font: 400 1.6rem/1.15 var(--display);
+  font: 400 1.55rem/1.15 var(--display);
 }
 .ee-mt-body {
   color: var(--soft);
@@ -1555,7 +1687,7 @@
 }
 .ee-mt-quote {
   margin-top: 12px;
-  font: italic 1.15rem/1.4 var(--display);
+  font: italic 1.12rem/1.4 var(--display);
 }
 .ee-mt-family {
   margin-top: 12px;
@@ -1568,13 +1700,18 @@
   padding-bottom: 0;
 }
 .ee-mt-medal.is-open {
-  border-color: var(--gold-ink);
+  box-shadow:
+    inset 0 0 0 1px var(--gold),
+    0 0 0 5px var(--night),
+    0 0 0 6px rgba(216, 185, 127, 0.45),
+    0 0 40px rgba(242, 226, 182, 0.4);
 }
 .ee-mt-medal.is-open .ee-bf {
   width: 40px;
 }
 .ee-mt-fly {
   font: italic 400 clamp(1.5rem, 5vw, 2rem) / 1.25 var(--display);
+  color: var(--gold-hi);
 }
 @media (min-width: 860px) {
   .ee-mt-spine {
@@ -1589,7 +1726,6 @@
     grid-row: 1;
     width: 72px;
     height: 72px;
-    margin-left: 0;
   }
   .ee-meta {
     width: 50px;
@@ -1603,9 +1739,6 @@
     grid-column: 3;
     grid-row: 1;
   }
-  .ee-mt.is-finale {
-    grid-template-columns: 1fr 72px 1fr;
-  }
   .ee-mt.is-finale .ee-mt-fly {
     grid-column: 3;
   }
@@ -1614,59 +1747,118 @@
   }
 }
 
-/* ── the night: the invitation card (a page) ─────────────────────────────── */
+/* ── the night: great doors that open on the invitation ──────────────────── */
 
-.ee-invite {
-  position: relative;
-  max-width: 560px;
+.ee-doors {
+  max-width: 580px;
   margin: 0 auto;
-  padding: 60px 28px 46px;
   text-align: center;
-  background: var(--paper-hi);
-  border-radius: 2px;
-  box-shadow:
-    0 1px 0 rgba(42, 28, 44, 0.05),
-    0 36px 60px -34px rgba(42, 28, 44, 0.45);
 }
-.ee-invite::before {
+.ee-doors-arch {
+  position: relative;
+  padding: min(calc(50vw - 16px), 290px) 26px 46px;
+  border-radius: 1000px 1000px 10px 10px;
+  background: var(--window);
+  box-shadow: var(--frame);
+  overflow: hidden;
+  perspective: 1500px;
+}
+.ee-doors-arch .ee-arch-rose {
+  z-index: 1;
+}
+.ee-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  width: 50%;
+  background:
+    radial-gradient(80% 40% at 50% 100%, rgba(242, 178, 140, 0.12), rgba(242, 178, 140, 0) 70%),
+    linear-gradient(180deg, #2b1c36 0%, #22172d 60%, #1d1427 100%);
+  box-shadow:
+    inset 0 0 0 10px #1a1224,
+    inset 0 0 0 11px rgba(216, 185, 127, 0.45);
+  transition: transform 1.7s cubic-bezier(0.6, 0, 0.2, 1);
+  backface-visibility: hidden;
+}
+.ee-door.is-l {
+  left: 0;
+  transform-origin: 0 50%;
+}
+.ee-door.is-r {
+  right: 0;
+  transform-origin: 100% 50%;
+}
+.ee-door::before,
+.ee-door::after {
   content: '';
   position: absolute;
-  inset: 10px;
-  border: 1px solid rgba(133, 98, 43, 0.4);
-  pointer-events: none;
+  left: 24px;
+  right: 24px;
+  border: 1px solid rgba(216, 185, 127, 0.32);
 }
-.ee-corner {
+.ee-door::before {
+  top: 30%;
+  bottom: 40%;
+  border-radius: 999px 999px 4px 4px;
+}
+.ee-door::after {
+  top: 66%;
+  bottom: 30px;
+  border-radius: 4px;
+}
+.ee-door-ring {
   position: absolute;
-  width: 40px;
-  color: var(--gold-ink);
+  top: 58%;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
 }
-.ee-corner.tl {
-  top: 5px;
-  left: 5px;
+.ee-door.is-l .ee-door-ring {
+  right: 12px;
 }
-.ee-corner.tr {
-  top: 5px;
-  right: 5px;
-  transform: scaleX(-1);
+.ee-door.is-r .ee-door-ring {
+  left: 12px;
 }
-.ee-corner.bl {
-  bottom: 5px;
-  left: 5px;
-  transform: scaleY(-1);
+.ee-door-bf {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  z-index: 5;
+  width: 46px;
+  margin-left: -23px;
+  transition:
+    transform 1.6s var(--lift),
+    opacity 1.2s;
 }
-.ee-corner.br {
-  bottom: 5px;
-  right: 5px;
-  transform: scale(-1);
+.ee-door-bf .ee-bf-w {
+  animation-duration: 2.6s !important;
+}
+.ee-doors.is-open .ee-door.is-l {
+  transform: rotateY(88deg);
+}
+.ee-doors.is-open .ee-door.is-r {
+  transform: rotateY(-88deg);
+}
+.ee-doors.is-open .ee-door-bf {
+  transform: translate3d(90px, -420px, 0) rotate(20deg) scale(0.6);
+  opacity: 0;
+}
+.ee-doors-toggle {
+  margin-top: 10px;
+  font-size: 0.86rem;
+  color: var(--soft);
 }
 .ee-invite-together {
   font: italic 1.08rem var(--display);
-  color: var(--soft);
+  color: var(--lilac);
 }
 .ee-invite-name {
   margin: 0.2em 0 0.3em;
   font: italic 400 clamp(2.3rem, 9.6vw, 3.4rem) / 1.06 var(--display);
   text-wrap: balance;
+  text-shadow: 0 0 30px rgba(203, 187, 233, 0.35);
 }
 .ee-invite-ask {
   max-width: 26ch;
@@ -1683,13 +1875,15 @@
 }
 .ee-datebar span {
   padding: 9px 0;
-  border-block: 1px solid var(--line);
+  border-block: 1px solid var(--gold-line);
   font: 500 0.86rem var(--text);
   letter-spacing: 0.04em;
 }
 .ee-datebar strong {
   font: 400 4.6rem/0.9 var(--display);
   font-variant-numeric: lining-nums;
+  color: var(--gold-hi);
+  text-shadow: 0 0 30px rgba(216, 185, 127, 0.4);
 }
 .ee-invite-time {
   font: italic 1.15rem var(--display);
@@ -1726,28 +1920,28 @@
   color: var(--soft);
 }
 
-/* the moon dial: a window of night set into the page */
+/* the moon dial: the countdown read from the face of the moon */
 .ee-dial {
-  margin: clamp(60px, 11vw, 96px) auto 0;
+  margin: clamp(64px, 12vw, 100px) auto 0;
   text-align: center;
 }
 .ee-dial-face {
   position: relative;
-  width: min(76vw, 300px);
+  width: min(76vw, 310px);
   aspect-ratio: 1;
   margin: 0 auto;
   border-radius: 50%;
   overflow: hidden;
   overflow: clip;
-  color: var(--moon);
+  color: var(--ink);
   background:
-    radial-gradient(circle at 50% 40%, rgba(232, 198, 192, 0.16), transparent 62%),
-    var(--night);
+    radial-gradient(circle at 50% 50%, rgba(251, 244, 234, 0.72) 0 42%, rgba(251, 244, 234, 0.35) 64%, rgba(251, 244, 234, 0.1) 100%),
+    var(--art-moon) center / 112% no-repeat,
+    #e9dfd5;
   box-shadow:
-    inset 0 0 0 1px rgba(201, 166, 107, 0.38),
-    0 0 0 8px var(--paper-hi),
-    0 0 0 9px rgba(133, 98, 43, 0.32),
-    0 34px 60px -30px rgba(27, 19, 34, 0.7);
+    0 0 0 6px var(--night),
+    0 0 0 7px var(--gold-line),
+    0 0 70px 10px rgba(242, 226, 182, 0.22);
 }
 .ee-dial-ticks {
   position: absolute;
@@ -1756,11 +1950,15 @@
   height: 100%;
 }
 .ee-dial-ticks circle {
-  fill: var(--gold);
+  fill: #6b4a7a;
   transition: opacity 0.5s;
 }
 .ee-dial-ticks circle.is-dim {
-  opacity: 0.22;
+  opacity: 0.25;
+}
+.ee-dial-num {
+  fill: #5a3f63;
+  font: italic 5.4px var(--display);
 }
 .ee-dial-orbit {
   position: absolute;
@@ -1786,13 +1984,14 @@
 .ee-dial-n {
   font: 400 clamp(4rem, 19vw, 5.6rem) / 0.95 var(--display);
   font-variant-numeric: lining-nums tabular-nums;
+  color: #2a1c34;
 }
 .ee-dial-unit {
   font: italic 1.12rem var(--display);
-  color: var(--gold);
+  color: #6b4a7a;
 }
 .ee-dial-rest {
-  margin-top: 26px;
+  margin-top: 28px;
   font-size: 0.98rem;
   color: var(--soft);
   font-variant-numeric: tabular-nums;
@@ -1899,7 +2098,7 @@
   display: grid;
   place-items: start center;
   padding-top: 4%;
-  background: var(--paper-hi);
+  background: #fff8ee;
   font: italic 1rem var(--display);
   color: var(--ink);
   border-radius: 1px;
@@ -1942,84 +2141,122 @@
   opacity: 0;
 }
 
-/* ── her court: the treasures as a table of contents (a page) ────────────── */
+/* ── the hall of treasures: seven lit alcoves ────────────────────────────── */
 
-.ee-toc {
-  border-top: 1px solid var(--line);
+.ee-niches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 26px 10px;
+  max-width: 1000px;
+  margin: 0 auto;
 }
-.ee-toc li {
-  border-bottom: 1px solid var(--line);
+.ee-niches > li {
+  width: calc(33.333% - 7px);
+  max-width: 220px;
 }
-.ee-toc-row {
+@media (min-width: 760px) {
+  .ee-niches {
+    gap: 40px 22px;
+  }
+  .ee-niches > li {
+    width: calc(25% - 17px);
+  }
+}
+.ee-niche {
   width: 100%;
-  min-height: 80px;
-  display: grid;
-  grid-template-columns: 54px 1fr auto;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 12px 4px;
-  text-align: left;
+  gap: 4px;
+  text-align: center;
 }
-.ee-toc-art {
-  display: grid;
-  place-items: center;
-  height: 66px;
+.ee-niche-no {
+  font: italic 1.05rem var(--display);
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.ee-niche-arch {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4.1;
+  margin-bottom: 10px;
+  border-radius: 1000px 1000px 8px 8px;
+  background:
+    radial-gradient(70% 50% at 50% 0%, rgba(242, 226, 182, 0.26), rgba(242, 226, 182, 0) 72%),
+    linear-gradient(180deg, #2a1d38 0%, #1c1427 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(216, 185, 127, 0.55),
+    inset 0 0 0 6px rgba(18, 13, 28, 0.6),
+    inset 0 0 0 7px rgba(216, 185, 127, 0.18);
+}
+/* the spotlight from above brightens when the alcove is chosen */
+.ee-niche-arch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(60% 55% at 50% 30%, rgba(242, 226, 182, 0.22), rgba(242, 226, 182, 0));
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+/* a pedestal of light under each treasure */
+.ee-niche-arch::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 11%;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(242, 226, 182, 0.45), rgba(242, 226, 182, 0));
+}
+.ee-niche-art {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 30%;
+  bottom: 14%;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
   transition: transform 0.6s var(--spring);
 }
-.ee-toc-art .ee-prop {
-  height: 66px;
+.ee-niche-art .ee-prop {
+  height: 100%;
 }
-.ee-toc-art .ee-candle {
-  height: 66px;
-  width: 22px;
+.ee-niche-art .ee-candle {
+  height: 100%;
+  width: 26px;
 }
-.ee-toc-art .ee-sapphire {
-  width: 54px;
+.ee-niche-art .ee-sapphire {
+  width: 78%;
+  align-self: center;
 }
-.ee-toc-art .ee-keepsake {
-  width: 42px;
+.ee-niche-art .ee-keepsake {
+  width: 52%;
 }
-.ee-toc-art .ee-coupe {
-  height: 60px;
+.ee-niche-art .ee-coupe {
+  height: 92%;
 }
-.ee-toc-title {
-  display: block;
-  font: 400 1.45rem/1.15 var(--display);
+.ee-niche-title {
+  font: 400 clamp(1.02rem, 3.6vw, 1.3rem) / 1.15 var(--display);
 }
-.ee-toc-name {
-  display: block;
-  font: italic 1rem/1.3 var(--display);
+.ee-niche-name {
+  font: italic clamp(0.8rem, 3vw, 0.95rem) / 1.3 var(--display);
   color: var(--soft);
 }
-.ee-toc-dots {
-  display: none;
-}
-.ee-toc-no {
-  min-width: 2.4em;
-  text-align: right;
-  font: italic 1.15rem var(--display);
-  color: var(--accent);
-}
-@media (min-width: 640px) {
-  .ee-toc-row {
-    grid-template-columns: 64px auto 1fr auto;
-  }
-  .ee-toc-dots {
-    display: block;
-    align-self: end;
-    margin-bottom: 0.9em;
-    border-bottom: 1px dotted var(--line);
-  }
+.ee-niche:active .ee-niche-art {
+  transform: translate3d(0, -6px, 0);
 }
 @media (hover: hover) {
-  .ee-toc-row:hover .ee-toc-art {
-    transform: translate3d(0, -5px, 0) rotate(-5deg);
+  .ee-niche:hover .ee-niche-art {
+    transform: translate3d(0, -8px, 0) rotate(-3deg);
   }
-  .ee-toc-row:hover .ee-toc-title {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 5px;
-    text-decoration-thickness: 1px;
+  .ee-niche:hover .ee-niche-arch::before {
+    opacity: 1;
   }
 }
 
@@ -2039,6 +2276,9 @@
 .ee-tr.is-wide .ee-tr-art {
   justify-content: center;
 }
+.ee-tr.is-wide .ee-head-rule {
+  margin-inline: auto;
+}
 .ee-tr.is-wide .ee-tr-body {
   text-align: center;
 }
@@ -2057,10 +2297,30 @@
   max-width: 32rem;
 }
 .ee-tr-art {
+  position: relative;
   display: flex;
   align-items: flex-end;
   height: 136px;
   margin-bottom: 22px;
+}
+/* each treasure stands in a pool of its own light */
+.ee-tr-art::before {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  width: 180px;
+  height: 180px;
+  margin-left: -90px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(242, 226, 182, 0.18), rgba(242, 226, 182, 0));
+  pointer-events: none;
+}
+.ee-tr:not(.is-wide) .ee-tr-art::before {
+  left: 60px;
+}
+.ee-tr-art > * {
+  position: relative;
 }
 .ee-tr-art .ee-prop {
   height: 136px;
@@ -2078,10 +2338,13 @@
 .ee-tr-art .ee-coupe {
   height: 130px;
 }
+.ee-tr-title {
+  font: 400 clamp(2.25rem, 8.6vw, 4.1rem) / 1.04 var(--display);
+}
 .ee-tr-name {
-  margin-top: 0.7rem;
+  margin-top: 0.6rem;
   font: italic 1.4rem/1.25 var(--display);
-  color: var(--accent);
+  color: var(--lilac);
 }
 .ee-tr-sub {
   margin-top: 1rem;
@@ -2109,13 +2372,14 @@
   gap: 12px;
   margin-bottom: 20px;
   padding: 12px 16px;
-  border: 1px solid var(--accent);
-  border-radius: 3px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
   text-align: left;
   font-size: 0.95rem;
+  background: rgba(216, 185, 127, 0.08);
 }
 .ee-tr.is-wide .ee-you {
-  max-width: 460px;
+  max-width: 480px;
   margin-inline: auto;
 }
 .ee-you-bf {
@@ -2133,31 +2397,68 @@
   margin-top: 14px;
 }
 
-/* I · her dance card */
+/* I · the ballroom: her dance card, tassel and all */
 .ee-dancecard {
   position: relative;
-  padding: 30px 16px 16px;
-  background: var(--paper-hi);
-  border-radius: 2px;
-  box-shadow:
-    0 1px 0 rgba(42, 28, 44, 0.05),
-    0 36px 60px -36px rgba(42, 28, 44, 0.42);
+  --cut: 18px;
+}
+.ee-dancecard::before,
+.ee-dancecard-in {
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
 }
 .ee-dancecard::before {
   content: '';
   position: absolute;
-  inset: 8px;
-  border: 1px solid rgba(133, 98, 43, 0.32);
-  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(160deg, var(--gold-hi), rgba(216, 185, 127, 0.4) 45%, var(--gold-hi));
+}
+.ee-dancecard-in {
+  position: relative;
+  margin: 1px;
+  padding: 34px 14px 16px;
+  background:
+    radial-gradient(80% 30% at 50% 0%, rgba(234, 195, 192, 0.14), rgba(234, 195, 192, 0)),
+    linear-gradient(180deg, #271a34, #1c1427);
+}
+.ee-dancecard-perch {
+  display: block;
+  margin: 0 auto 6px;
+  color: var(--gold);
+}
+.ee-tassel {
+  position: absolute;
+  top: 10px;
+  left: 26px;
+  z-index: 2;
+  width: 2px;
+  height: 74px;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+  transform-origin: 50% 0;
+  animation: ee-tassel 4.2s ease-in-out infinite;
+}
+.ee-tassel::after {
+  content: '';
+  position: absolute;
+  left: -6px;
+  bottom: -20px;
+  width: 14px;
+  height: 24px;
+  border-radius: 40% 40% 50% 50% / 30% 30% 70% 70%;
+  background: repeating-linear-gradient(90deg, #f2e2b6 0 1px, #c79f5f 1px 3px);
+}
+@keyframes ee-tassel {
+  50% {
+    transform: rotate(5deg);
+  }
 }
 .ee-dancecard-title {
   margin-bottom: 14px;
   text-align: center;
-  font: italic 1.5rem var(--display);
-  color: var(--accent);
+  font: italic 1.55rem var(--display);
+  color: var(--gold-hi);
 }
 .ee-dances li + li {
-  border-top: 1px dotted rgba(42, 28, 44, 0.22);
+  border-top: 1px dotted rgba(248, 239, 232, 0.18);
 }
 .ee-dance {
   position: relative;
@@ -2181,7 +2482,7 @@
   padding-top: 2px;
   text-align: right;
   font: italic 1.3rem/1.2 var(--display);
-  color: var(--accent);
+  color: var(--gold);
   font-variant-numeric: lining-nums;
 }
 .ee-dance-who {
@@ -2202,28 +2503,28 @@
   grid-area: song;
   margin-top: 2px;
   font: italic 0.98rem var(--display);
-  color: var(--accent);
+  color: var(--blush);
 }
 .ee-mark {
   grid-area: mark;
   width: 24px;
   justify-self: end;
-  color: var(--acc);
+  color: #e88aa2;
 }
 .ee-mark.ee-bf {
   width: 28px;
 }
 .ee-dance.is-you {
-  background: rgba(232, 198, 192, 0.42);
+  background: rgba(234, 195, 192, 0.14);
 }
 @media (hover: hover) {
   .ee-dance:hover {
-    background: rgba(232, 198, 192, 0.26);
+    background: rgba(234, 195, 192, 0.08);
   }
 }
 @media (min-width: 600px) {
-  .ee-dancecard {
-    padding: 34px 26px 22px;
+  .ee-dancecard-in {
+    padding: 38px 26px 22px;
   }
   .ee-dance {
     grid-template-columns: 2.4rem 1fr auto 28px;
@@ -2239,12 +2540,16 @@
   }
 }
 
-/* II · a page of promises: names printed in a hairline table */
+/* II · the moonlit trellis of white roses */
 .ee-promises {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
+  border-top: 1px solid rgba(216, 185, 127, 0.25);
+  border-left: 1px solid rgba(216, 185, 127, 0.25);
+  background:
+    repeating-linear-gradient(45deg, rgba(216, 185, 127, 0.07) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(-45deg, rgba(216, 185, 127, 0.07) 0 1px, transparent 1px 26px),
+    radial-gradient(80% 60% at 50% 0%, rgba(203, 187, 233, 0.12), rgba(203, 187, 233, 0));
 }
 @media (min-width: 600px) {
   .ee-promises {
@@ -2252,13 +2557,13 @@
   }
 }
 .ee-promises li {
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border-right: 1px solid rgba(216, 185, 127, 0.25);
+  border-bottom: 1px solid rgba(216, 185, 127, 0.25);
 }
 .ee-promise {
   width: 100%;
   height: 100%;
-  min-height: 122px;
+  min-height: 124px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2271,7 +2576,7 @@
 .ee-promise-mark {
   width: 22px;
   margin-bottom: 6px;
-  color: #8f8fac;
+  color: #dcd8f0;
   transition: transform 0.6s var(--spring);
 }
 .ee-promise-mark.ee-bf {
@@ -2285,18 +2590,18 @@
   color: var(--soft);
 }
 .ee-promise.is-you {
-  background: rgba(232, 198, 192, 0.4);
+  background: rgba(234, 195, 192, 0.14);
 }
 @media (hover: hover) {
   .ee-promise:hover {
-    background: rgba(255, 248, 238, 0.85);
+    background: rgba(203, 187, 233, 0.1);
   }
   .ee-promise:hover .ee-promise-mark {
     transform: translate3d(0, -3px, 0) rotate(-8deg);
   }
 }
 
-/* III · candles: a constellation you light (a plate) */
+/* III · candles: a constellation you light */
 .ee-csky {
   position: relative;
   max-width: 860px;
@@ -2311,7 +2616,7 @@
   overflow: visible;
 }
 .ee-const line {
-  stroke: rgba(201, 166, 107, 0.55);
+  stroke: rgba(242, 226, 182, 0.6);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
   stroke-dasharray: 1;
@@ -2339,23 +2644,6 @@
   width: 28px;
   height: calc(var(--h, 0.8) * 100px);
 }
-@media (min-width: 760px) {
-  .ee-csky {
-    height: calc(var(--rows, 3) * 176px + 30px);
-  }
-  .ee-cand {
-    width: 96px;
-    min-height: 160px;
-  }
-  .ee-cand .ee-candle {
-    width: 40px;
-    height: calc(var(--h, 0.8) * 140px);
-  }
-  .ee-cand-name {
-    font-size: 0.82rem;
-    max-width: 100px;
-  }
-}
 .ee-cand .ee-candle-taper {
   opacity: 0.5;
   transition: opacity 0.8s;
@@ -2377,13 +2665,30 @@
   color: var(--moon);
 }
 .ee-cand.is-sel .ee-cand-name {
-  color: var(--gold);
+  color: var(--gold-hi);
 }
 .ee-cand:active {
   transform: scale(0.94);
 }
+@media (min-width: 760px) {
+  .ee-csky {
+    height: calc(var(--rows, 3) * 176px + 30px);
+  }
+  .ee-cand {
+    width: 96px;
+    min-height: 160px;
+  }
+  .ee-cand .ee-candle {
+    width: 40px;
+    height: calc(var(--h, 0.8) * 140px);
+  }
+  .ee-cand-name {
+    font-size: 0.82rem;
+    max-width: 100px;
+  }
+}
 
-/* the chosen one, shown on a card laid on the night */
+/* the chosen one, shown in a small lit window */
 .ee-spot {
   margin: 26px auto 0;
   max-width: 480px;
@@ -2391,24 +2696,22 @@
 }
 .ee-spot-card,
 .ee-blessing {
-  padding: 26px 24px;
+  padding: 40px 24px 24px;
   text-align: center;
-  color: var(--ink);
-  background: var(--paper-hi);
-  border-radius: 2px;
-  box-shadow: 0 30px 50px -30px rgba(5, 2, 10, 0.7);
+  border-radius: 50% 50% 10px 10px / 46px 46px 10px 10px;
+  background: var(--window);
+  box-shadow: var(--frame);
   animation: ee-card-in 0.7s var(--glide);
-  --soft: var(--ink-soft);
 }
 @keyframes ee-card-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 16px, 0) rotate(-1deg);
+    transform: translate3d(0, 16px, 0) scale(0.97);
   }
 }
 .ee-spot-no {
   font: italic 1rem var(--display);
-  color: var(--gold-ink);
+  color: var(--gold);
 }
 .ee-spot-name {
   margin-top: 2px;
@@ -2416,7 +2719,7 @@
 }
 .ee-spot-rel {
   font-size: 0.9rem;
-  color: var(--ink-soft);
+  color: var(--soft);
 }
 .ee-spot-msg {
   margin: 14px auto 0;
@@ -2426,8 +2729,6 @@
 .ee-spot-card .ee-link,
 .ee-blessing .ee-link {
   margin-top: 8px;
-  color: var(--ink);
-  text-decoration-color: var(--gold-ink);
 }
 .ee-spot-hint {
   text-align: center;
@@ -2480,7 +2781,7 @@
 }
 .ee-lv-no {
   font: italic 0.95rem var(--display);
-  color: var(--accent);
+  color: var(--gold);
 }
 .ee-lv-name {
   font-size: 0.95rem;
@@ -2492,7 +2793,7 @@
   text-align: right;
 }
 
-/* IV · balloons: a dusk sky of dreams (a plate) */
+/* IV · balloons: a sky of dreams */
 .ee-bal-field {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -2507,8 +2808,8 @@
   }
 }
 .ee-bal {
-  min-width: 0;
   position: relative;
+  min-width: 0;
   height: 128px;
   display: flex;
   justify-content: center;
@@ -2547,11 +2848,8 @@
   transform: translate3d(0, -130vh, 0);
   transition: transform 3.4s cubic-bezier(0.5, 0, 0.75, 1) calc(var(--k) * 60ms);
 }
-.ee-bal:active .ee-bal-float {
-  animation-play-state: paused;
-}
 
-/* V & VI · sapphire envelopes and golden keepsakes (pages) */
+/* V & VI · sapphire letters and golden keepsakes, floating in the air */
 .ee-envs,
 .ee-keepsakes {
   display: grid;
@@ -2573,16 +2871,23 @@
   min-height: 44px;
   transition: transform 0.4s var(--spring);
 }
+.ee-gift > :first-child {
+  animation: ee-float 5.6s ease-in-out infinite;
+  animation-delay: calc(var(--k, 0) * -0.63s);
+}
+@keyframes ee-float {
+  50% {
+    translate: 0 -7px;
+  }
+}
 .ee-gift:nth-child(3n + 1) {
   rotate: -2.5deg;
 }
 .ee-gift:nth-child(3n + 2) {
   rotate: 1.8deg;
-  translate: 0 6px;
 }
 .ee-gift:nth-child(4n) {
   rotate: -0.8deg;
-  translate: 0 -4px;
 }
 .ee-gift:active {
   transform: scale(0.95);
@@ -2603,9 +2908,9 @@
   text-align: center;
 }
 .ee-gift.is-sel .ee-gift-name {
-  color: var(--fg);
+  color: var(--moon);
   text-decoration: underline;
-  text-decoration-color: var(--accent);
+  text-decoration-color: var(--gold);
   text-underline-offset: 4px;
 }
 .ee-gift.is-you .ee-gift-name::before {
@@ -2616,33 +2921,25 @@
   margin-right: 6px;
   vertical-align: 0.15em;
   border-radius: 50%;
-  background: var(--accent);
-}
-@media (hover: hover) {
-  .ee-gift:hover {
-    transform: translate3d(0, -3px, 0);
-  }
+  background: var(--gold);
 }
 .ee-stage {
   min-height: 72px;
   margin: 28px 0 0;
 }
-.ee-stage .ee-spot-hint {
-  text-align: left;
-}
 .ee-blessing {
   text-align: left;
-  border: 1px solid rgba(133, 98, 43, 0.28);
-  box-shadow: 0 30px 50px -34px rgba(42, 28, 44, 0.4);
 }
 .ee-blessing.is-gold {
-  border-top: 3px solid var(--gold);
+  box-shadow:
+    var(--frame),
+    0 0 50px rgba(216, 185, 127, 0.16);
 }
 .ee-blessing .ee-spot-msg {
   margin-left: 0;
 }
 
-/* VII · toasts: crystal coupes (a plate) */
+/* VII · toasts: crystal coupes */
 .ee-glasses {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -2702,7 +2999,7 @@
   text-overflow: ellipsis;
 }
 .ee-glassbtn.is-sel .ee-glass-name {
-  color: var(--gold);
+  color: var(--gold-hi);
 }
 .ee-glassbtn:active {
   transform: rotate(-6deg) scale(0.96);
@@ -2723,7 +3020,7 @@
   }
 }
 
-/* ── the program (a plate) ───────────────────────────────────────────────── */
+/* ── the program: a night written in the stars ───────────────────────────── */
 
 .ee-prog {
   position: relative;
@@ -2737,7 +3034,7 @@
   top: 20px;
   bottom: 20px;
   width: 1px;
-  background: var(--line);
+  background: linear-gradient(180deg, transparent, var(--gold-line) 8%, var(--gold-line) 92%, transparent);
 }
 .ee-prog li {
   display: grid;
@@ -2765,7 +3062,7 @@
   height: 5px;
   border-radius: 50%;
   background: var(--moon);
-  box-shadow: 0 0 10px 2px rgba(246, 235, 228, 0.35);
+  box-shadow: 0 0 10px 2px rgba(248, 239, 232, 0.4);
 }
 .ee-prog li.is-tradition .ee-prog-star::before {
   display: none;
@@ -2780,6 +3077,7 @@
 }
 .ee-prog li.is-tradition .ee-prog-what {
   font: italic 1.22rem/1.3 var(--display);
+  color: var(--gold-hi);
 }
 .ee-prog-what small {
   display: block;
@@ -2787,7 +3085,7 @@
   color: var(--soft);
 }
 
-/* ── film (a plate, only when there is a video) ──────────────────────────── */
+/* ── film (only when there is a video) ───────────────────────────────────── */
 
 .ee-films {
   display: flex;
@@ -2807,12 +3105,12 @@
   display: grid;
   place-items: center;
   aspect-ratio: 16 / 9;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: radial-gradient(circle at 50% 60%, rgba(232, 198, 192, 0.2), transparent 70%);
+  border-radius: 1000px 1000px 8px 8px / 120px 120px 8px 8px;
+  background: var(--window);
+  box-shadow: var(--frame);
 }
 .ee-film-bf {
-  width: 40%;
+  width: 36%;
   color: var(--gold);
   opacity: 0.6;
 }
@@ -2823,37 +3121,36 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: var(--moon);
+  background: var(--gold-hi);
   color: var(--ink);
   transition: transform 0.4s var(--spring);
-}
-@media (hover: hover) {
-  .ee-film-card:hover .ee-film-play {
-    transform: scale(1.08);
-  }
 }
 .ee-film-label {
   font: italic 1.15rem var(--display);
 }
 
-/* ── the venue (a page) ──────────────────────────────────────────────────── */
+/* ── the venue: a window with the castle in its head ─────────────────────── */
 
-.ee-venue-art {
-  width: 100%;
-  max-width: 180px;
-  margin-bottom: 26px;
-  color: var(--gold-ink);
+.ee-venue-win {
+  text-align: center;
 }
-@media (min-width: 900px) {
-  .ee-venue-art {
-    max-width: 260px;
-    position: sticky;
-    top: 120px;
-  }
+.ee-venue-art {
+  position: absolute;
+  left: 50%;
+  top: min(7vw, 46px);
+  width: min(48vw, 280px);
+  color: var(--gold);
+  translate: -50% 0;
+}
+.ee-venue-perch {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  translate: -50% 0;
 }
 .ee-venue-hall {
   font: italic 1.12rem var(--display);
-  color: var(--accent);
+  color: var(--lilac);
 }
 .ee-venue-name {
   margin-top: 4px;
@@ -2864,39 +3161,124 @@
   margin-top: 8px;
   color: var(--soft);
 }
-.ee-venue-body .ee-actions {
-  margin: 24px 0 8px;
-}
-.ee-venue-body .ee-link {
-  margin-right: 22px;
+.ee-venue-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  margin-top: 10px;
 }
 .ee-venue-more {
   display: grid;
   gap: 14px;
   margin: 14px 0;
   padding: 18px 0;
+  text-align: left;
   border-block: 1px solid var(--line);
 }
 .ee-venue-more dt {
   font: italic 1.02rem var(--display);
-  color: var(--accent);
+  color: var(--gold);
+}
+.ee-venue-more dd {
+  color: var(--soft);
 }
 .ee-map {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
   margin-top: 14px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
 }
 
-/* ── attire (a page) ─────────────────────────────────────────────────────── */
+/* ── attire: her wardrobe of ribbons ─────────────────────────────────────── */
 
+.ee-wardrobe {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 clamp(8px, 3vw, 26px);
+  max-width: 760px;
+  margin: 0 auto 50px;
+  padding-top: 12px;
+}
+.ee-rod {
+  position: absolute;
+  top: 6px;
+  left: 3%;
+  right: 3%;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--gold-hi), #a98450);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+.ee-rod::before,
+.ee-rod::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--gold-hi), #a98450);
+}
+.ee-rod::before {
+  left: -10px;
+}
+.ee-rod::after {
+  right: -10px;
+}
+.ee-ribbon {
+  width: clamp(42px, 11.5vw, 84px);
+  margin-bottom: 18px;
+  text-align: center;
+}
+.ee-ribbon-sway {
+  display: block;
+  transform-origin: 50% 0;
+  animation: ee-ribbon 5.5s ease-in-out infinite;
+  animation-delay: calc(var(--k) * -0.9s);
+}
+@keyframes ee-ribbon {
+  0%,
+  100% {
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.2deg);
+  }
+}
+.ee-ribbon-ring {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 0 auto -3px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+}
+.ee-ribbon-silk {
+  display: block;
+  height: clamp(118px, 34vw, 196px);
+  background:
+    linear-gradient(100deg, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0.42) 44%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.16)),
+    var(--c);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%);
+}
+.ee-ribbon figcaption {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  color: var(--soft);
+}
 .ee-dress-groups {
   display: grid;
   gap: 22px;
+  text-align: center;
 }
-@media (min-width: 640px) {
+@media (min-width: 600px) {
   .ee-dress-groups {
     grid-template-columns: 1fr 1fr;
     gap: 36px;
@@ -2907,45 +3289,9 @@
 .ee-reminders-title {
   margin-bottom: 4px;
   font: italic 1.15rem var(--display);
-  color: var(--accent);
+  color: var(--gold);
 }
-/* the palette, as silk ribbons that drop into place */
-.ee-ribbons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 22px 16px;
-  margin-top: 44px;
-}
-.ee-ribbons > * {
-  transition-duration: 1.1s;
-}
-.ee-ribbons:not(.is-in) > * {
-  transform: translate3d(0, -26px, 0);
-}
-.ee-ribbon {
-  width: 68px;
-  text-align: center;
-}
-.ee-ribbon-silk {
-  display: block;
-  height: 118px;
-  background:
-    linear-gradient(100deg, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0.4) 44%, rgba(255, 255, 255, 0) 58%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.08)),
-    var(--c);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
-  transform-origin: 50% 0;
-  transition: transform 0.8s var(--spring);
-}
-@media (hover: hover) {
-  .ee-ribbon:hover .ee-ribbon-silk {
-    transform: rotate(3deg);
-  }
-}
-.ee-ribbon figcaption {
-  margin-top: 8px;
-  font-size: 0.8rem;
-  line-height: 1.25;
+.ee-dress-groups dd {
   color: var(--soft);
 }
 .ee-dress-notes {
@@ -2954,8 +3300,9 @@
   margin-top: 40px;
   padding-top: 26px;
   border-top: 1px solid var(--line);
+  text-align: center;
 }
-@media (min-width: 640px) {
+@media (min-width: 600px) {
   .ee-dress-notes {
     grid-template-columns: 1fr 1fr;
   }
@@ -2963,6 +3310,7 @@
 .ee-chips {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px 18px;
 }
 .ee-chips span {
@@ -2976,24 +3324,29 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(42, 28, 44, 0.25);
+  box-shadow: 0 0 0 1px rgba(248, 239, 232, 0.4);
 }
 .ee-chips.is-avoid i::after {
   content: '';
   position: absolute;
-  left: -2px;
-  right: -2px;
+  left: -3px;
+  right: -3px;
   top: 50%;
-  height: 1px;
-  background: var(--ink);
+  height: 1.5px;
+  background: var(--moon);
   transform: rotate(-45deg);
 }
 .ee-dress-note {
   margin-top: 30px;
+  text-align: center;
   font: italic 1.2rem/1.45 var(--display);
+  color: var(--blush);
 }
 .ee-reminders {
   margin-top: 36px;
+}
+.ee-reminders-title {
+  text-align: center;
 }
 .ee-reminders li {
   position: relative;
@@ -3010,35 +3363,12 @@
   top: 0.72em;
   width: 5px;
   height: 5px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--gold);
   transform: rotate(45deg);
 }
 
-/* ── forms (on paper) ────────────────────────────────────────────────────── */
+/* ── forms, written in moonlight ─────────────────────────────────────────── */
 
-.ee-paper {
-  --fg: var(--ink);
-  --soft: var(--ink-soft);
-  --line: rgba(42, 28, 44, 0.18);
-  --accent: var(--gold-ink);
-  position: relative;
-  padding: 30px 22px 26px;
-  color: var(--ink);
-  background: var(--paper-hi);
-  border-radius: 2px;
-  box-shadow:
-    0 1px 0 rgba(42, 28, 44, 0.05),
-    0 40px 70px -40px rgba(27, 19, 34, 0.6);
-  text-align: left;
-}
-.is-plate .ee-paper :focus-visible {
-  outline-color: var(--gold-ink);
-}
-@media (min-width: 600px) {
-  .ee-paper {
-    padding: 38px 36px 32px;
-  }
-}
 .ee-field {
   display: block;
   margin-bottom: 18px;
@@ -3047,7 +3377,7 @@
   display: block;
   margin-bottom: 6px;
   font: 500 0.88rem var(--text);
-  color: var(--ink-soft);
+  color: var(--soft);
 }
 .ee-field :is(input, textarea, select) {
   display: block;
@@ -3055,27 +3385,30 @@
   min-height: 48px;
   padding: 11px 14px;
   font: 1rem/1.4 var(--text);
-  color: var(--ink);
-  background: #fffdf9;
-  border: 1px solid rgba(42, 28, 44, 0.24);
-  border-radius: 3px;
+  color: var(--moon);
+  background: rgba(10, 7, 16, 0.45);
+  border: 1px solid rgba(216, 185, 127, 0.35);
+  border-radius: 6px;
   transition:
     border-color 0.25s,
     box-shadow 0.25s;
+}
+.ee-field select option {
+  color: var(--ink);
 }
 .ee-field textarea {
   resize: vertical;
 }
 .ee-field :is(input, textarea, select):focus {
   outline: none;
-  border-color: var(--plum);
-  box-shadow: 0 0 0 3px rgba(133, 98, 43, 0.22);
+  border-color: var(--gold-hi);
+  box-shadow: 0 0 0 3px rgba(216, 185, 127, 0.25);
 }
 .ee-field input[readonly] {
   background: transparent;
 }
 .ee-field ::placeholder {
-  color: rgba(102, 80, 95, 0.7);
+  color: rgba(248, 239, 232, 0.42);
 }
 .ee-field em,
 .ee-err {
@@ -3089,7 +3422,7 @@
   display: block;
   margin-top: 6px;
   font-size: 0.82rem;
-  color: var(--ink-soft);
+  color: var(--soft);
 }
 .ee-check {
   display: flex;
@@ -3098,7 +3431,7 @@
   min-height: 44px;
   margin: 4px 0 18px;
   font-size: 0.92rem;
-  color: var(--ink-soft);
+  color: var(--soft);
   cursor: pointer;
 }
 .ee-check input {
@@ -3106,27 +3439,28 @@
   width: 20px;
   height: 20px;
   margin-top: 2px;
-  accent-color: var(--plum);
+  accent-color: var(--gold);
 }
 .ee-fine {
   margin-top: 12px;
   font-size: 0.82rem;
-  color: var(--ink-soft);
+  color: var(--soft);
 }
 .ee-demo {
   margin-bottom: 20px;
   padding: 8px 12px;
   font-size: 0.82rem;
-  color: var(--ink-soft);
-  background: rgba(232, 198, 192, 0.38);
-  border-radius: 3px;
+  color: var(--soft);
+  background: rgba(234, 195, 192, 0.1);
+  border: 1px dashed rgba(234, 195, 192, 0.35);
+  border-radius: 6px;
 }
 
-/* ── the wish tree (a plate) ─────────────────────────────────────────────── */
+/* ── the wish tree, and the magic mirror you write in ────────────────────── */
 
 .ee-wish-grid {
   display: grid;
-  gap: 36px;
+  gap: 54px;
   align-items: start;
 }
 @media (min-width: 900px) {
@@ -3142,14 +3476,13 @@
 }
 .ee-tree {
   width: 100%;
-  color: rgba(246, 235, 228, 0.5);
+  color: rgba(248, 239, 232, 0.55);
 }
 .ee-tree-tip {
-  fill: rgba(246, 235, 228, 0.45);
-  transition: r 0.6s;
+  fill: rgba(248, 239, 232, 0.5);
 }
 .ee-tree-tip.is-lit {
-  fill: var(--gold);
+  fill: var(--gold-hi);
 }
 .ee-tree-bf {
   position: absolute;
@@ -3201,6 +3534,44 @@
   font-size: 0.82rem;
   color: var(--soft);
 }
+.ee-mirror {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 74px 26px 64px;
+  border-radius: 50% 50% 50% 50% / 130px 130px 130px 130px;
+  background:
+    radial-gradient(90% 40% at 26% 10%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 60%),
+    radial-gradient(70% 30% at 50% 100%, rgba(203, 187, 233, 0.14), rgba(203, 187, 233, 0)),
+    linear-gradient(180deg, #2a1e39, #1e1529);
+  box-shadow:
+    inset 0 0 0 2px rgba(216, 185, 127, 0.8),
+    inset 0 0 0 8px rgba(18, 13, 28, 0.7),
+    inset 0 0 0 9px rgba(216, 185, 127, 0.3),
+    0 0 0 5px rgba(18, 13, 28, 0.8),
+    0 0 0 6px rgba(216, 185, 127, 0.35),
+    0 50px 90px -50px #000;
+}
+.ee-mirror-crest {
+  position: absolute;
+  left: 50%;
+  top: -26px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: var(--gold);
+  background: radial-gradient(circle, #2c1f39, #1a1224);
+  box-shadow:
+    inset 0 0 0 1px var(--gold),
+    0 0 0 4px var(--night);
+  translate: -50% 0;
+}
+.ee-mirror-crest .ee-rule-bf {
+  width: 28px;
+}
 .ee-wings {
   margin: 0 0 14px;
   padding: 0;
@@ -3209,7 +3580,7 @@
 .ee-wings legend {
   margin-bottom: 8px;
   font: 500 0.88rem var(--text);
-  color: var(--ink-soft);
+  color: var(--soft);
 }
 .ee-wings > div {
   display: flex;
@@ -3221,8 +3592,8 @@
   place-items: center;
   width: 56px;
   height: 52px;
-  border: 1px solid rgba(42, 28, 44, 0.18);
-  border-radius: 3px;
+  border: 1px solid rgba(216, 185, 127, 0.3);
+  border-radius: 10px;
   cursor: pointer;
   transition:
     border-color 0.3s,
@@ -3237,12 +3608,12 @@
   cursor: pointer;
 }
 .ee-wings label:has(input:focus-visible) {
-  outline: 2px solid var(--gold-ink);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 .ee-wings label.is-on {
-  border-color: var(--ink);
-  background: rgba(232, 198, 192, 0.35);
+  border-color: var(--gold-hi);
+  background: rgba(216, 185, 127, 0.14);
 }
 .ee-wings label:active {
   transform: scale(0.94);
@@ -3252,6 +3623,7 @@
 }
 .ee-wish-thanks {
   font: italic 1.25rem/1.4 var(--display);
+  text-align: center;
 }
 .ee-wish-form .ee-btn {
   width: 100%;
@@ -3267,13 +3639,42 @@
   transition: transform 1.6s cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 
-/* ── RSVP (a page) ───────────────────────────────────────────────────────── */
+/* ── RSVP: a letter, sealed in wax when it is sent ───────────────────────── */
 
-.ee-rsvp-card {
-  box-shadow:
-    0 1px 0 rgba(42, 28, 44, 0.05),
-    0 40px 70px -44px rgba(42, 28, 44, 0.5);
-  scroll-margin-top: 80px;
+.ee-letter {
+  position: relative;
+  padding: 76px 22px 28px;
+  border-radius: 8px;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.6px), rgba(216, 185, 127, 0.3) 50%, transparent calc(50% + 0.6px)) left top / 50% 86px no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 0.6px), rgba(216, 185, 127, 0.3) 50%, transparent calc(50% + 0.6px)) right top / 50% 86px no-repeat,
+    radial-gradient(80% 30% at 50% 100%, rgba(242, 178, 140, 0.14), rgba(242, 178, 140, 0)),
+    linear-gradient(180deg, #2a1d37, #1f1629);
+  box-shadow: var(--frame);
+  scroll-margin-top: 90px;
+}
+@media (min-width: 600px) {
+  .ee-letter {
+    padding: 84px 40px 34px;
+  }
+}
+.ee-letter-seal {
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  z-index: 6;
+  width: 82px;
+  translate: -50% 0;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
+}
+.ee-letter-seal.is-fresh img {
+  animation: ee-stamp 0.9s var(--spring) 0.2s both;
+}
+@keyframes ee-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.9) rotate(-24deg);
+  }
 }
 .ee-steps {
   position: relative;
@@ -3298,27 +3699,28 @@
   align-items: center;
   gap: 6px;
   font-size: 0.78rem;
-  color: var(--ink-soft);
+  color: var(--soft);
 }
 .ee-step-dot {
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  border: 1px solid rgba(42, 28, 44, 0.35);
-  background: var(--paper-hi);
+  border: 1px solid rgba(248, 239, 232, 0.45);
+  background: var(--night);
   transition:
     background-color 0.4s,
     border-color 0.4s,
     transform 0.5s var(--spring);
 }
 .ee-steps li.is-on {
-  color: var(--ink);
+  color: var(--moon);
   font-weight: 600;
 }
 .ee-steps li.is-on .ee-step-dot {
-  background: var(--ink);
-  border-color: var(--ink);
-  transform: scale(1.2);
+  background: var(--gold-hi);
+  border-color: var(--gold-hi);
+  transform: scale(1.25);
+  box-shadow: 0 0 12px rgba(242, 226, 182, 0.7);
 }
 .ee-steps li.is-done .ee-step-dot {
   background: var(--gold);
@@ -3352,14 +3754,14 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 136px;
-  padding: 20px 14px;
+  min-height: 140px;
+  padding: 26px 14px 18px;
   text-align: center;
-  border: 1px solid rgba(42, 28, 44, 0.2);
-  border-radius: 3px;
+  border-radius: 50% 50% 10px 10px / 40px 40px 10px 10px;
+  box-shadow: inset 0 0 0 1px rgba(216, 185, 127, 0.3);
   cursor: pointer;
   transition:
-    border-color 0.3s,
+    box-shadow 0.3s,
     background-color 0.3s,
     transform 0.4s var(--spring);
 }
@@ -3371,19 +3773,21 @@
   cursor: pointer;
 }
 .ee-attend label:has(input:focus-visible) {
-  outline: 2px solid var(--gold-ink);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 .ee-attend label:active {
   transform: scale(0.97);
 }
 .ee-attend label.is-on {
-  border-color: var(--ink);
-  background: rgba(232, 198, 192, 0.32);
+  background: rgba(216, 185, 127, 0.1);
+  box-shadow:
+    inset 0 0 0 1px var(--gold-hi),
+    0 0 30px rgba(242, 226, 182, 0.15);
 }
 .ee-attend-mark {
   width: 54px;
-  color: var(--ink-soft);
+  color: var(--soft);
 }
 .ee-attend-word {
   font: italic 1.25rem/1.2 var(--display);
@@ -3400,7 +3804,7 @@
 }
 .ee-summary dt {
   font-size: 0.85rem;
-  color: var(--ink-soft);
+  color: var(--soft);
 }
 .ee-step-nav {
   display: flex;
@@ -3411,9 +3815,6 @@
 }
 .ee-send-bf {
   display: inline-block;
-  width: 22px;
-}
-.ee-send-bf .ee-bf {
   width: 22px;
 }
 .ee-send.is-busy .ee-send-bf {
@@ -3464,10 +3865,10 @@
 .ee-rsvp-seats {
   margin-top: 14px;
   font-size: 0.92rem;
-  color: var(--ink-soft);
+  color: var(--soft);
 }
 
-/* ── finale: sunrise over the castle (a plate) ───────────────────────────── */
+/* ── finale: the castle at sunrise ───────────────────────────────────────── */
 
 .ee-finale {
   padding-bottom: 0;
@@ -3482,16 +3883,15 @@
 .ee-fin-lines p {
   font: italic 1.3rem/1.5 var(--display);
 }
-.ee-fin-lines[data-reveal='ink']:not(.is-in) > * {
-  transform: translate3d(0, 10px, 0);
-}
 .ee-fin-lines > * {
   transition-delay: calc(var(--k, 0) * 260ms + 100ms) !important;
 }
 .ee-fin-name {
+  position: relative;
   margin-top: 36px;
   font: italic 400 clamp(3.4rem, 17vw, 7rem) / 1 var(--display);
   letter-spacing: -0.015em;
+  text-shadow: 0 0 50px rgba(242, 226, 182, 0.35);
 }
 .ee-fin-sub {
   margin-top: 6px;
@@ -3517,7 +3917,7 @@
   aspect-ratio: 1;
   translate: -50% 50%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 230, 200, 0.8) 0%, rgba(232, 198, 192, 0.35) 30%, rgba(232, 198, 192, 0) 62%);
+  background: radial-gradient(circle, rgba(255, 230, 200, 0.8) 0%, rgba(234, 195, 192, 0.35) 30%, rgba(234, 195, 192, 0) 62%);
 }
 .ee-finale-scene {
   height: 100%;
@@ -3577,7 +3977,99 @@
   bottom: calc(16px + var(--safe-b));
   z-index: 3;
   translate: -50% 0;
+}
+.ee-release {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  margin-top: 34px;
+  padding: 0 24px 0 16px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  font: italic 1.12rem var(--display);
   color: var(--moon);
+  background: rgba(216, 185, 127, 0.08);
+  transition:
+    transform 0.4s var(--spring),
+    background-color 0.3s;
+}
+.ee-release:active:not(:disabled) {
+  transform: scale(0.96);
+}
+@media (hover: hover) {
+  .ee-release:hover:not(:disabled) {
+    background: rgba(216, 185, 127, 0.18);
+  }
+}
+.ee-release:disabled {
+  border-color: transparent;
+  background: none;
+}
+.ee-release-bfs {
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 26px;
+}
+.ee-release-bfs .ee-bf {
+  position: absolute;
+  width: 26px;
+}
+.ee-release-bfs .ee-bf:nth-child(1) {
+  left: 0;
+  top: 4px;
+  rotate: -14deg;
+}
+.ee-release-bfs .ee-bf:nth-child(2) {
+  left: 14px;
+  top: -4px;
+}
+.ee-release-bfs .ee-bf:nth-child(3) {
+  left: 28px;
+  top: 5px;
+  rotate: 12deg;
+}
+.ee-release-bfs .ee-bf-w {
+  animation-duration: 2.2s !important;
+}
+.ee-release:disabled .ee-release-bfs {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.ee-flock {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+.ee-flock > span {
+  position: absolute;
+  margin: -12px 0 0 -16px;
+  opacity: 0;
+  animation: ee-flock var(--dur) cubic-bezier(0.3, 0.1, 0.3, 1) both;
+}
+.ee-flock .ee-bf-w {
+  animation-duration: 0.5s !important;
+}
+@keyframes ee-flock {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.3);
+  }
+  8% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate3d(var(--mx), var(--my), 0) scale(1) rotate(-10deg);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), var(--dy), 0) scale(0.6) rotate(14deg);
+  }
 }
 
 /* ── footer ──────────────────────────────────────────────────────────────── */
@@ -3587,7 +4079,7 @@
   padding: 44px 20px calc(120px + var(--safe-b));
   text-align: center;
   font-size: 0.84rem;
-  color: rgba(246, 235, 228, 0.66);
+  color: rgba(248, 239, 232, 0.66);
   background: var(--night);
 }
 .ee-foot-bf {
@@ -3605,6 +4097,106 @@
   }
 }
 
+/* ── the guide, its gold dust, and the perches it rests on ───────────────── */
+
+.ee-perch {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  pointer-events: none;
+}
+.ee-perch.is-hero {
+  left: 7%;
+  top: 6%;
+}
+.ee-perch.is-medal {
+  left: 50%;
+  top: -4px;
+}
+.ee-rule-bf .ee-bfline {
+  transition:
+    opacity 0.4s,
+    color 0.6s;
+}
+.ee-rule-bf.is-perched .ee-bfline {
+  opacity: 0;
+}
+.ee-rule-bf.is-visited .ee-bfline {
+  color: var(--gold-hi);
+}
+.ee-rule-bf.is-visited .ee-bfline > path:nth-child(-n + 2),
+.ee-rule-bf.is-visited .ee-bfline > g > path:nth-child(-n + 2) {
+  fill: currentColor;
+  fill-opacity: 0.3;
+}
+.ee-guide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.7s var(--glide);
+  will-change: transform;
+  cursor: pointer;
+}
+.ee-guide.is-awake {
+  opacity: 1;
+}
+.ee-guide::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 228, 170, 0.42), rgba(255, 228, 170, 0));
+  opacity: 0.55;
+  transition: opacity 0.6s;
+}
+.ee-guide.is-flying::before {
+  opacity: 1;
+}
+.ee-guide .ee-bf {
+  width: 36px;
+}
+.ee-guide .ee-bf-w {
+  animation-duration: 2.8s !important;
+}
+.ee-guide.is-flying .ee-bf-w {
+  animation-duration: 0.42s !important;
+}
+@media (min-width: 760px) {
+  .ee-guide .ee-bf {
+    width: 42px;
+  }
+}
+.ee-dust,
+.ee-motes {
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ee-dust i,
+.ee-motes i {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6dc 0%, #e6c98e 45%, rgba(230, 201, 142, 0) 72%);
+  opacity: 0;
+}
+.ee-motes i {
+  width: 5px;
+  height: 5px;
+}
+
 /* ── navigation ──────────────────────────────────────────────────────────── */
 
 .ee-nav {
@@ -3619,7 +4211,7 @@
   height: calc(60px + var(--safe-t));
   padding: var(--safe-t) 10px 0;
   color: var(--moon);
-  background: rgba(27, 19, 34, 0.94);
+  background: rgba(18, 13, 28, 0.94);
   transition: background-color 0.5s;
   animation: ee-in-soft 0.8s var(--glide) both;
 }
@@ -3629,7 +4221,7 @@
   }
 }
 .ee-nav.is-top {
-  background: rgba(27, 19, 34, 0);
+  background: rgba(18, 13, 28, 0);
 }
 .ee-mono {
   flex: none;
@@ -3637,7 +4229,7 @@
   height: 44px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(201, 166, 107, 0.5);
+  border: 1px solid var(--gold-line);
   border-radius: 50%;
   font: italic 1.35rem/1 var(--display);
   color: var(--gold);
@@ -3684,7 +4276,7 @@
   height: 44px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(246, 235, 228, 0.28);
+  border: 1px solid rgba(248, 239, 232, 0.28);
   border-radius: 50%;
   transition: border-color 0.3s;
 }
@@ -3728,8 +4320,6 @@
 .ee-nav.is-top .ee-progress {
   opacity: 0;
 }
-
-/* the dock: three quiet doors on phones */
 .ee-dock {
   position: absolute;
   left: 50%;
@@ -3739,13 +4329,11 @@
   gap: 2px;
   padding: 4px;
   translate: -50% 0;
-  background: rgba(27, 19, 34, 0.94);
-  border: 1px solid rgba(201, 166, 107, 0.28);
+  background: rgba(18, 13, 28, 0.94);
+  border: 1px solid var(--gold-line);
   border-radius: 999px;
-  box-shadow: 0 14px 30px -12px rgba(5, 2, 10, 0.6);
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.7);
   animation: ee-in-soft 0.8s var(--glide) 1s both;
-}
-.ee-dock {
   transition:
     opacity 0.5s var(--glide),
     transform 0.5s var(--glide);
@@ -3769,7 +4357,7 @@
   border-radius: 999px;
 }
 .ee-dock button.is-rsvp {
-  background: var(--moon);
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
   color: var(--ink);
 }
 @media (min-width: 760px) {
@@ -3778,13 +4366,13 @@
   }
 }
 
-/* contents: a printed contents page */
+/* contents: the castle's map of rooms */
 .ee-contents-wrap,
 .ee-dialog-wrap {
   position: absolute;
   inset: 0;
   z-index: 85;
-  background: rgba(17, 11, 22, 0.66);
+  background: rgba(8, 5, 12, 0.72);
   animation: ee-in-soft 0.4s ease both;
 }
 .ee-contents {
@@ -3795,10 +4383,10 @@
   width: min(420px, 100%);
   overflow-y: auto;
   padding: calc(64px + var(--safe-t)) 28px calc(40px + var(--safe-b));
-  color: var(--ink);
-  background: var(--ivory) var(--art-paper-tile) 0 0 / 640px;
-  --line: rgba(42, 28, 44, 0.18);
-  --accent: var(--gold-ink);
+  background:
+    radial-gradient(80% 30% at 50% 0%, rgba(203, 187, 233, 0.14), rgba(203, 187, 233, 0)),
+    linear-gradient(180deg, #221731, #150f1f);
+  box-shadow: inset 1px 0 0 var(--gold-line);
   animation: ee-slide-in 0.6s var(--glide) both;
 }
 @keyframes ee-slide-in {
@@ -3809,7 +4397,7 @@
 }
 .ee-contents-of {
   font: italic 1.05rem var(--display);
-  color: var(--ink-soft);
+  color: var(--lilac);
 }
 .ee-contents-name {
   font: italic 400 2.8rem/1.05 var(--display);
@@ -3832,30 +4420,30 @@
 .ee-contents-dots {
   flex: 1;
   min-width: 16px;
-  border-bottom: 1px dotted rgba(42, 28, 44, 0.3);
+  border-bottom: 1px dotted rgba(248, 239, 232, 0.25);
 }
 .ee-contents-no {
   font: italic 1rem var(--display);
-  color: var(--gold-ink);
+  color: var(--gold);
 }
 .ee-contents button.is-on .ee-contents-title {
   font-style: italic;
-  color: var(--gold-ink);
+  color: var(--gold-hi);
 }
 .ee-dialog-x {
   position: absolute;
   top: calc(8px + var(--safe-t));
   right: 8px;
-  z-index: 2;
+  z-index: 7;
   width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: var(--ink);
+  color: var(--moon);
 }
 
-/* participant dialogs, on a card of paper */
+/* a participant's card opens as a lit window, their treasure in its arch */
 .ee-dialog-wrap {
   display: grid;
   place-items: center;
@@ -3864,24 +4452,27 @@
 .ee-dialog {
   position: relative;
   width: 100%;
-  max-width: 440px;
+  max-width: 420px;
   max-height: 88svh;
   overflow-y: auto;
-  padding: 40px 28px 30px;
+  padding: 54px 28px 76px;
   text-align: center;
-  color: var(--ink);
-  background: var(--paper-hi);
-  border-radius: 3px;
-  box-shadow: 0 50px 80px -40px rgba(5, 2, 10, 0.8);
-  animation: ee-dialog-in 0.55s var(--glide) both;
+  border-radius: 1000px 1000px 14px 14px;
+  background: var(--window);
+  box-shadow: var(--frame);
+  animation: ee-dialog-in 0.6s var(--glide) both;
 }
 .ee-dialog .ee-dialog-x {
-  top: 6px;
+  top: auto;
+  bottom: 14px;
+  right: 50%;
+  translate: 50% 0;
+  border: 1px solid var(--gold-line);
 }
 @keyframes ee-dialog-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 24px, 0) rotate(-1deg) scale(0.98);
+    transform: translate3d(0, 30px, 0) scale(0.97);
   }
 }
 .ee-dialog-art {
@@ -3909,13 +4500,13 @@
 }
 .ee-dialog-media video {
   width: 100%;
-  border-radius: 2px;
-  margin-bottom: 18px;
+  border-radius: 6px;
+  margin: 30px 0 18px;
   background: #000;
 }
 .ee-dialog-no {
   font: italic 1.02rem var(--display);
-  color: var(--gold-ink);
+  color: var(--gold);
 }
 .ee-dialog-name {
   margin-top: 4px;
@@ -3928,7 +4519,7 @@
 .ee-dialog-rel {
   margin-top: 4px;
   font-size: 0.92rem;
-  color: var(--ink-soft);
+  color: var(--soft);
 }
 .ee-dialog-msg {
   margin: 20px auto 0;
@@ -3938,7 +4529,7 @@
 .ee-dialog-meta {
   margin-top: 16px;
   font-size: 0.9rem;
-  color: var(--ink-soft);
+  color: var(--soft);
 }
 .ee-film-modal {
   position: relative;
@@ -3953,7 +4544,6 @@
 .ee-film-modal .ee-dialog-x {
   top: -52px;
   right: 0;
-  color: var(--moon);
 }
 
 /* ── calmer devices ──────────────────────────────────────────────────────── */
@@ -3971,346 +4561,36 @@
   .ee-root [data-reveal],
   .ee-root [data-reveal] > *,
   .ee-root [data-reveal] .ee-w > span,
-  .ee-root [data-reveal] :is(.ee-head-kicker, .ee-head-sub, .ee-tr-name, .ee-tr-sub, .ee-tr-desc, .ee-rule i, .ee-bfline),
+  .ee-root [data-reveal] :is(.ee-head-kicker, .ee-head-sub, .ee-tr-name, .ee-tr-sub, .ee-tr-desc, .ee-rule i),
   .ee-hero .ee-hero-name .ee-hero-word > span,
-  .ee-hero :is(.ee-hero-dear, .ee-hero-once, .ee-hero-title, .ee-hero-date, .ee-hero-reply, .ee-scrollhint, .ee-moon) {
+  .ee-hero :is(.ee-hero-dear, .ee-hero-once, .ee-hero-title, .ee-hero-date, .ee-hero-reply, .ee-scrollhint),
+  .ee-folio,
+  .ee-iw-t,
+  .ee-meta {
     opacity: 1 !important;
     transform: none !important;
+  }
+  .ee-root [data-reveal='window']::after,
+  .ee-mt-text.ee-arch::after {
+    opacity: 0 !important;
   }
   .ee-gather,
   .ee-drift,
   .ee-dawn-flight,
-  .ee-scatter {
-    display: none;
-  }
-  .ee-hero .ee-layer,
-  /* each word lifts off and becomes a butterfly as the guest reads past */
-.ee-iw {
-  --x: max(0, var(--sp, 0) - 0.47 - var(--i) * 0.022);
-  position: relative;
-  display: inline-block;
-}
-.ee-iw-t {
-  display: inline-block;
-  opacity: max(0, 1 - var(--x) * 9);
-  transform: translate3d(0, calc(var(--x) * -150px), 0);
-}
-.ee-iw-bf {
-  position: absolute;
-  left: 50%;
-  top: 20%;
-  width: clamp(28px, 7vw, 44px);
-  margin-left: calc(clamp(28px, 7vw, 44px) / -2);
-  opacity: calc(min(1, var(--x) * 9) * max(0, 1 - (var(--x) - 0.16) * 5));
-  transform: translate3d(calc(var(--x) * var(--dir) * 150px), calc(var(--x) * -560px), 0) rotate(calc(var(--dir) * var(--x) * 70deg));
-}
-.ee-risers img {
-    transform: none !important;
-  }
-}
-
-
-/* ═══ the magic layer ═══════════════════════════════════════════════════════ */
-
-/* folios: each chapter's number, set huge in the margin, recto and verso */
-.ee-folio {
-  position: absolute;
-  top: clamp(36px, 7vw, 84px);
-  z-index: -1;
-  font: italic 400 clamp(7.5rem, 36vw, 21rem) / 0.8 var(--display);
-  letter-spacing: -0.04em;
-  pointer-events: none;
-  user-select: none;
-  transform: translate3d(0, calc((var(--sp, 0.5) - 0.5) * -140px), 0);
-}
-.ee-folio.is-recto {
-  right: 3vw;
-}
-.ee-folio.is-verso {
-  left: 3vw;
-}
-.is-page .ee-folio {
-  color: rgba(133, 98, 43, 0.085);
-}
-.is-plate .ee-folio {
-  color: rgba(246, 235, 228, 0.05);
-}
-.ee-hero .ee-folio,
-.ee-interlude .ee-folio {
-  display: none;
-}
-@media (min-width: 900px) {
-  .ee-folio {
-    top: 40px;
-  }
-}
-
-/* resting places for the guide */
-.ee-perch {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  pointer-events: none;
-}
-.ee-perch.is-hero {
-  left: 7%;
-  top: 6%;
-}
-.ee-perch.is-medal {
-  left: 50%;
-  top: -4px;
-}
-.ee-perch.is-card {
-  right: 38px;
-  top: -6px;
-}
-.ee-perch.is-tree {
-  left: 50%;
-  top: 8%;
-}
-.ee-fin-name {
-  position: relative;
-}
-.ee-rule-bf {
-  flex: none;
-  width: 24px;
-}
-.ee-rule-bf .ee-bfline {
-  transition:
-    opacity 0.4s,
-    color 0.6s;
-}
-.ee-rule-bf.is-perched .ee-bfline {
-  opacity: 0;
-}
-/* where the guide has rested, the ornament stays gilded */
-.ee-rule-bf.is-visited .ee-bfline {
-  color: var(--gold);
-}
-.is-page .ee-rule-bf.is-visited .ee-bfline {
-  color: var(--gold-ink);
-}
-.ee-rule-bf.is-visited .ee-bfline > path:nth-child(-n + 2),
-.ee-rule-bf.is-visited .ee-bfline > g > path:nth-child(-n + 2) {
-  fill: currentColor;
-  fill-opacity: 0.28;
-}
-
-/* the guide */
-.ee-guide {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 45;
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
-  display: grid;
-  place-items: center;
-  opacity: 0;
-  transition: opacity 0.7s var(--glide);
-  will-change: transform;
-  cursor: pointer;
-}
-.ee-guide.is-awake {
-  opacity: 1;
-}
-.ee-guide::before {
-  content: '';
-  position: absolute;
-  inset: -10px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 228, 170, 0.38), rgba(255, 228, 170, 0));
-  opacity: 0.5;
-  transition: opacity 0.6s;
-}
-.ee-guide.is-flying::before {
-  opacity: 1;
-}
-.ee-guide .ee-bf {
-  width: 36px;
-}
-.ee-guide .ee-bf-w {
-  animation-duration: 2.8s !important;
-}
-.ee-guide.is-flying .ee-bf-w {
-  animation-duration: 0.42s !important;
-}
-@media (min-width: 760px) {
-  .ee-guide .ee-bf {
-    width: 42px;
-  }
-}
-
-/* gold dust: shed by the guide in flight, and by a mouse moving over the night */
-.ee-dust,
-.ee-motes {
-  position: absolute;
-  inset: 0;
-  z-index: 44;
-  pointer-events: none;
-  overflow: hidden;
-}
-.ee-dust i,
-.ee-motes i {
-  position: absolute;
-  top: -3px;
-  left: -3px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff6dc 0%, #e6c98e 45%, rgba(230, 201, 142, 0) 72%);
-  opacity: 0;
-}
-.ee-motes i {
-  width: 5px;
-  height: 5px;
-}
-
-/* the butterfly that rests on the wax seal, and lifts away when it breaks */
-.ee-seal-bf {
-  position: absolute;
-  left: 57%;
-  top: 25%;
-  z-index: 7;
-  width: 15%;
-  min-width: 38px;
-  rotate: 14deg;
-}
-.ee-seal-bf .ee-bf-w {
-  animation-duration: 2.6s !important;
-}
-.ee-gate.is-opening .ee-seal-bf {
-  animation: ee-seal-flyoff 1.3s var(--lift) forwards;
-}
-.ee-gate.is-opening .ee-seal-bf .ee-bf-w {
-  animation-duration: 0.4s !important;
-}
-@keyframes ee-seal-flyoff {
-  30% {
-    transform: translate3d(14px, -30px, 0) rotate(-10deg);
-  }
-  100% {
-    transform: translate3d(150px, -300px, 0) rotate(18deg) scale(0.7);
-    opacity: 0;
-  }
-}
-
-/* the finale's release: eighteen butterflies, one for each year */
-.ee-release {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 56px;
-  margin-top: 34px;
-  padding: 0 24px 0 16px;
-  border: 1px solid rgba(201, 166, 107, 0.6);
-  border-radius: 999px;
-  font: italic 1.12rem var(--display);
-  color: var(--moon);
-  transition:
-    transform 0.4s var(--spring),
-    border-color 0.3s,
-    background-color 0.3s;
-}
-.ee-release:active:not(:disabled) {
-  transform: scale(0.96);
-}
-@media (hover: hover) {
-  .ee-release:hover:not(:disabled) {
-    border-color: var(--gold);
-    background: rgba(201, 166, 107, 0.12);
-  }
-}
-.ee-release:disabled {
-  border-color: transparent;
-}
-.ee-release-bfs {
-  position: relative;
-  display: block;
-  width: 52px;
-  height: 26px;
-}
-.ee-release-bfs .ee-bf {
-  position: absolute;
-  width: 26px;
-}
-.ee-release-bfs .ee-bf:nth-child(1) {
-  left: 0;
-  top: 4px;
-  rotate: -14deg;
-}
-.ee-release-bfs .ee-bf:nth-child(2) {
-  left: 14px;
-  top: -4px;
-}
-.ee-release-bfs .ee-bf:nth-child(3) {
-  left: 28px;
-  top: 5px;
-  rotate: 12deg;
-}
-.ee-release-bfs .ee-bf-w {
-  animation-duration: 2.2s !important;
-}
-.ee-release-bfs .ee-bf:nth-child(2) .ee-bf-w {
-  animation-delay: -0.7s;
-}
-.ee-release-bfs .ee-bf:nth-child(3) .ee-bf-w {
-  animation-delay: -1.4s;
-}
-.ee-release:disabled .ee-release-bfs {
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.ee-flock {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  pointer-events: none;
-}
-.ee-flock > span {
-  position: absolute;
-  margin: -12px 0 0 -16px;
-  opacity: 0;
-  animation: ee-flock var(--dur) cubic-bezier(0.3, 0.1, 0.3, 1) both;
-}
-.ee-flock .ee-bf-w {
-  animation-duration: 0.5s !important;
-}
-@keyframes ee-flock {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) scale(0.3);
-  }
-  8% {
-    opacity: 1;
-  }
-  45% {
-    transform: translate3d(var(--mx), var(--my), 0) scale(1) rotate(-10deg);
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--dx), var(--dy), 0) scale(0.6) rotate(14deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ee-folio,
-  .ee-iw-t {
-    transform: none !important;
-    opacity: 1 !important;
-  }
+  .ee-scatter,
+  .ee-gate-orbit,
   .ee-iw-bf,
   .ee-seal-bf,
   .ee-dust,
-  .ee-motes {
+  .ee-motes,
+  .ee-door,
+  .ee-door-bf {
     display: none;
   }
-  .ee-meta {
-    opacity: 1;
-    transform: none;
+  .ee-hero .ee-layer,
+  .ee-moonhalo,
+  .ee-heaven-night,
+  .ee-risers img {
+    transform: none !important;
   }
 }

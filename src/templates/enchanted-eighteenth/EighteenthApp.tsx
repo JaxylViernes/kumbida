@@ -20,7 +20,7 @@ import { getInvitationMeta } from '../../invitation/config/invitation';
 import { isLive } from '../../invitation/lib/backend';
 import { getDeviceReply, submitRsvp, validate, type StoredReply } from '../../invitation/lib/rsvp';
 import { myEntries, signGuestbook, validateEntry } from '../../invitation/lib/guestbook';
-import { BF, Butterfly, ButterflyOutline, CastleLine, Corner, FAVICON, FIRST_ART, Metamorphosis, Rule, SIDE_BF, Scene, TREE_TIPS, WishTree, Wreath, art, type Tone } from './art';
+import { BF, Butterfly, ButterflyOutline, CastleLine, FAVICON, FIRST_ART, Metamorphosis, RoseWindow, Rule, SIDE_BF, Scene, TREE_TIPS, WishTree, art, type Tone } from './art';
 import { chime, setSoundEnabled } from './sound';
 import { SINGULAR, TREASURE_ART, TRADITION_VIEWS, guestSlot, no } from './traditions';
 import { DEFAULT_ORDER, SECTION_LABELS, enchantedEighteenthSample, type DebutConfig, type SectionId, type Tradition } from './sample';
@@ -58,7 +58,7 @@ function birthdayWords(iso: string) {
 }
 
 /** Painted textures, handed to the stylesheet as custom properties (base-path safe). */
-const ART_VARS = Object.fromEntries(['sky-night', 'paper-tile', 'paper-deckle', 'envelope-liner', 'floral-corner', 'floral-garland'].map((n) => [`--art-${n}`, `url("${art(n)}")`])) as CSSProperties;
+const ART_VARS = Object.fromEntries(['sky-night', 'moon', 'envelope-liner'].map((n) => [`--art-${n}`, `url("${art(n)}")`])) as CSSProperties;
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
@@ -97,6 +97,15 @@ function guestRoles(): string[] {
 
 /** "a, b and c" */
 const joinWords = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+/** A ring of light: two gold circles, one of them dotted, turning very slowly. */
+const Halo = () => (
+  <svg className="ee-halo" viewBox="0 0 200 200" fill="none" stroke="currentColor">
+    <circle cx="100" cy="100" r="98" strokeWidth=".5" opacity=".45" />
+    <circle className="ee-halo-dots" cx="100" cy="100" r="92" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="0.1 6" />
+    <circle cx="100" cy="100" r="86" strokeWidth=".4" opacity=".3" />
+  </svg>
+);
 
 // ── the loader ──────────────────────────────────────────────────────────────
 
@@ -166,6 +175,16 @@ function Gate({ onOpen, onSkip }: { onOpen: () => void; onSkip: () => void }) {
       <div className="ee-gate-sky" aria-hidden="true" />
       <Scene className="ee-gate-scene" eager />
       <div className="ee-gate-stage">
+        <div className="ee-gate-halo" aria-hidden="true">
+          <Halo />
+          <div className="ee-gate-orbit">
+            {(['blush', 'lavender', 'gold', 'blue', 'pearl'] as Tone[]).map((tone, i) => (
+              <span key={tone} style={{ ['--a' as string]: `${i * 72}deg` } as CSSProperties}>
+                <Butterfly tone={tone} flap eager />
+              </span>
+            ))}
+          </div>
+        </div>
         <p className="ee-gate-for">{guest.name ? `${invitation.wording.envelopeFor} ${guest.name}` : `The debut of ${name()}`}</p>
         <div className="ee-env">
           <div className="ee-env-back" />
@@ -255,7 +274,10 @@ function Hero({ scroller, play }: { scroller: React.RefObject<HTMLDivElement>; p
   let k = 0;
   return (
     <Sec id="hero" label={SECTION_LABELS.hero} className={`ee-hero ${play ? 'is-playing' : ''}`} innerRef={ref}>
-      <img className="ee-moon" src={art('moon')} alt="" decoding="async" aria-hidden="true" />
+      <div className="ee-moonhalo" aria-hidden="true">
+        <Halo />
+        <img className="ee-moon" src={art('moon')} alt="" decoding="async" />
+      </div>
       <Scene className="ee-hero-scene" eager />
       <div className="ee-hero-words">
         {guest.name && <p className="ee-hero-dear">For {guest.name}</p>}
@@ -317,74 +339,67 @@ function Intro() {
   const loves = c.interests.filter(Boolean);
   return (
     <Sec id="intro" label={SECTION_LABELS.intro} className="ee-intro">
-      <img className="ee-intro-flowers" src={art('floral-corner')} alt="" loading="lazy" decoding="async" aria-hidden="true" />
-      <div className="ee-book">
-        <aside className="ee-margin" data-reveal="bloom">
-          <div className="ee-emblem" aria-hidden="true">
-            <Wreath />
-            <span>XVIII</span>
+      <div className="ee-wrap is-narrow">
+        <Head kicker="Her story" title={D.introTitle} className="is-center" />
+        {/* her tower window: it lights up as the guest arrives, flowers on the sill */}
+        <article className="ee-arch ee-story" data-reveal="window">
+          <RoseWindow className="ee-arch-rose" />
+          <p className="ee-story-name">{fullName()}</p>
+          {(c.nickname || c.birthday) && (
+            <p className="ee-story-meta">
+              {c.nickname && <>Known as “{c.nickname}”</>}
+              {c.nickname && c.birthday && <br />}
+              {c.birthday && <>Born {birthdayWords(c.birthday)}</>}
+            </p>
+          )}
+          {text && (
+            <p className="ee-lede">
+              <span className="ee-dropcap" aria-hidden="true">
+                {first}
+              </span>
+              <span className="ee-sr">{first}</span>
+              {text.slice(1)}
+            </p>
+          )}
+          {(loves.length > 0 || c.dreams) && (
+            <dl className="ee-facts">
+              {loves.length > 0 && (
+                <div>
+                  <dt>She loves</dt>
+                  <dd>
+                    <ul className="ee-loves">
+                      {loves.map((x) => (
+                        <li key={x}>{x}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
+              {c.dreams && (
+                <div>
+                  <dt>She dreams</dt>
+                  <dd>{c.dreams}</dd>
+                </div>
+              )}
+            </dl>
+          )}
+          {c.quote && (
+            <figure className="ee-quote">
+              <blockquote>
+                <p>{c.quote}</p>
+              </blockquote>
+              {c.quoteBy && <figcaption>{c.quoteBy}</figcaption>}
+            </figure>
+          )}
+          {c.message && <p className="ee-story-msg">{c.message}</p>}
+          <div className="ee-sign">
+            <p className="ee-signature" aria-label={`Signed, ${c.signature || name()}`}>
+              {c.signature || name()}
+            </p>
+            <img className="ee-sign-seal" src={art('wax-seal')} alt="" loading="lazy" decoding="async" />
           </div>
-        </aside>
-        <div className="ee-col">
-          <Head kicker="Her story" title={D.introTitle} />
-          <div className="ee-intro-body" data-reveal="page">
-            <p className="ee-intro-name">{fullName()}</p>
-            {(c.nickname || c.birthday) && (
-              <p className="ee-intro-meta">
-                {c.nickname && <>Known as “{c.nickname}”</>}
-                {c.nickname && c.birthday && <br />}
-                {c.birthday && <>Born {birthdayWords(c.birthday)}</>}
-              </p>
-            )}
-            {text && (
-              <p className="ee-lede">
-                <span className="ee-dropcap" aria-hidden="true">
-                  {first}
-                  <Butterfly tone="blush" flap className="ee-dropcap-bf" />
-                </span>
-                <span className="ee-sr">{first}</span>
-                {text.slice(1)}
-              </p>
-            )}
-            {(loves.length > 0 || c.dreams) && (
-              <dl className="ee-facts">
-                {loves.length > 0 && (
-                  <div>
-                    <dt>She loves</dt>
-                    <dd>
-                      <ul className="ee-loves">
-                        {loves.map((x) => (
-                          <li key={x}>{x}</li>
-                        ))}
-                      </ul>
-                    </dd>
-                  </div>
-                )}
-                {c.dreams && (
-                  <div>
-                    <dt>She dreams</dt>
-                    <dd>{c.dreams}</dd>
-                  </div>
-                )}
-              </dl>
-            )}
-            {c.quote && (
-              <figure className="ee-quote">
-                <blockquote>
-                  <p>{c.quote}</p>
-                </blockquote>
-                {c.quoteBy && <figcaption>{c.quoteBy}</figcaption>}
-              </figure>
-            )}
-            {c.message && <p className="ee-intro-msg">{c.message}</p>}
-            <div className="ee-sign">
-              <p className="ee-signature" aria-label={`Signed, ${c.signature || name()}`}>
-                {c.signature || name()}
-              </p>
-              <img className="ee-sign-seal" src={art('wax-seal')} alt="" loading="lazy" decoding="async" />
-            </div>
-          </div>
-        </div>
+          <img className="ee-sill" src={art('floral-garland')} alt="" loading="lazy" decoding="async" aria-hidden="true" />
+        </article>
       </div>
     </Sec>
   );
@@ -470,7 +485,7 @@ function Timeline({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
                   <i className="ee-perch is-medal" data-perch />
                   <Metamorphosis i={i} count={n} />
                 </span>
-                <div className="ee-mt-text">
+                <div className="ee-mt-text ee-arch is-small">
                   <p className="ee-mt-age">{m.age}</p>
                   <h3 className="ee-mt-title">{m.title}</h3>
                   <p className="ee-mt-body">{m.text}</p>
@@ -518,6 +533,14 @@ function MoonDial() {
           {TICKS.map((t, i) => (
             <circle key={i} cx={t.x} cy={t.y} r={t.big ? 0.95 : 0.55} className={i < passed || passed === 0 ? '' : 'is-dim'} />
           ))}
+          {['XII', 'III', 'VI', 'IX'].map((n, i) => {
+            const a = (i * Math.PI) / 2;
+            return (
+              <text key={n} x={50 + 36 * Math.sin(a)} y={50 - 36 * Math.cos(a) + 2.2} textAnchor="middle" className="ee-dial-num">
+                {n}
+              </text>
+            );
+          })}
         </svg>
         <span className="ee-dial-orbit" style={{ transform: `rotate(${-remaining * 6}deg)` }} aria-hidden="true">
           <Butterfly tone="gold" flap className="ee-dial-bf" />
@@ -536,49 +559,84 @@ function EventCard() {
   const w = invitation.wedding;
   const v = invitation.details.ceremony;
   const rec = invitation.details.reception;
+  const [open, setOpen] = useState(reduced);
+  const doors = useRef<HTMLDivElement>(null);
+  // the doors swing open by themselves the first time the guest reaches them
+  useEffect(() => {
+    const el = doors.current;
+    if (!el || open) return;
+    let t = 0;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        t = window.setTimeout(() => {
+          setOpen(true);
+          chime('open');
+        }, 350);
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <Sec id="event" label={SECTION_LABELS.event} className="ee-event">
       <div className="ee-wrap">
         <Head kicker="The night" title={D.event.title} className="is-center" />
-        <article className="ee-invite" data-reveal="page">
-          <i className="ee-perch is-card" data-perch aria-hidden="true" />
-          <Corner className="tl" />
-          <Corner className="tr" />
-          <Corner className="bl" />
-          <Corner className="br" />
-          <p className="ee-invite-together">{invitation.wording.together}</p>
-          <p className="ee-invite-name">{fullName()}</p>
-          <p className="ee-invite-ask">{invitation.wording.invite}</p>
-          <div className="ee-datebar" aria-label={`${w.weekday}, ${w.month} ${w.day}, ${w.year}`}>
-            <span>{w.weekday}</span>
-            <strong>{w.day}</strong>
-            <span>
-              {w.month} {w.year}
-            </span>
-          </div>
-          <p className="ee-invite-time">{w.timeWords}</p>
-          <p className="ee-invite-venue">{v.name}</p>
-          <p className="ee-invite-addr">{v.address.join(', ')}</p>
-          <dl className="ee-invite-facts">
-            {D.event.arrival && (
-              <div>
-                <dt>Guests arrive</dt>
-                <dd>{D.event.arrival}</dd>
-              </div>
-            )}
-            <div>
-              <dt>The program begins</dt>
-              <dd>{clock()}</dd>
+        <div className={`ee-doors ${open ? 'is-open' : ''}`} ref={doors}>
+          <article className="ee-doors-arch">
+            <RoseWindow className="ee-arch-rose" />
+            <p className="ee-invite-together">{invitation.wording.together}</p>
+            <p className="ee-invite-name">{fullName()}</p>
+            <p className="ee-invite-ask">{invitation.wording.invite}</p>
+            <div className="ee-datebar" aria-label={`${w.weekday}, ${w.month} ${w.day}, ${w.year}`}>
+              <span>{w.weekday}</span>
+              <strong>{w.day}</strong>
+              <span>
+                {w.month} {w.year}
+              </span>
             </div>
-            {rec.name && (
+            <p className="ee-invite-time">{w.timeWords}</p>
+            <p className="ee-invite-venue">{v.name}</p>
+            <p className="ee-invite-addr">{v.address.join(', ')}</p>
+            <dl className="ee-invite-facts">
+              {D.event.arrival && (
+                <div>
+                  <dt>Guests arrive</dt>
+                  <dd>{D.event.arrival}</dd>
+                </div>
+              )}
               <div>
-                <dt>{rec.label || 'Reception'}</dt>
-                <dd>{rec.name}</dd>
+                <dt>The program begins</dt>
+                <dd>{clock()}</dd>
               </div>
-            )}
-          </dl>
-          {D.event.timezone && <p className="ee-invite-tz">All times in {D.event.timezone}</p>}
-        </article>
+              {rec.name && (
+                <div>
+                  <dt>{rec.label || 'Reception'}</dt>
+                  <dd>{rec.name}</dd>
+                </div>
+              )}
+            </dl>
+            {D.event.timezone && <p className="ee-invite-tz">All times in {D.event.timezone}</p>}
+            <span className="ee-door is-l" aria-hidden="true">
+              <i className="ee-door-ring" />
+            </span>
+            <span className="ee-door is-r" aria-hidden="true">
+              <i className="ee-door-ring" />
+            </span>
+            <span className="ee-door-bf" aria-hidden="true">
+              <Butterfly tone="gold" flap />
+            </span>
+          </article>
+          <button className="ee-link ee-doors-toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+            {open ? 'Close the doors' : 'Open the doors'}
+          </button>
+        </div>
         <MoonDial />
         <div className="ee-actions" data-reveal>
           <a className="ee-btn" href={googleCalendarUrl()} target="_blank" rel="noreferrer">
@@ -597,36 +655,28 @@ function Treasures() {
   const list = D.traditions.filter((t) => t.visible && t.participants.some((p) => !p.hidden && p.name.trim()));
   return (
     <Sec id="treasures" label={SECTION_LABELS.treasures} className="ee-treasures">
-      <div className="ee-book">
-        <aside className="ee-margin is-wide-only" data-reveal="bloom">
-          <Butterfly tone="gold" flap className="ee-margin-bf" />
-        </aside>
-        <div className="ee-col">
-          <Head kicker="Her court" title={D.treasures.title} sub={D.treasures.text} />
-          <ol className="ee-toc" data-reveal="ink">
-            {list.map((t, i) => (
-              <li key={t.id} style={{ ['--k' as string]: i } as CSSProperties}>
-                <button className="ee-toc-row" onClick={() => scrollToId(`ee-${t.id}`)}>
-                  <span className="ee-toc-art" aria-hidden="true">
-                    {TREASURE_ART[t.id]()}
-                  </span>
-                  <span className="ee-toc-text">
-                    <span className="ee-toc-title">{t.title}</span>
-                    <span className="ee-toc-name">{t.name}</span>
-                  </span>
-                  <span className="ee-toc-dots" aria-hidden="true" />
-                  <span className="ee-toc-no">{ROMAN[i] ?? i + 1}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <div className="ee-wrap">
+        <Head kicker="Her court" title={D.treasures.title} sub={D.treasures.text} className="is-center" />
+        {/* the hall of treasures: one lit alcove for each tradition */}
+        <ol className="ee-niches" data-reveal="ink">
+          {list.map((t, i) => (
+            <li key={t.id} style={{ ['--k' as string]: i } as CSSProperties}>
+              <button className="ee-niche" onClick={() => scrollToId(`ee-${t.id}`)}>
+                <span className="ee-niche-no">{ROMAN[i] ?? i + 1}</span>
+                <span className="ee-niche-arch" aria-hidden="true">
+                  <span className="ee-niche-art">{TREASURE_ART[t.id]()}</span>
+                </span>
+                <span className="ee-niche-title">{t.title}</span>
+                <span className="ee-niche-name">{t.name}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
       </div>
     </Sec>
   );
 }
 
-/** Program lines that name a debut tradition get a butterfly beside them. */
 const isTradition = (title: string) => /\b18\b/.test(title);
 
 function Program() {
@@ -741,62 +791,63 @@ function Venue() {
   ).filter(([, t]) => t);
   return (
     <Sec id="venue" label={SECTION_LABELS.venue} className="ee-venue">
-      <div className="ee-book">
-        <aside className="ee-margin" data-reveal="bloom">
-          <CastleLine className="ee-venue-art" />
-        </aside>
-        <div className="ee-col">
-          <Head kicker="The celebration" title={invitation.details.heading || 'Where the Magic Happens'} />
-          <div className="ee-venue-body" data-reveal="page">
-            {(x.hall || v.label) && <p className="ee-venue-hall">{x.hall || v.label}</p>}
-            <h3 className="ee-venue-name">{v.name}</h3>
-            <p className="ee-venue-addr">{v.address.join(', ')}</p>
-            <div className="ee-actions is-left">
-              <a className="ee-btn is-ink" href={mapsLink(v)} target="_blank" rel="noreferrer">
-                <MapPin size={16} strokeWidth={1.6} /> Open in Maps
-              </a>
-              <a className="ee-btn" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer">
-                <Navigation size={16} strokeWidth={1.6} /> Directions
-              </a>
-              <button className={`ee-btn ${copied ? 'is-done' : ''}`} onClick={copy}>
-                {copied ? <Check size={16} strokeWidth={1.6} /> : <Copy size={16} strokeWidth={1.6} />} {copied ? 'Address copied' : 'Copy address'}
-              </button>
-            </div>
+      <div className="ee-wrap is-narrow">
+        <Head kicker="The celebration" title={invitation.details.heading || 'Where the Magic Happens'} className="is-center" />
+        <article className="ee-arch ee-venue-win" data-reveal="window">
+          <span className="ee-venue-art" aria-hidden="true">
+            <CastleLine />
+            <span className="ee-rule-bf ee-venue-perch" data-perch>
+              <ButterflyOutline />
+            </span>
+          </span>
+          {(x.hall || v.label) && <p className="ee-venue-hall">{x.hall || v.label}</p>}
+          <h3 className="ee-venue-name">{v.name}</h3>
+          <p className="ee-venue-addr">{v.address.join(', ')}</p>
+          <div className="ee-actions">
+            <a className="ee-btn is-light" href={mapsLink(v)} target="_blank" rel="noreferrer">
+              <MapPin size={16} strokeWidth={1.6} /> Open in Maps
+            </a>
+            <a className="ee-btn" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer">
+              <Navigation size={16} strokeWidth={1.6} /> Directions
+            </a>
+            <button className={`ee-btn ${copied ? 'is-done' : ''}`} onClick={copy}>
+              {copied ? <Check size={16} strokeWidth={1.6} /> : <Copy size={16} strokeWidth={1.6} />} {copied ? 'Address copied' : 'Copy address'}
+            </button>
+          </div>
+          <div className="ee-venue-links">
             {(extras.length > 0 || x.website) && (
               <button className="ee-link" onClick={() => setMore((m) => !m)} aria-expanded={more}>
                 {more ? 'Hide venue details' : 'Venue details'}
               </button>
             )}
-            {more && (
-              <dl className="ee-venue-more">
-                {extras.map(([k, t]) => (
-                  <div key={k}>
-                    <dt>{k}</dt>
-                    <dd>{t}</dd>
-                  </div>
-                ))}
-                {x.website && (
-                  <div>
-                    <dt>Website</dt>
-                    <dd>
-                      <a href={x.website} target="_blank" rel="noreferrer">
-                        {x.website.replace(/^https?:\/\//, '')}
-                      </a>
-                    </dd>
-                  </div>
-                )}
-              </dl>
+            {x.map && !map && (
+              <button className="ee-link" onClick={() => setMap(true)}>
+                Show the map here
+              </button>
             )}
-            {x.map &&
-              (map ? (
-                <iframe className="ee-map" title={`Map of ${v.name}`} loading="lazy" src={`https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`} />
-              ) : (
-                <button className="ee-link" onClick={() => setMap(true)}>
-                  Show the map here
-                </button>
-              ))}
           </div>
-        </div>
+          {more && (
+            <dl className="ee-venue-more">
+              {extras.map(([k, t]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{t}</dd>
+                </div>
+              ))}
+              {x.website && (
+                <div>
+                  <dt>Website</dt>
+                  <dd>
+                    <a href={x.website} target="_blank" rel="noreferrer">
+                      {x.website.replace(/^https?:\/\//, '')}
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+          {x.map && map && <iframe className="ee-map" title={`Map of ${v.name}`} loading="lazy" src={`https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`} />}
+        </article>
       </div>
     </Sec>
   );
@@ -809,12 +860,24 @@ function Dress() {
   const reminders = x.reminders.filter(Boolean);
   return (
     <Sec id="dress" label={SECTION_LABELS.dress} className="ee-dress">
-      <div className="ee-book">
-        <aside className="ee-margin is-wide-only" data-reveal="bloom">
-          <img className="ee-margin-flowers" src={art('floral-corner')} alt="" loading="lazy" decoding="async" />
-        </aside>
-        <div className="ee-col">
-          <Head kicker="Attire" title={dc.heading} sub={dc.style} />
+      <div className="ee-wrap">
+        <Head kicker="Attire" title={dc.heading} sub={dc.style} className="is-center" />
+        {/* her wardrobe: the palette hangs as silk ribbons from a gilded rod */}
+        {dc.palette.length > 0 && (
+          <div className="ee-wardrobe" data-reveal="ink" role="list" aria-label={dc.paletteLabel || 'The palette'}>
+            <span className="ee-rod" aria-hidden="true" />
+            {dc.palette.map((s, i) => (
+              <figure key={s.name} role="listitem" className="ee-ribbon" style={{ ['--c' as string]: s.hex, ['--k' as string]: i } as CSSProperties}>
+                <span className="ee-ribbon-sway" aria-hidden="true">
+                  <span className="ee-ribbon-ring" />
+                  <span className="ee-ribbon-silk" />
+                </span>
+                <figcaption>{s.name}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+        <div className="ee-wrap is-narrow">
           {groups.length > 0 && (
             <dl className="ee-dress-groups" data-reveal="ink">
               {groups.map((g, i) => (
@@ -824,16 +887,6 @@ function Dress() {
                 </div>
               ))}
             </dl>
-          )}
-          {dc.palette.length > 0 && (
-            <div className="ee-ribbons" data-reveal="ink" role="list" aria-label={dc.paletteLabel || 'The palette'}>
-              {dc.palette.map((s, i) => (
-                <figure key={s.name} role="listitem" className="ee-ribbon" style={{ ['--c' as string]: s.hex, ['--k' as string]: i } as CSSProperties}>
-                  <span className="ee-ribbon-silk" aria-hidden="true" />
-                  <figcaption>{s.name}</figcaption>
-                </figure>
-              ))}
-            </div>
           )}
           {(x.reserved.length > 0 || dc.avoid.length > 0) && (
             <dl className="ee-dress-notes" data-reveal>
@@ -946,7 +999,6 @@ function Wishes() {
         <div className="ee-wish-grid">
           <div className="ee-wish-side">
             <div className="ee-wish-tree" ref={tree} data-reveal="bloom">
-              <i className="ee-perch is-tree" data-perch aria-hidden="true" />
               <WishTree lit={mine.length} />
               {mine.map((_, i) => {
                 const [x, y] = TREE_TIPS[i % TREE_TIPS.length];
@@ -978,7 +1030,12 @@ function Wishes() {
               </div>
             )}
           </div>
-          <form className="ee-paper ee-wish-form" onSubmit={submit} noValidate data-reveal="page">
+          <form className="ee-mirror ee-wish-form" onSubmit={submit} noValidate data-reveal="window">
+            <span className="ee-mirror-crest" aria-hidden="true">
+              <span className="ee-rule-bf" data-perch>
+                <ButterflyOutline />
+              </span>
+            </span>
             {full ? (
               <p className="ee-wish-thanks">You’ve left her some beautiful wishes. Thank you.</p>
             ) : (
@@ -1138,8 +1195,10 @@ function Rsvp() {
     <Sec id="rsvp" label={SECTION_LABELS.rsvp} className="ee-rsvp">
       <div className="ee-wrap is-narrow">
         <Head kicker="Répondez, s’il vous plaît" title={r.heading} sub={r.deadline ? `Kindly reply by ${r.deadline}` : undefined} className="is-center" />
-        <div className="ee-paper ee-rsvp-card" ref={top} data-reveal="page">
-          <i className="ee-perch is-card" data-perch aria-hidden="true" />
+        <div className="ee-letter ee-rsvp-card" ref={top} data-reveal="window">
+          <span className={`ee-letter-seal ${reply ? 'is-sealed' : ''} ${fresh ? 'is-fresh' : ''}`} aria-hidden="true">
+            <img src={art(reply ? 'wax-seal' : 'wax-seal-broken')} alt="" loading="lazy" decoding="async" key={reply ? 'whole' : 'broken'} />
+          </span>
           {!isLive() && <p className="ee-demo">{o.demoNote}</p>}
           {reply ? (
             <div className={`ee-rsvp-done ${fresh ? 'is-fresh' : ''}`} role="status">
@@ -1415,8 +1474,8 @@ const DRIFTERS = [
 ];
 
 /** One painted night for the whole book; it warms toward dawn as the guest reads (`--read`). */
-const Heaven = () => (
-  <div className="ee-heaven" aria-hidden="true">
+const Heaven = ({ innerRef }: { innerRef: React.RefObject<HTMLDivElement> }) => (
+  <div className="ee-heaven" ref={innerRef} aria-hidden="true">
     <span className="ee-heaven-night" />
     <span className="ee-heaven-dawn" />
     <span className="ee-stars" />
@@ -1614,7 +1673,7 @@ function Scatter({ scroller, on }: { scroller: React.RefObject<HTMLDivElement>; 
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' || e.timeStamp - last < 40) return;
       const t = e.target as Element;
-      if (!t.closest('.is-plate') || t.closest('.ee-paper, .ee-spot-card, .ee-blessing, form')) return;
+      if (!t.closest('.ee-sec') || t.closest('.ee-arch, .ee-doors, .ee-letter, .ee-mirror, .ee-dancecard, .ee-spot-card, .ee-blessing, form')) return;
       last = e.timeStamp;
       const m = motes[k++ % motes.length];
       const drift = (Math.random() - 0.5) * 30;
@@ -1630,7 +1689,7 @@ function Scatter({ scroller, on }: { scroller: React.RefObject<HTMLDivElement>; 
     const off = () => sc.removeEventListener('pointermove', move);
     const down = (e: PointerEvent) => {
       const t = e.target as Element;
-      if (!t.closest('.is-plate') || t.closest('button, a, input, textarea, select, label, summary, details, video, iframe, form, [role="dialog"], .ee-paper')) return;
+      if (!t.closest('.ee-sec') || t.closest('button, a, input, textarea, select, label, summary, details, video, iframe, form, [role="dialog"], .ee-arch, .ee-doors, .ee-letter, .ee-mirror, .ee-dancecard')) return;
       const id = Date.now();
       setBursts((b) => [...b.slice(-2), { id, x: e.clientX, y: e.clientY }]);
       window.setTimeout(() => setBursts((b) => b.filter((x) => x.id !== id)), 1600);
@@ -1810,6 +1869,7 @@ export default function EighteenthApp() {
   const [stage, setStage] = useState<Stage>('loading');
   const [entering, setEntering] = useState(false);
   const [current, setCurrent] = useState<SectionId>('hero');
+  const heaven = useRef<HTMLDivElement>(null);
   useReveal(scroller, [stage]);
   useVideoManager(scroller, stage === 'open');
 
@@ -1876,16 +1936,31 @@ export default function EighteenthApp() {
     });
     sc.querySelectorAll('.ee-sec').forEach((s) => io.observe(s));
     const inView = new Set<HTMLElement>();
-    const near = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? inView.add(e.target as HTMLElement) : inView.delete(e.target as HTMLElement))), { root: sc });
+    const near = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          const el = e.target as HTMLElement;
+          if (e.isIntersecting) inView.add(el);
+          else inView.delete(el);
+          // rooms out of sight pause their decorative loops (cheaper on phones)
+          el.classList.toggle('is-away', !e.isIntersecting);
+        }),
+      { root: sc },
+    );
     if (!reduced()) sc.querySelectorAll('.ee-sec').forEach((s) => near.observe(s));
     let raf = 0;
     const tick = () => {
       raf = 0;
-      root.style.setProperty('--read', (sc.scrollTop / Math.max(1, sc.scrollHeight - sc.clientHeight)).toFixed(4));
+      // written only where it is read, so a scroll frame never restyles the whole page
+      const read = (sc.scrollTop / Math.max(1, sc.scrollHeight - sc.clientHeight)).toFixed(4);
+      heaven.current?.style.setProperty('--read', read);
+      root.querySelector<HTMLElement>('.ee-progress')?.style.setProperty('--read', read);
       const H = window.innerHeight;
       inView.forEach((el) => {
         const r = el.getBoundingClientRect();
-        el.style.setProperty('--sp', Math.max(0, Math.min(1, (H - r.top) / (H + r.height))).toFixed(4));
+        const sp = Math.max(0, Math.min(1, (H - r.top) / (H + r.height))).toFixed(4);
+        (el.querySelector<HTMLElement>(':scope > .ee-folio') ?? null)?.style.setProperty('--sp', sp);
+        if (el.classList.contains('ee-interlude')) el.style.setProperty('--sp', sp);
       });
     };
     const on = () => {
@@ -1944,7 +2019,7 @@ export default function EighteenthApp() {
 
   return (
     <div ref={rootRef} className={`ee-root is-${stage} ${entering ? 'is-entering' : ''}`} style={ART_VARS}>
-      <Heaven />
+      <Heaven innerRef={heaven} />
       <div className="ee-scroll" ref={scroller}>
         <OrderProvider value={sections}>
           <main>{sections.map(render)}</main>
