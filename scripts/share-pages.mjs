@@ -7,12 +7,14 @@
  * Facebook refuse to build a preview card for a 404. A real file at
  * /i/generose/index.html answers 200 with the right title and picture.
  *
- * SITE_URL sets the absolute address used in the tags (previews need it).
+ * The tags need absolute addresses: SITE_URL, else Render's RENDER_EXTERNAL_URL,
+ * else the GitHub Pages address.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-const SITE = (process.env.SITE_URL || 'https://jaxylviernes.github.io/kumbida/').replace(/\/?$/, '/');
+// SITE_URL if set; Render sets RENDER_EXTERNAL_URL during its builds; else GitHub Pages
+const SITE = (process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://jaxylviernes.github.io/kumbida/').replace(/\/?$/, '/');
 const cfg = JSON.parse(readFileSync('share-pages.json', 'utf8'));
 const shell = readFileSync('dist/index.html', 'utf8');
 
