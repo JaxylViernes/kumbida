@@ -13,6 +13,7 @@ const LAYOUTS: Record<LayoutKey, () => Promise<{ default: React.ComponentType }>
   patisserie: () => import('../templates/patisserie/PatisserieApp'),
   lumiere: () => import('../templates/lumiere/LumiereApp'),
   debut: () => import('../templates/enchanted-eighteenth/EighteenthApp'),
+  metamorphosis: () => import('../templates/metamorphosis/MetamorphosisApp'),
 };
 
 /** Device hints used by the CSS to keep phones smooth, plus the ?fps=1 debug meter. */

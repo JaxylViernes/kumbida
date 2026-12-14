@@ -8,7 +8,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Check, CheckCircle2, Circle, Eye, ExternalLink, Lock, RefreshCw, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { deepMerge } from '../../lib/merge';
-import { findTemplate } from '../../templates/registry';
+import { findTemplate, isDebutLayout } from '../../templates/registry';
 import type { InvitationConfig } from '../../invitation/config/invitation';
 import { usePageTitle } from '../../site/ui';
 import { AccountShell, Button, ErrorNote, Field, Input, InvitationBadge, Spinner, errMsg, must, previewUrl, rpc, siteUrl, toast, useAction, useLoad, type Invitation, type Order } from '../kit';
@@ -37,7 +37,7 @@ export default function BuilderPage({ staff = false }: { staff?: boolean }) {
 function Editor({ inv, staff, reload }: { inv: Loaded; staff: boolean; reload: () => void }) {
   const template = findTemplate(inv.template_slug);
   const sample = template?.sample;
-  const SECTIONS = template?.layout === 'debut' ? DEBUT_SECTIONS : WEDDING_SECTIONS;
+  const SECTIONS = isDebutLayout(template?.layout) ? DEBUT_SECTIONS : WEDDING_SECTIONS;
   const [params, setParams] = useSearchParams();
   const section = params.get('s') || SECTIONS[0].id;
   const [value, setValue] = useState<InvitationConfig>(() => derive(deepMerge(sample!, inv.draft_config ?? inv.config ?? {})));
@@ -314,7 +314,7 @@ function Review({
   readOnly: boolean;
 }) {
   const sampleMedia = useMemo(() => countSampleMedia(value, isSampleMedia), [value]);
-  const checks = findTemplate(inv.template_slug)?.layout === 'debut' ? debutChecklist(value, sample) : checklist(value, sample, sampleMedia);
+  const checks = isDebutLayout(findTemplate(inv.template_slug)?.layout) ? debutChecklist(value, sample) : checklist(value, sample, sampleMedia);
   const missing = checks.filter((c) => c.required && !c.ok);
   const { busy, run } = useAction();
   const [slug, setSlug] = useState(inv.slug);

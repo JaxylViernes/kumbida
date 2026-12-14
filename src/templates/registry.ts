@@ -12,8 +12,12 @@ import { theEditSample } from './the-edit/sample';
 import { patisserieSample } from './patisserie/sample';
 import { lumiereSample } from './lumiere/sample';
 import { enchantedEighteenthSample } from './enchanted-eighteenth/sample';
+import { metamorphosisSample } from './metamorphosis/sample';
 
-export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut';
+export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis';
+
+/** Layouts that use the debut content model (and the debut builder). */
+export const isDebutLayout = (l?: LayoutKey) => l === 'debut' || l === 'metamorphosis';
 
 export interface TemplateDef {
   slug: string;
@@ -126,6 +130,19 @@ export const TEMPLATES: TemplateDef[] = [
     features: ['Butterfly loading sequence', 'Break-the-seal envelope', 'Moonlit castle scene with parallax depth', 'The girl behind the fairytale', 'Metamorphosis timeline with a butterfly flight path', 'Editorial date & countdown', 'Seven treasures chapter selector', '18 Roses, White Roses, Candles, Balloons, Blue Bills, Bills & Toasts', 'Personal “Rose No. 08” greetings', 'Program under the stars', 'Hand-drawn illustration — no photos needed', 'Venue with map & directions', 'Silk-ribbon dress code', 'Butterfly wish tree', 'Four-step RSVP', 'Sunrise finale'],
     preview: '/previews/enchanted-eighteenth.jpg',
     sample: enchantedEighteenthSample,
+  },
+  {
+    slug: 'metamorphosis',
+    name: 'Metamorphosis',
+    layout: 'metamorphosis',
+    tagline: 'A modern debut told as a butterfly’s becoming',
+    description:
+      'A contemporary fairytale in daylight and iridescent Morpho blue. Guests tilt a holographic invitation pass that splits into wings, then scroll to watch a chrysalis crack open and a butterfly unfold into her name. Her story is drawn as a naturalist’s specimen, her years glide past sideways, the countdown rolls like an odometer, and all seven debut traditions become “The Eighteen”: a living grid of butterflies, one for every guest who takes part. With an hour-by-hour program, a drawn route to the venue, a palette that blooms into a flower of wings, wishes released as butterflies, and an RSVP that ends in a burst of wings.',
+    tags: ['Debut', 'Modern', 'Playful'],
+    swatches: ['#F3F1F6', '#2F4BFF', '#5CE1FF', '#191326'],
+    features: ['Holographic invitation pass that tilts and opens into wings', 'Scroll-scrubbed metamorphosis: chrysalis to butterfly to her name', 'Her story as a butterfly specimen diagram', 'Years that glide sideways as you scroll', 'Odometer countdown', '“The Eighteen”: every tradition as a grid of butterflies', 'Personal “You are Rose No. 08” highlights', 'Hour-by-hour program clock', 'Drawn route to the venue, map on demand', 'Palette as a flower of wings', 'Wishes released as butterflies', 'RSVP with a burst of wings', 'Butterfly cursor on desktop', 'No photos needed'],
+    preview: '/previews/metamorphosis.jpg',
+    sample: metamorphosisSample,
   },
 ];
 
