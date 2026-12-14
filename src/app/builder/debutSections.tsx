@@ -427,7 +427,7 @@ export const DEBUT_SECTIONS: SectionDef[] = [
   { id: 'film', title: 'Film', blurb: 'An optional video', render: () => <Film /> },
   { id: 'venue', title: 'Venue', blurb: 'Where, maps and details', render: () => <Venue /> },
   { id: 'attire', title: 'Dress code', blurb: 'Attire, colours and reminders', render: () => <Dress /> },
-  { id: 'rsvp', title: 'RSVP & wishes', blurb: 'Replies and wishes', render: () => <Rsvp /> },
+  { id: 'rsvp', title: 'RSVP & wishes', blurb: 'Replies and the wish tree', render: () => <Rsvp /> },
   { id: 'finish', title: 'Music & chapters', blurb: 'Song, order and finale', render: () => <Finish /> },
 ];
 

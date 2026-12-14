@@ -26,13 +26,20 @@ import { isLive } from '../../invitation/lib/backend';
 import { getDeviceReply, submitRsvp, validate, type StoredReply } from '../../invitation/lib/rsvp';
 import { myEntries, signGuestbook, validateEntry } from '../../invitation/lib/guestbook';
 import { DEFAULT_ORDER, SECTION_LABELS, type DebutConfig, type Participant, type SectionId, type Tradition } from '../enchanted-eighteenth/sample';
-import { SINGULAR, callName, guestSlot, no, visiblePeople } from '../enchanted-eighteenth/traditions';
+import { SINGULAR, guestSlot, no, visiblePeople } from '../enchanted-eighteenth/traditions';
 import { Metamorphosis as Stage } from '../enchanted-eighteenth/art';
 import { chime, setSoundEnabled } from '../enchanted-eighteenth/sound';
 import { metamorphosisSample } from './sample';
 import { Butterfly, ButterflyLine, Chrysalis, ICONS, WingDefs, type Tone } from './wings';
 import { deepMerge } from '../../lib/merge';
 import './metamorphosis.css';
+
+/** What she would call them: "Tita Mylene", "Sofia". */
+const HON = /^(mr|mrs|ms|miss|dr|dra|engr|atty|hon|tito|tita|ninong|ninang|lolo|lola|kuya|ate)\.?$/i;
+const callName = (n: string) => {
+  const w = n.trim().split(/\s+/);
+  return HON.test(w[0]) && w[1] ? `${w[0]} ${w[1]}` : w[0];
+};
 
 // ── content ─────────────────────────────────────────────────────────────────
 
