@@ -228,7 +228,7 @@ const base = deepMerge(enchantedGardenSample, {
     envelopeFor: 'Prepared for',
     together: 'Together with her family',
     invite: 'invites you to celebrate her eighteenth birthday',
-    swipeHint: 'Turn the page of her story',
+    swipeHint: 'Scroll down',
     closing: 'Thank you for being part of my story. I cannot wait to create another beautiful memory with you.',
     closingSignoff: 'With love,',
   },
@@ -375,7 +375,7 @@ const DEBUT = {
     kicker: 'Once Upon a Time…',
     title: 'Eighteen & Enchanted',
     line: 'A fairytale eighteen years in the making.',
-    scrollHint: 'Turn the page of her story',
+    scrollHint: 'Scroll down',
   },
 
   introTitle: 'The Girl Behind the Fairytale',

@@ -13,7 +13,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent, ReactNode } from 'react';
-import { ArrowUp, BookOpen, ChevronLeft, CalendarPlus, Check, Copy, Home, MapPin, Music2, Navigation, Pause, Play, Send, X } from 'lucide-react';
+import { ArrowUp, BookOpen, ChevronDown, ChevronLeft, CalendarPlus, Check, Copy, Home, MapPin, Music2, Navigation, Pause, Play, Send, X } from 'lucide-react';
 import { downloadIcs, googleCalendarUrl, guest, invitation, mapsLink, two, useAmbientMusic, useCountdown, useFonts, useReveal } from '../../invitation/kit';
 import { getInvitationMeta } from '../../invitation/config/invitation';
 import { isLive } from '../../invitation/lib/backend';
@@ -404,15 +404,13 @@ function Hero({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
               <b>{cd.days}</b> days <i aria-hidden="true">·</i> <b>{two(cd.hours)}</b> hours <i aria-hidden="true">·</i> <b>{two(cd.minutes)}</b> minutes
             </p>
           )}
-          <button className="ee-btn is-gold" onClick={() => scrollToId('ee-rsvp')}>
-            Reply to the invitation
+          {/* no reply button here: guests read the story first, the RSVP waits at the end */}
+          <button className="ee-hero-down" onClick={() => scrollToId(document.querySelector('.ee-sec + .ee-sec')?.id ?? 'ee-rsvp')}>
+            <span>{D.hero.scrollHint}</span>
+            <ChevronDown size={18} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
       </div>
-      <button className="ee-scrollhint" onClick={() => scrollToId(document.querySelector('.ee-sec + .ee-sec')?.id ?? 'ee-rsvp')}>
-        <span>{D.hero.scrollHint}</span>
-        <i aria-hidden="true" />
-      </button>
     </section>
   );
 }
