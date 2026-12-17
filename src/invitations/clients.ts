@@ -176,7 +176,7 @@ export interface ClientInvitation {
 }
 
 export const CLIENTS: Record<string, ClientInvitation> = {
-  generose: {
+  'generose-18-281ede': {
     template: 'enchanted-eighteenth',
     config: {
       couple: {
@@ -207,7 +207,8 @@ export const CLIENTS: Record<string, ClientInvitation> = {
         },
       },
       rsvp: { deadline: '' },
-      music: { artist: 'for Generose' },
+      // her song plays from the moment the wax seal is broken (the tap lets the browser start it)
+      music: { src: '/music/generose.m4a', startOnOpen: true, title: 'Her debut song', artist: 'for Generose' },
       calendar: {
         eventTitle: 'Generose’s Debut',
         endIso: '2027-01-04T22:00:00+08:00',
