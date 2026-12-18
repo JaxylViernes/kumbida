@@ -227,17 +227,14 @@ const GENEROSE_INVITE: ClientInvitation = {
         event: { arrival: '' },
         venue: { hall: 'The Avenue Event Center', arrival: '' },
         dress: {
-          reserved: [
-            { name: 'Pink', hex: '#E8A3C2' },
-            { name: 'Purple', hex: '#8E6CC4' },
-          ],
-          reservedNote: 'Reserved for the debutante',
+          reserved: [],
           reminders: [],
         },
       },
       dressCode: {
         // only the colours: no advice on what to wear
         style: 'Black & White',
+        paletteLabel: 'Please wear these colors',
         ladies: { label: '', text: '' },
         gentlemen: { label: '', text: '' },
         palette: [
@@ -250,14 +247,13 @@ const GENEROSE_INVITE: ClientInvitation = {
     },
 };
 
-/** For guests: the seal, her welcome, the night's card, then every name on one sheet of paper. */
+/** For guests: the seal to break, her welcome, and the night's card. Nothing else. */
 const GENEROSE_GUESTS: ClientInvitation = {
   template: 'enchanted-eighteenth',
   config: deepMerge(GENEROSE_INVITE.config, {
     debut: {
       hidden: ['intro', 'interlude', 'timeline', 'treasures', 'roses', 'whiteRoses', 'candles', 'balloons', 'blueBills', 'bills', 'toasts',
-        'board', 'program', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale'],
-      guestList: { show: true },
+        'names', 'board', 'program', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale'],
     },
   }),
 };
