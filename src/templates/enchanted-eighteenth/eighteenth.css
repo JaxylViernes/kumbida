@@ -6841,3 +6841,60 @@ html.lite .ee-root .ee-sparkles {
 .ee-att.is-no {
   border: 1.5px solid #d9a0a8;
 }
+
+/* ═══ THE GUEST LIST — every name on one sheet of paper ═════════════════════ */
+.ee-names-paper {
+  max-width: 860px;
+}
+.ee-names-group {
+  position: relative;
+  margin-top: clamp(22px, 4vw, 32px);
+  padding-top: clamp(16px, 3vw, 22px);
+  border-top: 0.5px solid rgba(141, 109, 60, 0.45);
+}
+.ee-names-title {
+  text-align: center;
+  font-family: var(--ui);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+.ee-names-list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: 22px;
+}
+@media (min-width: 720px) {
+  .ee-names-list {
+    columns: 3;
+  }
+}
+.ee-names-list li {
+  break-inside: avoid;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 0;
+  font-family: var(--serif);
+  font-variation-settings: 'opsz' 18;
+  font-size: clamp(14px, 3.6vw, 16.5px);
+  line-height: 1.3;
+  color: var(--ink);
+}
+.ee-names-list li.is-pending {
+  font-style: italic;
+  color: var(--ink-soft);
+  opacity: 0.7;
+}
+.ee-names-no {
+  flex: none;
+  min-width: 1.5em;
+  font-family: var(--body);
+  font-style: italic;
+  font-size: 0.85em;
+  color: var(--gold-ink);
+}

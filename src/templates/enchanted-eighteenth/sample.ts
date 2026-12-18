@@ -84,6 +84,7 @@ export type SectionId =
   | 'event'
   | 'treasures'
   | TraditionId
+  | 'names'
   | 'board'
   | 'program'
   | 'film'
@@ -107,6 +108,7 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   blueBills: '18 Blue Bills',
   bills: '18 Bills',
   toasts: '18 Toasts',
+  names: 'The Guest List',
   board: 'Who’s Coming',
   program: 'The Royal Evening',
   film: 'The Film',
@@ -120,7 +122,7 @@ export const SECTION_LABELS: Record<SectionId, string> = {
 export const DEFAULT_ORDER: SectionId[] = [
   'hero', 'intro', 'interlude', 'timeline', 'event', 'treasures',
   'roses', 'whiteRoses', 'candles', 'balloons', 'blueBills', 'bills', 'toasts',
-  'board', 'program', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale',
+  'names', 'board', 'program', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale',
 ];
 
 export type HeroBackground = 'twilight' | 'garden' | 'castle' | 'lavender' | 'landscape' | 'photo' | 'video';
@@ -341,6 +343,9 @@ const DEBUT = {
   sounds: true,
 
   loading: { message: 'A little magic is on its way…', showPercent: true },
+  /** a plain paper page with every name from her traditions (no illustrations) */
+  guestList: { show: false, kicker: 'The honoured guests of', note: '' },
+
   envelope: {
     line: 'You are cordially invited to a fairytale…',
     cta: 'Break the Seal',

@@ -22,7 +22,7 @@ import { myEntries, signGuestbook, validateEntry } from '../../invitation/lib/gu
 import { Balloon, Butterfly, ButterflyOutline, Candle, CastleLine, Emph, Envelope, FAVICON, FIRST_ART, Flourish, Frame, GiftCard, Glass, Metamorphosis, Rose, Scene, Sky, TREE_TIPS, VenueMap, WishTree, Wreath, art } from './art';
 import { chime, setSoundEnabled } from './sound';
 import { SINGULAR, TRADITION_VIEWS, guestSlot, no, visiblePeople } from './traditions';
-import { boardSlug, nameKey, useBoard } from './board';
+import { boardKey, boardSlug, nameKey, useBoard } from './board';
 import { DEFAULT_ORDER, SECTION_LABELS, enchantedEighteenthSample, type DebutConfig, type SectionId, type Tradition } from './sample';
 import { deepMerge } from '../../lib/merge';
 import './eighteenth.css';
@@ -66,6 +66,7 @@ function useSections(): SectionId[] {
       if (t) return t.visible && t.participants.some((p) => !p.hidden && p.name.trim());
       if (s === 'treasures') return D.traditions.some((t) => t.visible && t.participants.some((p) => !p.hidden && p.name.trim()));
       if (s === 'board') return Boolean(boardSlug());
+      if (s === 'names') return Boolean(D.guestList?.show) && D.traditions.some((t) => t.visible && visiblePeople(t).length > 0);
       if (s === 'film') return Boolean(D.film.video || D.celebrant.messageVideo);
       if (s === 'timeline') return D.timeline.milestones.length > 0;
       if (s === 'program') return D.program.items.some((x) => !x.hidden && x.title.trim());
@@ -1019,10 +1020,14 @@ function GuestBoard() {
   return (
     <section id="ee-board" className="ee-sec ee-board" data-chapter={SECTION_LABELS.board} data-tone="lavender">
       <Sky />
-      <Chapter kicker="The guest list" title="Who’s Coming" sub="Updated as replies arrive." />
+      <Chapter kicker="Private · for the family" title="Who’s Coming" sub="Updated as replies arrive. Please don’t share this link." />
       {!board ? (
         <p className="ee-board-wait" data-reveal>
-          {failed ? 'The guest list couldn’t load right now. Please try again in a moment.' : 'Gathering the replies…'}
+          {!boardKey()
+            ? 'This page is private. Please open it with the full link you were given.'
+            : failed
+              ? 'The replies couldn’t load. Please check the link, or try again in a moment.'
+              : 'Gathering the replies…'}
         </p>
       ) : (
         <>
@@ -1062,6 +1067,38 @@ function GuestBoard() {
           )}
         </>
       )}
+    </section>
+  );
+}
+
+/** Every name from her traditions on one sheet of paper: no art, just the guests. */
+function GuestNames() {
+  const gl = D.guestList;
+  const groups = D.traditions.filter((t) => t.visible).map((t) => ({ t, people: visiblePeople(t) })).filter((g) => g.people.length > 0);
+  return (
+    <section id="ee-names" className="ee-sec ee-names" data-chapter={SECTION_LABELS.names} data-tone="blush">
+      <Sky />
+      <div className="ee-dance ee-names-paper" data-reveal>
+        <span className="ee-dance-rule" aria-hidden="true" />
+        <header className="ee-dance-head">
+          <p className="ee-dance-kicker">{gl.kicker}</p>
+          <p className="ee-dance-her">{name()}</p>
+          {gl.note && <p className="ee-dance-sub">{gl.note}</p>}
+        </header>
+        {groups.map(({ t, people }) => (
+          <div key={t.id} className="ee-names-group">
+            <h3 className="ee-names-title">{t.title}</h3>
+            <ol className="ee-names-list">
+              {people.map((p, i) => (
+                <li key={p.id} className={p.pending ? 'is-pending' : ''}>
+                  <span className="ee-names-no">{no(i)}</span>
+                  {p.name}
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
@@ -1831,6 +1868,8 @@ export default function EighteenthApp() {
       return false;
     }
   })();
+  // the family's private replies page opens straight to the list, no envelope
+  const skipGate = Boolean(boardSlug());
   const [stage, setStage] = useState<Stage>('loading');
   const [entering, setEntering] = useState(false);
   const [current, setCurrent] = useState<SectionId>('hero');
@@ -1859,7 +1898,7 @@ export default function EighteenthApp() {
 
   useEffect(() => setSoundEnabled(music.playing && D.sounds), [music.playing]);
 
-  const loaded = useCallback(() => setStage(opened ? 'open' : 'gate'), [opened]);
+  const loaded = useCallback(() => setStage(opened || skipGate ? 'open' : 'gate'), [opened, skipGate]);
   const enter = useCallback(() => {
     try {
       sessionStorage.setItem(OPENED_KEY(), '1');
@@ -1942,6 +1981,8 @@ export default function EighteenthApp() {
         return <Venue key={s} />;
       case 'board':
         return <GuestBoard key={s} />;
+      case 'names':
+        return <GuestNames key={s} />;
       case 'dress':
         return <Dress key={s} />;
       case 'wishes':

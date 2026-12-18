@@ -249,19 +249,37 @@ const GENEROSE_INVITE: ClientInvitation = {
     },
 };
 
-/** The same invitation, trimmed for guests: the seal, her welcome, the night's card, then the names. */
+/** For guests: the seal, her welcome, the night's card, then every name on one sheet of paper. */
 const GENEROSE_GUESTS: ClientInvitation = {
   template: 'enchanted-eighteenth',
   config: deepMerge(GENEROSE_INVITE.config, {
     debut: {
-      hidden: ['intro', 'interlude', 'timeline', 'treasures', 'program', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale'],
+      hidden: ['intro', 'interlude', 'timeline', 'treasures', 'roses', 'whiteRoses', 'candles', 'balloons', 'blueBills', 'bills', 'toasts',
+        'board', 'program', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale'],
+      guestList: { show: true },
     },
-    // live replies and shared wishes from the main invitation (/i/generose)
+  }),
+};
+
+/**
+ * For Generose and her family only: who replied and the wishes guests shared.
+ * Opens only with the secret key in the link (?k=…, the invitation's
+ * preview_token in the database), so the address alone shows nothing.
+ */
+const GENEROSE_REPLIES: ClientInvitation = {
+  template: 'enchanted-eighteenth',
+  config: deepMerge(GENEROSE_INVITE.config, {
+    debut: {
+      hidden: ['intro', 'interlude', 'timeline', 'event', 'treasures', 'roses', 'whiteRoses', 'candles', 'balloons', 'blueBills', 'bills', 'toasts',
+        'names', 'program', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale'],
+    },
     board: { from: 'generose' },
+    music: { src: '' },
   }),
 };
 
 export const CLIENTS: Record<string, ClientInvitation> = {
   generose: GENEROSE_INVITE,
   'generose-guests': GENEROSE_GUESTS,
+  'generose-replies': GENEROSE_REPLIES,
 };

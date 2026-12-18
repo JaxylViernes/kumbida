@@ -2,8 +2,9 @@
  * The live guest board: who has replied (coming / can't make it) and the
  * wishes guests chose to share. Read through the `get_board` database
  * function, which answers only for invitations that switched it on
- * (config.board.public). An invitation shows the board when its config says
- * which invitation to read from: `board: { from: '<slug>' }`.
+ * and only with the invitation's secret key in the link (?k=…), so only the
+ * family sees it. A page shows the board when its config says which
+ * invitation to read from: `board: { from: '<slug>' }`.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { invitation } from '../../invitation/kit';
@@ -26,6 +27,15 @@ export interface Board {
 
 const REFRESH_MS = 60_000;
 
+/** The family's secret key, from the link they were given: ...?k=<key> */
+export const boardKey = () => {
+  try {
+    return (new URLSearchParams(window.location.search).get('k') || '').trim();
+  } catch {
+    return '';
+  }
+};
+
 export const boardSlug = () => ((invitation as unknown as { board?: { from?: string } }).board?.from || '').trim();
 
 const HONORIFICS = /\b(mr|mrs|ms|miss|dr|dra|engr|atty|hon|tito|tita|ninong|ninang|lolo|lola|kuya|ate)\.?\s+/g;
@@ -46,9 +56,15 @@ let timer: number | undefined;
 
 async function load() {
   const slug = boardSlug();
+  const key = boardKey();
   if (!slug) return;
+  if (!key) {
+    state = { board: null, failed: true };
+    subs.forEach((f) => f(state));
+    return;
+  }
   try {
-    const b = await rpc<Board | null>('get_board', { p_slug: slug });
+    const b = await rpc<Board | null>('get_board', { p_slug: slug, p_key: key });
     state = { board: b ? { rsvps: b.rsvps ?? [], wishes: b.wishes ?? [] } : null, failed: !b };
   } catch (e) {
     console.error('[board]', e);
