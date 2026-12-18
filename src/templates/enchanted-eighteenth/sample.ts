@@ -84,6 +84,7 @@ export type SectionId =
   | 'event'
   | 'treasures'
   | TraditionId
+  | 'board'
   | 'program'
   | 'film'
   | 'venue'
@@ -106,6 +107,7 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   blueBills: '18 Blue Bills',
   bills: '18 Bills',
   toasts: '18 Toasts',
+  board: 'Who’s Coming',
   program: 'The Royal Evening',
   film: 'The Film',
   venue: 'The Venue',
@@ -118,7 +120,7 @@ export const SECTION_LABELS: Record<SectionId, string> = {
 export const DEFAULT_ORDER: SectionId[] = [
   'hero', 'intro', 'interlude', 'timeline', 'event', 'treasures',
   'roses', 'whiteRoses', 'candles', 'balloons', 'blueBills', 'bills', 'toasts',
-  'program', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale',
+  'board', 'program', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale',
 ];
 
 export type HeroBackground = 'twilight' | 'garden' | 'castle' | 'lavender' | 'landscape' | 'photo' | 'video';

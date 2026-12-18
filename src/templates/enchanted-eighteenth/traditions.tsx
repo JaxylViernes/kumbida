@@ -13,9 +13,24 @@ import { List, X } from 'lucide-react';
 import { guest, invitation } from '../../invitation/kit';
 import { Balloon, Butterfly, Candle, Emph, Envelope, Flourish, GiftCard, Glass, Petal, Rose, RoseLine, Sky } from './art';
 import { chime } from './sound';
+import { nameKey, useAttendance } from './board';
 import type { Participant, Tradition } from './sample';
 
 // ── shared helpers ──────────────────────────────────────────────────────────
+
+/** A small mark beside a name once that person has replied (live guest board only). */
+function Att({ p }: { p: Participant }) {
+  const a = useAttendance();
+  if (!a || p.pending) return null;
+  const v = a.get(nameKey(p.name));
+  if (v === undefined) return null;
+  return (
+    <>
+      <i className={`ee-att ${v ? 'is-yes' : 'is-no'}`} title={v ? 'Confirmed' : 'Can’t make it'} aria-hidden="true" />
+      <span className="sr-only">{v ? ' (confirmed)' : ' (can’t make it)'}</span>
+    </>
+  );
+}
 
 const HONORIFICS = /\b(mr|mrs|ms|miss|dr|dra|engr|atty|hon|tito|tita|ninong|ninang|lolo|lola|kuya|ate)\.?\s+/g;
 export const normName = (n: string) =>
@@ -176,7 +191,7 @@ function ListView({ t, people, onPick }: { t: Tradition; people: Participant[]; 
           <li key={p.id}>
             <button onClick={() => onPick(i)}>
               <span className="ee-lv-no">{no(i)}</span>
-              <span className="ee-lv-name">{p.name}</span>
+              <span className="ee-lv-name">{p.name}<Att p={p} /></span>
               {p.relation && <span className="ee-lv-rel">{p.relation}</span>}
             </button>
           </li>
@@ -213,7 +228,7 @@ function Spotlight({ t, p, i, onMore, children }: { t: Tradition; p: Participant
           <p className="ee-caps">
             {SINGULAR[t.id]} No. {no(i)}
           </p>
-          <p className="ee-spot-name">{p.name}</p>
+          <p className="ee-spot-name">{p.name}<Att p={p} /></p>
           {p.relation && <p className="ee-spot-rel">{p.relation}</p>}
           {p.message && <p className="ee-spot-msg">“{p.message}”</p>}
           <button className="ee-link" onClick={onMore}>
@@ -323,7 +338,7 @@ export function Roses({ t }: { t: Tradition }) {
               <button className={`ee-dance-row ${p.featured ? 'is-featured' : ''} ${p.pending ? 'is-pending' : ''} ${i === me ? 'is-you' : ''}`} onClick={() => d.show(i)}>
                 <span className="ee-dance-no">{no(i)}</span>
                 <span className="ee-dance-who">
-                  <span className="ee-dance-name">{p.name}</span>
+                  <span className="ee-dance-name">{p.name}<Att p={p} /></span>
                   {(p.relation || p.song) && (
                     <span className="ee-dance-rel">
                       {p.relation}
@@ -355,7 +370,7 @@ export function WhiteRoses({ t }: { t: Tradition }) {
         {people.map((p, i) => (
           <button key={p.id} role="listitem" className={`ee-arch ${i === me ? 'is-you' : ''} ${p.pending ? 'is-pending' : ''}`} onClick={() => d.show(i)} style={{ ['--k' as string]: i % 6 } as CSSProperties} data-reveal>
             <Portrait p={p} i={i} />
-            <span className="ee-arch-name">{p.name}</span>
+            <span className="ee-arch-name">{p.name}<Att p={p} /></span>
             {p.relation && <span className="ee-arch-rel">{p.relation}</span>}
           </button>
         ))}
@@ -446,7 +461,7 @@ export function Candles({ t }: { t: Tradition }) {
             aria-label={`Candle ${i + 1}: ${p.name}`}
           >
             <Candle lit={lit.has(i)} height={0.7 + ((i * 7) % 4) * 0.1} />
-            <span className="ee-cand-name">{p.name}</span>
+            <span className="ee-cand-name">{p.name}<Att p={p} /></span>
           </button>
         ))}
       </div>
@@ -496,7 +511,7 @@ export function Balloons({ t }: { t: Tradition }) {
           >
             <Balloon hue={i} />
             {sel === i && <Butterfly tone="blush" flap className="ee-bal-bf" />}
-            <span className="ee-bal-tag">{p.name}</span>
+            <span className="ee-bal-tag">{p.name}<Att p={p} /></span>
           </button>
         ))}
       </div>
@@ -522,7 +537,7 @@ function BlessingCard({ t, p, i, gold, onMore }: { t: Tradition; p: Participant;
         <p className="ee-caps">
           {SINGULAR[t.id]} No. {no(i)}
         </p>
-        <p className="ee-blessing-name">{p.name}</p>
+        <p className="ee-blessing-name">{p.name}<Att p={p} /></p>
         {p.relation && <p className="ee-spot-rel">{p.relation}</p>}
         {p.message && <p className="ee-spot-msg">“{p.message}”</p>}
         {t.showAmounts && p.amount && <p className="ee-dialog-song">{p.amount}</p>}
@@ -564,7 +579,7 @@ export function BlueBills({ t }: { t: Tradition }) {
             aria-label={`Envelope ${i + 1}: ${p.name}`}
           >
             <Envelope no={i + 1} />
-            <span className="ee-envbtn-name">{p.name}</span>
+            <span className="ee-envbtn-name">{p.name}<Att p={p} /></span>
           </button>
         ))}
       </div>
@@ -599,7 +614,7 @@ export function Bills({ t }: { t: Tradition }) {
             aria-label={`Keepsake ${i + 1}: ${p.name}`}
           >
             <GiftCard no={i + 1} />
-            <span className="ee-envbtn-name">{p.name}</span>
+            <span className="ee-envbtn-name">{p.name}<Att p={p} /></span>
           </button>
         ))}
       </div>
@@ -651,7 +666,7 @@ export function Toasts({ t }: { t: Tradition }) {
           >
             <Glass />
             <span className="ee-glass-no">{no(i)}</span>
-            <span className="ee-glass-name">{p.name}</span>
+            <span className="ee-glass-name">{p.name}<Att p={p} /></span>
           </button>
         ))}
       </div>

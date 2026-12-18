@@ -6675,3 +6675,169 @@ html.lite .ee-root .ee-sparkles {
     animation: none;
   }
 }
+
+/* ═══ WHO'S COMING — the live guest board ═══════════════════════════════════ */
+.ee-board-wait {
+  margin: 40px auto 0;
+  text-align: center;
+  color: var(--on-night);
+  font-style: italic;
+}
+.ee-board-tally {
+  display: flex;
+  justify-content: center;
+  gap: clamp(18px, 6vw, 56px);
+  margin: 36px auto 0;
+  text-align: center;
+}
+.ee-board-tally b {
+  display: block;
+  font-family: var(--serif);
+  font-variation-settings: 'opsz' 18;
+  font-weight: 500;
+  font-size: clamp(38px, 11vw, 64px);
+  line-height: 1;
+  background: var(--foil);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ee-board-tally span {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--ui);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--on-night);
+}
+.ee-board-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 22px;
+  width: 100%;
+  max-width: 980px;
+  margin: 40px auto 0;
+  align-items: start;
+}
+/* the long "yet to reply" list spans the row and flows as soft chips */
+.ee-board-list.is-wait {
+  grid-column: 1 / -1;
+}
+.ee-board-list.is-wait ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+}
+.ee-board-list.is-wait li {
+  padding: 4px 12px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  font-size: 15px;
+}
+.ee-board-list.is-wait li::before {
+  display: none;
+}
+.ee-board-list {
+  padding: 22px 20px 24px;
+  border: 1px solid var(--hair);
+  border-radius: 18px;
+  background: rgba(255, 253, 249, 0.04);
+  text-align: center;
+}
+.ee-board-list .ee-kicker i {
+  font-style: normal;
+  opacity: 0.6;
+  margin-left: 4px;
+}
+.ee-board-list ul {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 7px;
+  font-size: 18px;
+  color: var(--moon);
+}
+.ee-board-list li::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 9px 3px 0;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.ee-board-list.is-no li {
+  color: var(--on-night);
+}
+.ee-board-list.is-no li::before {
+  background: transparent;
+  border: 1px solid var(--on-night);
+}
+.ee-board-list.is-wait ul {
+  font-size: 16px;
+  color: var(--on-night);
+}
+.ee-board-list.is-wait li::before {
+  background: transparent;
+  border: 1px dashed var(--hair);
+}
+.ee-board-empty {
+  margin-top: 14px;
+  font-style: italic;
+  color: var(--on-night);
+}
+.ee-board-wishes {
+  width: 100%;
+  max-width: 980px;
+  margin: 48px auto 0;
+  text-align: center;
+}
+.ee-board-wishes ul {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  columns: 260px;
+  column-gap: 18px;
+}
+.ee-board-wishes li {
+  break-inside: avoid;
+  margin: 0 0 18px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 10px 30px rgba(10, 6, 24, 0.25);
+}
+.ee-board-wishes li p {
+  font-size: 18px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.ee-board-wishes li span {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--script);
+  font-size: 22px;
+  color: var(--gold-ink);
+}
+
+/* the small mark beside a name in the 18s once they've replied */
+.ee-att {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-left: 0.35em;
+  vertical-align: 0.06em;
+  border-radius: 50%;
+}
+.ee-att.is-yes {
+  background: #7fc9a0;
+  box-shadow: 0 0 0 2px rgba(127, 201, 160, 0.25);
+}
+.ee-att.is-no {
+  border: 1.5px solid #d9a0a8;
+}

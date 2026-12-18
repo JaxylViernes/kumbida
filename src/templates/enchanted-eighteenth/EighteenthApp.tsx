@@ -21,7 +21,8 @@ import { getDeviceReply, submitRsvp, validate, type StoredReply } from '../../in
 import { myEntries, signGuestbook, validateEntry } from '../../invitation/lib/guestbook';
 import { Balloon, Butterfly, ButterflyOutline, Candle, CastleLine, Emph, Envelope, FAVICON, FIRST_ART, Flourish, Frame, GiftCard, Glass, Metamorphosis, Rose, Scene, Sky, TREE_TIPS, VenueMap, WishTree, Wreath, art } from './art';
 import { chime, setSoundEnabled } from './sound';
-import { SINGULAR, TRADITION_VIEWS, guestSlot, no } from './traditions';
+import { SINGULAR, TRADITION_VIEWS, guestSlot, no, visiblePeople } from './traditions';
+import { boardSlug, nameKey, useBoard } from './board';
 import { DEFAULT_ORDER, SECTION_LABELS, enchantedEighteenthSample, type DebutConfig, type SectionId, type Tradition } from './sample';
 import { deepMerge } from '../../lib/merge';
 import './eighteenth.css';
@@ -64,6 +65,7 @@ function useSections(): SectionId[] {
       const t = byId.get(s as Tradition['id']);
       if (t) return t.visible && t.participants.some((p) => !p.hidden && p.name.trim());
       if (s === 'treasures') return D.traditions.some((t) => t.visible && t.participants.some((p) => !p.hidden && p.name.trim()));
+      if (s === 'board') return Boolean(boardSlug());
       if (s === 'film') return Boolean(D.film.video || D.celebrant.messageVideo);
       if (s === 'timeline') return D.timeline.milestones.length > 0;
       if (s === 'program') return D.program.items.some((x) => !x.hidden && x.title.trim());
@@ -993,6 +995,96 @@ function Venue() {
   );
 }
 
+// ── the guest board: live replies and shared wishes ─────────────────────────
+
+function GuestBoard() {
+  const { board, failed } = useBoard();
+  const yes = board?.rsvps.filter((r) => r.attending) ?? [];
+  const no = board?.rsvps.filter((r) => !r.attending) ?? [];
+  const seats = yes.reduce((n, r) => n + Math.max(1, r.guests || 1), 0);
+  // her 18s who haven't replied yet (each name once, however many traditions they're in)
+  const replied = new Set((board?.rsvps ?? []).map((r) => nameKey(r.name)));
+  const waiting: string[] = [];
+  const seen = new Set<string>();
+  D.traditions
+    .filter((t) => t.visible)
+    .forEach((t) =>
+      visiblePeople(t).forEach((p) => {
+        const k = nameKey(p.name);
+        if (p.pending || !k || seen.has(k) || replied.has(k)) return;
+        seen.add(k);
+        waiting.push(p.name);
+      }),
+    );
+  return (
+    <section id="ee-board" className="ee-sec ee-board" data-chapter={SECTION_LABELS.board} data-tone="lavender">
+      <Sky />
+      <Chapter kicker="The guest list" title="Who’s Coming" sub="Updated as replies arrive." />
+      {!board ? (
+        <p className="ee-board-wait" data-reveal>
+          {failed ? 'The guest list couldn’t load right now. Please try again in a moment.' : 'Gathering the replies…'}
+        </p>
+      ) : (
+        <>
+          <div className="ee-board-tally" data-reveal>
+            <div>
+              <b>{yes.length}</b>
+              <span>coming{seats > yes.length ? ` · ${seats} seats` : ''}</span>
+            </div>
+            <div>
+              <b>{no.length}</b>
+              <span>can’t make it</span>
+            </div>
+            {waiting.length > 0 && (
+              <div>
+                <b>{waiting.length}</b>
+                <span>yet to reply</span>
+              </div>
+            )}
+          </div>
+          <div className="ee-board-cols" data-reveal>
+            <BoardList title="Joyfully attending" tone="yes" names={yes.map((r) => (r.guests > 1 ? `${r.name} +${r.guests - 1}` : r.name))} empty="No one has replied yet." />
+            <BoardList title="Regretfully can’t come" tone="no" names={no.map((r) => r.name)} empty="No regrets so far." />
+            {waiting.length > 0 && <BoardList title="Yet to reply" tone="wait" names={waiting} />}
+          </div>
+          {board.wishes.length > 0 && (
+            <div className="ee-board-wishes" data-reveal>
+              <p className="ee-kicker">Wishes for {invitation.couple.one.first}</p>
+              <ul>
+                {board.wishes.map((w, i) => (
+                  <li key={i}>
+                    <p>{w.message}</p>
+                    <span>— {w.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function BoardList({ title, tone, names, empty }: { title: string; tone: 'yes' | 'no' | 'wait'; names: string[]; empty?: string }) {
+  return (
+    <div className={`ee-board-list is-${tone}`}>
+      <p className="ee-kicker">
+        {title} <i>{names.length}</i>
+      </p>
+      {names.length ? (
+        <ul>
+          {names.map((n, i) => (
+            <li key={i}>{n}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="ee-board-empty">{empty}</p>
+      )}
+    </div>
+  );
+}
+
 // ── Act IV · dress code ─────────────────────────────────────────────────────
 
 function Dress() {
@@ -1536,7 +1628,8 @@ function Finale({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
 function Nav({ sections, current, progress, music, playing }: { sections: SectionId[]; current: SectionId; progress: number; music: { toggle: () => void; setLevel: (n: number) => void }; playing: boolean }) {
   const [menu, setMenu] = useState(false);
   const [vol, setVol] = useState(100);
-  const inTradition = traditionsById().has(current as Tradition['id']);
+  const hasTrove = sections.includes('treasures');
+  const inTradition = hasTrove && traditionsById().has(current as Tradition['id']);
   const go = (s: SectionId) => {
     setMenu(false);
     scrollToId(`ee-${s}`);
@@ -1561,9 +1654,11 @@ function Nav({ sections, current, progress, music, playing }: { sections: Sectio
           <button className="ee-navlink ee-hide-sm" onClick={() => setMenu(true)}>
             Chapters
           </button>
-          <button className="ee-navlink is-rsvp ee-hide-sm" onClick={() => go('rsvp')}>
-            RSVP
-          </button>
+          {sections.includes('rsvp') && (
+            <button className="ee-navlink is-rsvp ee-hide-sm" onClick={() => go('rsvp')}>
+              RSVP
+            </button>
+          )}
           <div className="ee-music">
             <button className={`ee-musicbtn ${playing ? 'is-playing' : ''}`} onClick={music.toggle} aria-pressed={playing} aria-label={playing ? 'Pause music' : 'Play music'}>
               {playing ? <Pause size={14} /> : <Music2 size={14} />}
@@ -1605,10 +1700,12 @@ function Nav({ sections, current, progress, music, playing }: { sections: Sectio
           <BookOpen size={15} strokeWidth={1.5} />
           <span>Chapters</span>
         </button>
-        <button onClick={() => go('rsvp')} className="is-rsvp">
-          <Send size={15} strokeWidth={1.5} />
-          <span>RSVP</span>
-        </button>
+        {sections.includes('rsvp') && (
+          <button onClick={() => go('rsvp')} className="is-rsvp">
+            <Send size={15} strokeWidth={1.5} />
+            <span>RSVP</span>
+          </button>
+        )}
       </nav>
       {menu && (
         <div className="ee-contents-wrap" onClick={() => setMenu(false)}>
@@ -1843,6 +1940,8 @@ export default function EighteenthApp() {
         return <Film key={s} />;
       case 'venue':
         return <Venue key={s} />;
+      case 'board':
+        return <GuestBoard key={s} />;
       case 'dress':
         return <Dress key={s} />;
       case 'wishes':

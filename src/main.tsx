@@ -57,10 +57,10 @@ async function startLive(slug: string) {
     console.error('[invitation]', e);
     failed = true;
   }
+  // content the team prepared in code (see src/invitations/clients.ts)
+  const { CLIENTS } = await import('./invitations/clients');
+  const client = CLIENTS[slug.toLowerCase()];
   if (!inv) {
-    // an invitation the team prepared ahead of the database (see src/invitations/clients.ts)
-    const { CLIENTS } = await import('./invitations/clients');
-    const client = CLIENTS[slug.toLowerCase()];
     const t = client && findTemplate(client.template);
     if (client && t) return bootInvitation(root, deepMerge(t.sample, client.config), null, t.layout);
   }
@@ -69,7 +69,9 @@ async function startLive(slug: string) {
   if (!inv || !template) {
     return showMissing('Kumbida', 'This invitation isn’t available yet. Please check the link with the couple.');
   }
-  const config = deepMerge(template.sample, inv.config);
+  // a database row for a prepared invitation only switches on saving replies; the content stays in code
+  const base = client && client.template === inv.template_slug ? deepMerge(template.sample, client.config) : template.sample;
+  const config = deepMerge(base, inv.config);
   // drafts opened with a preview token stay in demo mode (replies aren't saved)
   const meta = (inv.live ?? inv.status === 'published') ? { id: inv.id, slug: inv.slug, guestToken, guest: inv.guest } : null;
   return bootInvitation(root, config, meta, template.layout);

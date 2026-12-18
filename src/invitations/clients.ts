@@ -1,3 +1,4 @@
+import { deepMerge } from '../lib/merge';
 /**
  * Invitations prepared by the Kumbida team and shipped with the site, for
  * customers whose invitation isn't in the database yet. `/i/<slug>` always
@@ -175,8 +176,7 @@ export interface ClientInvitation {
   config: Record<string, unknown>;
 }
 
-export const CLIENTS: Record<string, ClientInvitation> = {
-  'generose-18-281ede': {
+const GENEROSE_INVITE: ClientInvitation = {
     template: 'enchanted-eighteenth',
     config: {
       couple: {
@@ -216,8 +216,8 @@ export const CLIENTS: Record<string, ClientInvitation> = {
         description: 'The Enchanted Eighteenth — Generose’s debut, 5:00 PM at The Avenue Event Center, Manaoag.',
       },
       guestbook: {
-        shareLabel: 'Generose may read my wish aloud or show it at the debut',
-        privacyNote: 'Wishes are private to Generose and her family unless you allow sharing.',
+        shareLabel: 'Show my wish on Generose’s guest list page',
+        privacyNote: 'Wishes are private to Generose and her family unless you tick the box above.',
       },
       debut: {
         // only what we know about her night; the rest is added as she sends it
@@ -226,8 +226,42 @@ export const CLIENTS: Record<string, ClientInvitation> = {
         celebrant: { nickname: '', birthday: '', signature: 'Generose', message: '', quote: '', quoteBy: '', interests: [], dreams: '', intro: '' },
         event: { arrival: '' },
         venue: { hall: 'The Avenue Event Center', arrival: '' },
-        dress: { reminders: [] },
+        dress: {
+          reserved: [
+            { name: 'Pink', hex: '#E8A3C2' },
+            { name: 'Purple', hex: '#8E6CC4' },
+          ],
+          reservedNote: 'Reserved for the debutante',
+          reminders: [],
+        },
+      },
+      dressCode: {
+        style: 'Formal · Black & White',
+        ladies: { label: 'Ladies', text: 'Long gowns or cocktail dresses in black or white.' },
+        gentlemen: { label: 'Gentlemen', text: 'Suits or barong in black or white.' },
+        palette: [
+          { name: 'Black', hex: '#141414' },
+          { name: 'White', hex: '#FBFAF6' },
+        ],
+        avoid: [],
+        note: '',
       },
     },
-  },
+};
+
+/** The same invitation, trimmed for guests: the seal, her welcome, the night's card, then the names. */
+const GENEROSE_GUESTS: ClientInvitation = {
+  template: 'enchanted-eighteenth',
+  config: deepMerge(GENEROSE_INVITE.config, {
+    debut: {
+      hidden: ['intro', 'interlude', 'timeline', 'treasures', 'program', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale'],
+    },
+    // live replies and shared wishes from the main invitation (/i/generose)
+    board: { from: 'generose' },
+  }),
+};
+
+export const CLIENTS: Record<string, ClientInvitation> = {
+  generose: GENEROSE_INVITE,
+  'generose-guests': GENEROSE_GUESTS,
 };

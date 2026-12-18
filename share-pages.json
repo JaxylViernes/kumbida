@@ -7,9 +7,17 @@
   },
   "pages": [
     {
-      "path": "i/generose-18-281ede",
+      "path": "i/generose",
       "title": "Generose’s Enchanted Eighteenth",
       "description": "You are invited · Monday, January 4, 2027 · 5:00 PM · The Avenue Event Center, Lelemaan, Manaoag, Pangasinan",
+      "image": "share/generose.jpg",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "i/generose-guests",
+      "title": "Generose’s Enchanted Eighteenth · Guest list",
+      "description": "Monday, January 4, 2027 · 5:00 PM · The Avenue Event Center, Manaoag · Find your name among her 18s",
       "image": "share/generose.jpg",
       "width": 1200,
       "height": 630
