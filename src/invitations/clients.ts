@@ -236,9 +236,10 @@ const GENEROSE_INVITE: ClientInvitation = {
         },
       },
       dressCode: {
-        style: 'Formal · Black & White',
-        ladies: { label: 'Ladies', text: 'Long gowns or cocktail dresses in black or white.' },
-        gentlemen: { label: 'Gentlemen', text: 'Suits or barong in black or white.' },
+        // only the colours: no advice on what to wear
+        style: 'Black & White',
+        ladies: { label: '', text: '' },
+        gentlemen: { label: '', text: '' },
         palette: [
           { name: 'Black', hex: '#141414' },
           { name: 'White', hex: '#FBFAF6' },
