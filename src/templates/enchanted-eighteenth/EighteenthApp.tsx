@@ -1128,52 +1128,62 @@ function Dress() {
   const dc = invitation.dressCode;
   const x = D.dress;
   const groups = [dc.ladies, dc.gentlemen, ...x.groups].filter((g) => g.text);
+  const reminders = x.reminders.filter(Boolean);
   return (
     <section id="ee-dress" className="ee-sec ee-dress is-multi" data-chapter={SECTION_LABELS.dress} data-tone="blush">
       <Sky />
-      <Screen>
-      <Chapter kicker="Attire" title={dc.heading} sub={dc.style} />
-      {groups.length > 0 && (
-        <div className="ee-dress-groups" data-reveal>
-          {groups.map((g) => (
-            <div key={g.label}>
-              <p className="ee-kicker">{g.label}</p>
-              <p>{g.text}</p>
-            </div>
-          ))}
-        </div>
-      )}
-      {dc.palette.length > 0 && (
-        <div className="ee-ribbons" data-reveal>
-          {dc.palette.map((s, i) => (
-            <figure key={s.name} className="ee-ribbon" style={{ ['--c' as string]: s.hex, ['--k' as string]: i } as CSSProperties}>
-              <span className="ee-ribbon-silk" aria-hidden="true" />
-              <figcaption>{s.name}</figcaption>
-            </figure>
-          ))}
-        </div>
-      )}
-      </Screen>
-      <Screen>
-      <p className="ee-kicker ee-dress-more" data-reveal>
-        A few details
-      </p>
-      {(x.reserved.length > 0 || dc.avoid.length > 0) && (
-        <div className="ee-dress-notes" data-reveal>
-          {x.reserved.length > 0 && (
-            <div>
-              <p className="ee-kicker">{x.reservedNote}</p>
-              <p className="ee-dots">
-                {x.reserved.map((s) => (
-                  <span key={s.name}>
-                    <i style={{ background: s.hex }} aria-hidden="true" />
-                    {s.name}
-                  </span>
-                ))}
-              </p>
-            </div>
-          )}
-          {dc.avoid.length > 0 && (
+      <Screen className="is-attire">
+        <Chapter kicker="Attire" title={dc.heading} sub={dc.style} />
+        {groups.length > 0 && (
+          <div className="ee-dress-groups" data-reveal>
+            {groups.map((g) => (
+              <div key={g.label}>
+                <p className="ee-kicker">{g.label}</p>
+                <p>{g.text}</p>
+              </div>
+            ))}
+          </div>
+        )}
+        {/* the guests' colours, and the debutante's own, together on one card */}
+        {(dc.palette.length > 0 || x.reserved.length > 0) && (
+          <div className="ee-attire" data-reveal>
+            {dc.palette.length > 0 && (
+              <div className="ee-attire-guests">
+                <p className="ee-kicker">{dc.paletteLabel || 'The colours'}</p>
+                <div className="ee-ribbons">
+                  {dc.palette.map((s, i) => (
+                    <figure key={s.name} className="ee-ribbon" style={{ ['--c' as string]: s.hex, ['--k' as string]: i } as CSSProperties}>
+                      <span className="ee-ribbon-silk" aria-hidden="true" />
+                      <figcaption>{s.name}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </div>
+            )}
+            {dc.palette.length > 0 && x.reserved.length > 0 && (
+              <div className="ee-attire-sep" aria-hidden="true">
+                <i />
+                <Butterfly tone="gold" className="ee-attire-bf" />
+                <i />
+              </div>
+            )}
+            {x.reserved.length > 0 && (
+              <div className="ee-attire-reserved">
+                <p className="ee-kicker">{x.reservedNote}</p>
+                <div className="ee-gems">
+                  {x.reserved.map((s, i) => (
+                    <figure key={s.name} className="ee-gem" style={{ ['--c' as string]: s.hex, ['--k' as string]: i } as CSSProperties}>
+                      <span className="ee-gem-stone" aria-hidden="true" />
+                      <figcaption>{s.name}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+        {dc.avoid.length > 0 && (
+          <div className="ee-dress-notes" data-reveal>
             <div>
               <p className="ee-kicker">{dc.avoidLabel}</p>
               <p className="ee-dots is-avoid">
@@ -1185,24 +1195,23 @@ function Dress() {
                 ))}
               </p>
             </div>
-          )}
-        </div>
-      )}
-      {dc.note && (
-        <p className="ee-dress-note" data-reveal>
-          {dc.note}
-        </p>
-      )}
-      {x.reminders.filter(Boolean).length > 0 && (
-        <div className="ee-reminders" data-reveal>
-          <p className="ee-kicker">A few gentle reminders</p>
-          <ul>
-            {x.reminders.filter(Boolean).map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+          </div>
+        )}
+        {dc.note && (
+          <p className="ee-dress-note" data-reveal>
+            {dc.note}
+          </p>
+        )}
+        {reminders.length > 0 && (
+          <div className="ee-reminders" data-reveal>
+            <p className="ee-kicker">A few gentle reminders</p>
+            <ul>
+              {reminders.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          </div>
+        )}
       </Screen>
     </section>
   );
@@ -1662,7 +1671,7 @@ function Finale({ scroller }: { scroller: React.RefObject<HTMLDivElement> }) {
 
 // ── navigation, companion, video manager ────────────────────────────────────
 
-function Nav({ sections, current, progress, music, playing }: { sections: SectionId[]; current: SectionId; progress: number; music: { toggle: () => void; setLevel: (n: number) => void }; playing: boolean }) {
+function Nav({ sections, current, music, playing }: { sections: SectionId[]; current: SectionId; music: { toggle: () => void; setLevel: (n: number) => void }; playing: boolean }) {
   const [menu, setMenu] = useState(false);
   const [vol, setVol] = useState(100);
   const hasTrove = sections.includes('treasures');
@@ -1714,7 +1723,7 @@ function Nav({ sections, current, progress, music, playing }: { sections: Sectio
             />
           </div>
         </div>
-        <span className="ee-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
+        <span className="ee-progress" aria-hidden="true" />
       </nav>
       {inTradition && (
         <button className="ee-back-trove" onClick={() => go('treasures')}>
@@ -1873,7 +1882,6 @@ export default function EighteenthApp() {
   const [stage, setStage] = useState<Stage>('loading');
   const [entering, setEntering] = useState(false);
   const [current, setCurrent] = useState<SectionId>('hero');
-  const [progress, setProgress] = useState(0);
   useReveal(scroller, [stage]);
   useVideoManager(scroller, stage === 'open');
 
@@ -1942,7 +1950,9 @@ export default function EighteenthApp() {
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        setProgress(sc.scrollTop / Math.max(1, sc.scrollHeight - sc.clientHeight));
+        // straight onto the bar: a state change here would re-render every section on each scroll frame
+        const bar = sc.parentElement?.querySelector<HTMLElement>('.ee-progress');
+        if (bar) bar.style.transform = `scaleX(${(sc.scrollTop / Math.max(1, sc.scrollHeight - sc.clientHeight)).toFixed(4)})`;
       });
     };
     sc.addEventListener('scroll', on, { passive: true });
@@ -1996,10 +2006,13 @@ export default function EighteenthApp() {
     }
   };
 
+  // built once: moving the chapter indicator or the music button must not re-render every section
+  const content = useMemo(() => sections.map(render), [sections]);
+
   return (
     <div className={`ee-root is-${stage} ${entering ? 'is-entering' : ''}`} style={ART_VARS}>
       <div className="ee-scroll" ref={scroller}>
-        <main>{sections.map(render)}</main>
+        <main>{content}</main>
         <footer className="ee-foot">
           <ButterflyOutline className="ee-foot-bf" />
           <p>
@@ -2009,7 +2022,7 @@ export default function EighteenthApp() {
       </div>
       {stage === 'open' && (
         <>
-          <Nav sections={sections} current={current} progress={progress} music={{ toggle: toggleMusic, setLevel: music.setLevel }} playing={music.playing} />
+          <Nav sections={sections} current={current} music={{ toggle: toggleMusic, setLevel: music.setLevel }} playing={music.playing} />
           <Companion scroller={scroller} current={current} />
         </>
       )}
