@@ -247,13 +247,13 @@ const GENEROSE_INVITE: ClientInvitation = {
     },
 };
 
-/** For guests: the seal to break, her welcome, and the night's card. Nothing else. */
+/** For guests: the seal to break, her welcome, the night's card, and the dress code. Nothing else. */
 const GENEROSE_GUESTS: ClientInvitation = {
   template: 'enchanted-eighteenth',
   config: deepMerge(GENEROSE_INVITE.config, {
     debut: {
       hidden: ['intro', 'interlude', 'timeline', 'treasures', 'roses', 'whiteRoses', 'candles', 'balloons', 'blueBills', 'bills', 'toasts',
-        'names', 'board', 'program', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale'],
+        'names', 'board', 'program', 'film', 'venue', 'wishes', 'rsvp', 'finale'],
     },
   }),
 };
