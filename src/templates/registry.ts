@@ -14,8 +14,9 @@ import { lumiereSample } from './lumiere/sample';
 import { enchantedEighteenthSample } from './enchanted-eighteenth/sample';
 import { metamorphosisSample } from './metamorphosis/sample';
 import { papelSample } from './papel/sample';
+import { islaSample } from './isla/sample';
 
-export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis' | 'papel';
+export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis' | 'papel' | 'isla';
 
 /** Layouts that use the debut content model (and the debut builder). */
 export const isDebutLayout = (l?: LayoutKey) => l === 'debut' || l === 'metamorphosis';
@@ -131,6 +132,19 @@ export const TEMPLATES: TemplateDef[] = [
     features: ['Pull-the-washi-tape opening', 'A pop-up scene that stands up layer by layer', 'Layered shadow-box cover with your initials', 'Stop-motion cut-paper lettering', 'Scene depth that drifts as you scroll', 'Torn-edge paper sheets on a cutting mat', 'Story told in pop-up vignettes', 'Taped scrapbook snapshots', 'Paper-tile countdown', 'Venues tucked in paper pockets', 'Paint-chip dress-code fan', 'Sticker-sealed RSVP with paper confetti', 'Wishes sent as paper planes', 'No photos needed'],
     preview: '/previews/papel.jpg',
     sample: papelSample,
+  },
+  {
+    slug: 'isla',
+    name: 'Isla',
+    layout: 'isla',
+    tagline: 'A message in a bottle, and a sunset that turns to starlight',
+    description:
+      'A barefoot beach wedding, from golden hour to starlight. A glass bottle has washed up on the sand; guests tap the cork and a rolled letter slides out and unrolls. Then a striped sun hangs over a glittering sea, framed by swaying palms — and as guests scroll, the whole invitation passes from sunset to dusk to a starry night, the sun sinking into the sea and the moon rising. Inside: your story as vintage airmail postcards, photos in sunset arches, a film in a brass porthole, a sailing route between venues, the day timed by the sun, a sea-glass palette, an RSVP written in the sand and wishes cast out to sea in bottles.',
+    tags: ['Romantic', 'Luxe', 'Destination'],
+    swatches: ['#F4A67F', '#F6C177', '#1C6E80', '#0D3B4F'],
+    features: ['Message-in-a-bottle opening', 'A letter that unrolls', 'Sunset that turns to night as guests scroll', 'Swaying palm silhouettes', 'Glittering sea & rising moon', 'Story as airmail postcards with stamps', 'Photos in sunset arches', 'Film in a brass porthole', 'Sailing route between venues', 'The day timed by the sun', 'Sea-glass dress-code palette', 'RSVP written in the sand', 'Wishes cast out in bottles', 'No photos needed'],
+    preview: '/previews/isla.jpg',
+    sample: islaSample,
   },
   {
     slug: 'enchanted-eighteenth',

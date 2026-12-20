@@ -38,6 +38,7 @@
     { "path": "demo/patisserie", "title": "Patisserie · a Kumbida invitation", "description": "Open the envelope and step inside.", "image": "previews/patisserie-envelope.jpg" },
     { "path": "demo/lumiere", "title": "Lumière · a Kumbida invitation", "description": "Open the envelope and step inside.", "image": "previews/lumiere-envelope.jpg" },
     { "path": "demo/papel", "title": "Papel · a Kumbida invitation", "description": "Pull the tape and watch the pop-up card stand up.", "image": "previews/papel-envelope.jpg" },
+    { "path": "demo/isla", "title": "Isla · a Kumbida invitation", "description": "A message in a bottle has washed ashore for you.", "image": "previews/isla-envelope.jpg" },
     { "path": "demo/enchanted-eighteenth", "title": "The Enchanted Eighteenth · a Kumbida debut invitation", "description": "Break the wax seal and open a fairytale.", "image": "previews/enchanted-eighteenth-envelope.jpg" },
     { "path": "demo/metamorphosis", "title": "Metamorphosis · a Kumbida debut invitation", "description": "A modern debut told as a butterfly’s becoming.", "image": "previews/metamorphosis-envelope.jpg" }
   ]

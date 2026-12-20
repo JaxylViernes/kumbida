@@ -15,6 +15,7 @@ const LAYOUTS: Record<LayoutKey, () => Promise<{ default: React.ComponentType }>
   debut: () => import('../templates/enchanted-eighteenth/EighteenthApp'),
   metamorphosis: () => import('../templates/metamorphosis/MetamorphosisApp'),
   papel: () => import('../templates/papel/PapelApp'),
+  isla: () => import('../templates/isla/IslaApp'),
 };
 
 /** Device hints used by the CSS to keep phones smooth, plus the ?fps=1 debug meter. */
