@@ -170,10 +170,10 @@
   inset: 0 0 calc(100% - var(--horizon)) 0;
 }
 .il-sky-day {
-  background: linear-gradient(#ee8f72 0%, #f4a67f 38%, #f8c48c 78%, #fbd9a0 100%);
+  background: linear-gradient(#e5677a 0%, #f08a6c 34%, #f7b27a 70%, #fad59a 100%);
 }
 .il-sky-dusk {
-  background: linear-gradient(#4b4b8a 0%, #8c5f8f 42%, #d9787a 78%, #f29a73 100%);
+  background: linear-gradient(#3e3c85 0%, #7b4f92 40%, #d16a86 76%, #f28c6e 100%);
   opacity: clamp(0, calc(var(--p) * 2.6 - 0.35), 1);
   will-change: opacity;
 }
@@ -259,7 +259,7 @@
   top: var(--horizon);
   bottom: 0;
   overflow: hidden;
-  background: linear-gradient(#5aa7ae 0%, #2f8794 30%, #1c6e80 65%, #124f63 100%);
+  background: linear-gradient(#f2a98a 0%, #6fb4b4 8%, #2f8f9c 32%, #1a6c82 66%, #0f4a62 100%);
 }
 .il-sea-night {
   position: absolute;
@@ -329,7 +329,6 @@
 }
 .il-shore.is-opening {
   pointer-events: none;
-  animation: il-leave 4.2s forwards;
 }
 @keyframes il-leave {
   0%,
@@ -416,7 +415,23 @@
   background: none;
   cursor: pointer;
   transform: rotate(-9deg);
-  animation: il-rock 4.4s ease-in-out infinite;
+  /* washes in on a wave, then rocks in the shallows */
+  animation: il-arrive 2.6s cubic-bezier(0.25, 0.7, 0.3, 1) both, il-rock 4.4s ease-in-out 2.6s infinite;
+}
+@keyframes il-arrive {
+  0% {
+    opacity: 0;
+    transform: translate(-6%, -46%) scale(0.42) rotate(-28deg);
+  }
+  30% {
+    opacity: 1;
+  }
+  62% {
+    transform: translate(1%, 4%) scale(1.03) rotate(-4deg);
+  }
+  100% {
+    transform: rotate(-9deg);
+  }
 }
 @keyframes il-rock {
   0%,
@@ -1710,6 +1725,1089 @@
 .il-farewell-names i {
   font: italic 400 0.6em var(--display);
   color: var(--sunset);
+}
+
+/* ═══ The big moments ════════════════════════════════════════════════════ */
+
+/* ── Sky: clouds, sun rays, swells, shooting stars ───────────────────────── */
+
+.il-clouds {
+  position: absolute;
+  inset: 0 0 calc(100% - var(--horizon)) 0;
+  overflow: hidden;
+  opacity: clamp(0, calc(1 - var(--p) * 1.6), 1);
+}
+.il-cloud {
+  position: absolute;
+  display: block;
+  height: auto;
+  aspect-ratio: 250 / 46;
+  opacity: 0.85;
+  animation: il-drift 46s ease-in-out infinite alternate;
+  animation-delay: calc(var(--k) * -9s);
+}
+.il-cloud:nth-child(2n) {
+  animation-duration: 58s;
+  opacity: 0.7;
+}
+@keyframes il-drift {
+  from {
+    transform: translateX(-7vw);
+  }
+  to {
+    transform: translateX(9vw);
+  }
+}
+.il-sun-rays {
+  position: absolute;
+  inset: -95%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 238, 190, 0.32) 0 4deg, transparent 4deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 66%);
+  mask: radial-gradient(circle, #000 18%, transparent 66%);
+  opacity: clamp(0, calc(0.9 - var(--p) * 2.4), 0.9);
+  animation: il-spin 90s linear infinite;
+}
+@keyframes il-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.il-swell {
+  position: absolute;
+  left: 0;
+  display: block;
+  width: 200%;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M0 8 Q15 0 30 8 T60 8 T90 8 T120 8' fill='none' stroke='%23fff6e6' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 120px 14px repeat-x;
+  opacity: 0.35;
+  animation: il-roll 14s linear infinite;
+}
+.il-swell.is-a {
+  top: 14%;
+}
+.il-swell.is-b {
+  top: 34%;
+  height: 18px;
+  background-size: 170px 18px;
+  opacity: 0.25;
+  animation-duration: 20s;
+  animation-direction: reverse;
+}
+.il-swell.is-c {
+  top: 62%;
+  height: 22px;
+  background-size: 240px 22px;
+  opacity: 0.2;
+  animation-duration: 26s;
+}
+@keyframes il-roll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.il-shoots {
+  position: absolute;
+  inset: 0 0 calc(100% - var(--horizon)) 0;
+  opacity: clamp(0, calc(var(--p) * 3 - 1.8), 1);
+}
+.il-shoots i {
+  position: absolute;
+  left: 70%;
+  top: 8%;
+  display: block;
+  width: 120px;
+  height: 1.6px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), transparent);
+  transform: rotate(-24deg) translateX(0);
+  opacity: 0;
+  animation: il-shoot 7s ease-in infinite;
+}
+.il-shoots i + i {
+  left: 38%;
+  top: 22%;
+  width: 80px;
+  animation-delay: 3.6s;
+  animation-duration: 9s;
+}
+@keyframes il-shoot {
+  0%,
+  86% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(0);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(-260px);
+  }
+}
+
+/* ── Shore: wet sand, footprints, starfish, the surge ────────────────────── */
+
+.il-wet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 13%;
+  height: 16%;
+  display: block;
+  background: linear-gradient(rgba(120, 170, 165, 0.35), transparent);
+}
+.il-palm-shadow {
+  position: absolute;
+  right: -30%;
+  top: 30%;
+  width: 90%;
+  height: auto;
+  overflow: visible;
+  opacity: 0.12;
+  transform: scaleY(-0.45) rotate(-10deg);
+  transform-origin: 50% 100%;
+}
+.il-palm-shadow .il-palm-trunk,
+.il-palm-shadow .il-palm-fronds,
+.il-palm-shadow .il-palm-nut {
+  fill: #5a3d20;
+}
+.il-steps {
+  position: absolute;
+  left: 4%;
+  bottom: 2%;
+  width: min(30vw, 180px);
+  height: auto;
+  fill: rgba(120, 85, 50, 0.22);
+}
+.il-starfish {
+  position: absolute;
+  left: 18%;
+  top: 38%;
+  width: 38px;
+  transform: rotate(-16deg);
+}
+.il-shore.is-closed .il-beach-bit,
+.il-shore.is-closed .il-starfish {
+  animation: il-pop-in 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both 1.8s;
+}
+@keyframes il-pop-in {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+.il-shore-title {
+  animation: il-rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both 0.3s;
+}
+.il-hint {
+  animation: il-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both 2.2s;
+}
+@keyframes il-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.il-bottle-body {
+  position: relative;
+  display: block;
+}
+.il-surge {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 8%;
+  height: 34%;
+  display: block;
+  border-radius: 0 0 50% 50% / 0 0 40% 40%;
+  background: linear-gradient(rgba(255, 253, 247, 0), rgba(255, 253, 247, 0.75) 70%, rgba(255, 253, 247, 0.95));
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  opacity: 0;
+  pointer-events: none;
+  animation: il-surge 2.4s cubic-bezier(0.3, 0.6, 0.3, 1) 0.1s;
+}
+@keyframes il-surge {
+  0% {
+    opacity: 0.9;
+    transform: scaleY(0.2);
+  }
+  45% {
+    opacity: 0.9;
+    transform: scaleY(1.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0.4);
+  }
+}
+/* sparkles when the cork pops */
+.il-pop {
+  position: absolute;
+  left: 13%;
+  top: 46%;
+  width: 0;
+  height: 0;
+}
+.il-pop i {
+  position: absolute;
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 50%;
+  background: #fff3c4;
+  box-shadow: 0 0 10px 2px rgba(255, 220, 140, 0.9);
+  opacity: 0;
+}
+.il-shore.is-opening .il-pop i {
+  animation: il-spark 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both 0.15s;
+  animation-delay: calc(0.12s + var(--k) * 0.02s);
+}
+@keyframes il-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(90px) scale(0.3);
+  }
+}
+
+/* ── The wave that carries you in ────────────────────────────────────────── */
+
+.il-wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  transform: translateY(105%);
+  animation: il-wipe 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.il-wipe svg {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 70px;
+  fill: #2f8f9c;
+}
+.il-wipe-top {
+  margin-bottom: -1px;
+}
+.il-wipe-bottom {
+  margin-top: -1px;
+  fill: #0f4a62 !important;
+  transform: scaleY(-1);
+}
+.il-wipe-body {
+  flex: 1;
+  background: linear-gradient(#2f8f9c, #1a6c82 50%, #0f4a62);
+}
+.il-wipe::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22px;
+  height: 30px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30'%3E%3Cpath d='M0 14 Q25 0 50 14 T100 14' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100px 30px repeat-x;
+  opacity: 0.9;
+}
+@keyframes il-wipe {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(-115%);
+  }
+}
+
+/* ── Hero: a shine across the names, palms that lean with you ────────────── */
+
+.il-hero {
+  --px: 0;
+}
+.il-hero.is-on .il-names span {
+  background: linear-gradient(100deg, var(--ink) 40%, #fff2d6 50%, var(--ink) 60%) 100% 0 / 300% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: il-shine 2.6s cubic-bezier(0.5, 0, 0.3, 1) 1s both;
+}
+@keyframes il-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.il-palm.is-l {
+  translate: calc(var(--px) * -12px) 0;
+  transition: opacity 1.2s 0.4s, translate 0.6s ease-out;
+}
+.il-palm.is-r {
+  translate: calc(var(--px) * 16px) 0;
+  transition: opacity 1.2s 0.4s, translate 0.6s ease-out;
+}
+.il-palm.is-far {
+  translate: calc(var(--px) * 6px) 0;
+  transition: opacity 1.2s 0.4s, translate 0.8s ease-out;
+}
+
+/* ── Panels: warm paper, woven mats, sand and a night sky ────────────────── */
+
+.il-panel {
+  background: var(--grain), linear-gradient(170deg, #fffaf0, #fcecd8 70%, #f8dfc6);
+  box-shadow: 0 30px 60px -28px rgba(13, 30, 50, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+.il-panel.is-woven {
+  padding: 54px clamp(28px, 7vw, 56px) 50px;
+  background:
+    var(--grain),
+    linear-gradient(#fffaf0, #fdf0de) padding-box,
+    repeating-linear-gradient(45deg, #c99c63 0 6px, #e2bd85 6px 12px) border-box,
+    repeating-linear-gradient(-45deg, #b88a52 0 6px, transparent 6px 12px) border-box;
+  border: 12px solid transparent;
+}
+.il-panel.is-sand {
+  background:
+    var(--grain),
+    radial-gradient(120% 60% at 50% 0%, #fff7e9, transparent 70%),
+    linear-gradient(#f6e3c2, #ecd0a4);
+}
+.il-panel.is-sand::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 26' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H120 V12 Q105 24 90 14 T60 16 T30 12 T0 16 Z' fill='%239fd3c7' opacity='.7'/%3E%3Cpath d='M0 16 Q15 26 30 12 T60 16 T90 14 T120 12' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 240px 26px repeat-x;
+  animation: il-roll-x 12s linear infinite;
+}
+@keyframes il-roll-x {
+  to {
+    background-position: -240px 0;
+  }
+}
+.il-panel.is-night {
+  color: var(--foam);
+  background:
+    radial-gradient(1.4px 1.4px at 12% 18%, #fff 50%, transparent),
+    radial-gradient(1.2px 1.2px at 78% 12%, #fff 50%, transparent),
+    radial-gradient(1.6px 1.6px at 64% 34%, #ffeec4 50%, transparent),
+    radial-gradient(1.2px 1.2px at 30% 52%, #fff 50%, transparent),
+    radial-gradient(1.2px 1.2px at 88% 66%, #fff 50%, transparent),
+    radial-gradient(1.4px 1.4px at 8% 80%, #fff 50%, transparent),
+    radial-gradient(1.2px 1.2px at 46% 8%, #fff 50%, transparent),
+    radial-gradient(80% 50% at 50% 110%, rgba(242, 140, 110, 0.35), transparent),
+    linear-gradient(#0d1a3e, #18275a 60%, #24346e);
+  box-shadow: 0 30px 70px -26px rgba(5, 10, 30, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.il-panel.is-night .il-btn {
+  color: var(--foam);
+  border-color: rgba(255, 251, 244, 0.7);
+}
+.il-panel.is-night .il-btn.is-solid {
+  color: var(--ink);
+  background: var(--sunset);
+  border-color: var(--sunset);
+}
+.il-panel.is-night .il-hand,
+.il-panel.is-night .il-link {
+  color: var(--sunset);
+}
+.il-panel.is-night input,
+.il-panel.is-night textarea {
+  color: var(--foam);
+  border-color: rgba(255, 251, 244, 0.4);
+  background: rgba(255, 255, 255, 0.06);
+}
+.il-panel.is-night input::placeholder,
+.il-panel.is-night textarea::placeholder {
+  color: rgba(255, 251, 244, 0.5);
+}
+.il-panel.is-night label,
+.il-panel.is-night .il-caps {
+  color: rgba(255, 251, 244, 0.85);
+}
+
+/* ── Boarding pass ───────────────────────────────────────────────────────── */
+
+.il-passwrap {
+  width: min(100%, 680px);
+  margin: 0 auto 14vh;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(40px);
+}
+.il-passwrap.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.il-head.is-light {
+  color: var(--foam);
+  text-shadow: 0 1px 10px rgba(13, 59, 79, 0.35);
+}
+.il-head.is-light .il-rule path {
+  stroke: var(--foam);
+}
+.il-btn.is-light {
+  color: var(--foam);
+  border-color: rgba(255, 251, 244, 0.85);
+  background: rgba(13, 59, 79, 0.22);
+}
+.il-btn.is-light:hover {
+  background: rgba(13, 59, 79, 0.4);
+}
+.il-pass {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  filter: drop-shadow(0 26px 30px rgba(13, 30, 50, 0.45));
+  transform: rotate(-1.5deg) translateY(30px);
+  opacity: 0;
+}
+.il-passwrap.is-in .il-pass {
+  transform: rotate(-1.5deg);
+  opacity: 1;
+  transition: transform 1.1s cubic-bezier(0.25, 1.4, 0.4, 1) 0.25s, opacity 0.5s 0.25s;
+}
+.il-pass-main,
+.il-pass-stub {
+  position: relative;
+  background: var(--grain), linear-gradient(160deg, #fffaf0, #fbefdc);
+}
+.il-pass-main {
+  padding: 0 22px 20px;
+  border-radius: 18px 0 0 18px;
+  -webkit-mask: radial-gradient(circle at 100% 0, transparent 11px, #000 11.5px) top / 100% 51% no-repeat, radial-gradient(circle at 100% 100%, transparent 11px, #000 11.5px) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle at 100% 0, transparent 11px, #000 11.5px) top / 100% 51% no-repeat, radial-gradient(circle at 100% 100%, transparent 11px, #000 11.5px) bottom / 100% 51% no-repeat;
+}
+.il-pass-stub {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  width: 112px;
+  padding: 18px 12px;
+  border-left: 2px dashed rgba(13, 59, 79, 0.25);
+  border-radius: 0 18px 18px 0;
+  text-align: center;
+  -webkit-mask: radial-gradient(circle at 0 0, transparent 11px, #000 11.5px) top / 100% 51% no-repeat, radial-gradient(circle at 0 100%, transparent 11px, #000 11.5px) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle at 0 0, transparent 11px, #000 11.5px) top / 100% 51% no-repeat, radial-gradient(circle at 0 100%, transparent 11px, #000 11.5px) bottom / 100% 51% no-repeat;
+}
+.il-pass-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 0 -22px 14px;
+  padding: 12px 22px;
+  font: 500 0.6rem/1.2 var(--sans);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--foam);
+  background: linear-gradient(90deg, var(--coral), #e5677a 60%, #d16a86);
+}
+.il-pass-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.14em;
+  text-align: right;
+}
+.il-pass-boat {
+  width: 18px;
+  height: auto;
+  fill: currentColor;
+  stroke: currentColor;
+}
+.il-pass-route {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+.il-pass-route > div {
+  display: grid;
+}
+.il-pass-route > div:last-child {
+  text-align: right;
+}
+.il-pass small,
+.il-pass-count small {
+  font: 500 0.54rem/1.5 var(--sans);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.il-pass-route b {
+  font: 400 clamp(2.2rem, 10vw, 3.2rem) / 1 var(--display);
+  letter-spacing: 0.02em;
+}
+.il-pass-route span {
+  font: italic 400 0.86rem/1.2 var(--display);
+}
+.il-pass-path {
+  position: relative;
+  height: 30px;
+}
+.il-pass-path i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 2px dashed rgba(13, 59, 79, 0.3);
+}
+.il-pass-ship {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: auto;
+  fill: var(--coral);
+  stroke: var(--ink);
+  animation: il-sail 6s ease-in-out infinite alternate;
+}
+.il-pass-path {
+  container-type: inline-size;
+}
+@keyframes il-sail {
+  to {
+    transform: translateX(calc(100cqw - 28px));
+  }
+}
+.il-pass-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(13, 59, 79, 0.12);
+}
+.il-pass-grid > div {
+  display: grid;
+  min-width: 0;
+}
+.il-pass-grid b {
+  overflow: hidden;
+  font: 500 0.95rem/1.3 var(--sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.il-pass-count {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--foam);
+  background: linear-gradient(135deg, #1a6c82, var(--ink));
+}
+.il-pass-count > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 4px;
+  text-align: center;
+}
+.il-pass-count span {
+  display: grid;
+}
+.il-pass-count span + span {
+  border-left: 1px solid rgba(255, 251, 244, 0.2);
+}
+.il-pass-count b {
+  font: 400 clamp(1.7rem, 7.6vw, 2.5rem) / 1 var(--display);
+  font-variant-numeric: tabular-nums;
+  animation: il-tick 0.5s ease-out;
+}
+.il-pass-count i {
+  font: 500 0.52rem/1.6 var(--sans);
+  font-style: normal;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.il-pass-mono {
+  margin: 0;
+  font: italic 400 2rem/1 var(--display);
+}
+.il-pass-mono i {
+  margin: 0 2px;
+  font-size: 0.6em;
+  color: var(--coral);
+}
+.il-barcode {
+  display: block;
+  width: 100%;
+  height: 46px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 12px);
+}
+@media (max-width: 520px) {
+  .il-pass {
+    grid-template-columns: 1fr;
+    transform: rotate(-1deg) translateY(30px);
+  }
+  .il-passwrap.is-in .il-pass {
+    transform: rotate(-1deg);
+  }
+  .il-pass-main {
+    padding: 0 18px 18px;
+    border-radius: 18px 18px 0 0;
+    -webkit-mask: radial-gradient(circle at 0 100%, transparent 11px, #000 11.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 100%, transparent 11px, #000 11.5px) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 0 100%, transparent 11px, #000 11.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 100%, transparent 11px, #000 11.5px) right / 51% 100% no-repeat;
+  }
+  .il-pass-top {
+    margin: 0 -18px 14px;
+    padding: 12px 18px;
+  }
+  .il-pass-stub {
+    grid-template-columns: auto 1fr;
+    grid-template-areas: 'mono code' 'mono when';
+    width: auto;
+    padding: 14px 18px;
+    border-left: 0;
+    border-top: 2px dashed rgba(13, 59, 79, 0.25);
+    border-radius: 0 0 18px 18px;
+    text-align: left;
+    -webkit-mask: radial-gradient(circle at 0 0, transparent 11px, #000 11.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent 11px, #000 11.5px) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 0 0, transparent 11px, #000 11.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent 11px, #000 11.5px) right / 51% 100% no-repeat;
+  }
+  .il-pass-mono {
+    grid-area: mono;
+    padding-right: 14px;
+  }
+  .il-pass-stub .il-caps {
+    grid-area: when;
+    justify-self: start;
+  }
+  .il-barcode {
+    grid-area: code;
+    height: 30px;
+  }
+}
+
+/* ── Treasure map ────────────────────────────────────────────────────────── */
+
+.il-panel.is-map {
+  background:
+    var(--grain),
+    radial-gradient(130% 90% at 50% 50%, transparent 55%, rgba(150, 100, 50, 0.28)),
+    linear-gradient(170deg, #f7e6c4, #efd5a6 60%, #e6c48e);
+}
+.il-map {
+  margin: 4px -6px 18px;
+}
+.il-map-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+.il-map-sea path {
+  fill: none;
+  stroke: #5b8f8f;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.il-map-coast path {
+  fill: none;
+  stroke: #6b8f8a;
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+.il-map-land path {
+  fill: #e9c995;
+  stroke: #7a5530;
+  stroke-width: 1.6;
+}
+.il-map-ink,
+.il-map-ink path {
+  fill: none;
+  stroke: #7a5530;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.il-map-compass circle {
+  fill: none;
+  stroke: #7a5530;
+  stroke-width: 1.2;
+}
+.il-map-compass path {
+  fill: #c0563e;
+  opacity: 0.8;
+}
+.il-map-compass text {
+  font: 600 9px var(--sans);
+  fill: #7a5530;
+}
+.il-map-route {
+  fill: none;
+  stroke: #c0563e;
+  stroke-width: 2.4;
+  stroke-dasharray: 6 6;
+  stroke-linecap: round;
+}
+.il-map-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.is-in .il-map-draw {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 2.4s cubic-bezier(0.5, 0, 0.3, 1) 0.9s;
+}
+.il-map-boat path {
+  fill: var(--foam);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.il-map-pin path {
+  fill: #c0563e;
+}
+.il-map-pin text {
+  font: italic 400 13px var(--display);
+  fill: var(--ink);
+}
+.il-map-pin {
+  opacity: 0;
+}
+.is-in .il-map-pin {
+  opacity: 1;
+  transition: opacity 0.5s 0.6s;
+}
+.is-in .il-map-pin + .il-map-pin {
+  transition-delay: 3s;
+}
+.il-panel.is-map .il-venue {
+  border-color: rgba(122, 85, 48, 0.3);
+  background: var(--grain), linear-gradient(#fff8ea, #fbefd9 60%);
+}
+
+/* ── Under the sea ───────────────────────────────────────────────────────── */
+
+.il-dive {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 110vh;
+  margin: -6vh -14px 14vh;
+  overflow: hidden;
+  color: var(--foam);
+  text-align: center;
+  background: linear-gradient(#2f9fa8 0%, #1a7b8f 25%, #0f4f6b 60%, #0a2c47 100%);
+}
+.il-dive-surface,
+.il-dive-floor {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  display: block;
+}
+.il-dive-surface {
+  display: none;
+}
+.il-dive {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30 V16 Q25 2 50 14 T100 14 T150 14 T200 14 V30 Z'/%3E%3C/svg%3E") 0 0 / 200px 30px repeat-x, linear-gradient(#000, #000) 0 29px / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30 V16 Q25 2 50 14 T100 14 T150 14 T200 14 V30 Z'/%3E%3C/svg%3E") 0 0 / 200px 30px repeat-x, linear-gradient(#000, #000) 0 29px / 100% 100% no-repeat;
+}
+.il-dive::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8px;
+  height: 70px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 70' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H200 V32 Q175 20 150 32 T100 32 T50 32 T0 32 Z' fill='%23fff6e6' opacity='.22'/%3E%3Cpath d='M0 32 Q25 44 50 32 T100 32 T150 32 T200 32' fill='none' stroke='%23fff' stroke-opacity='.7' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 300px 70px repeat-x;
+  animation: il-roll-300 16s linear infinite;
+}
+@keyframes il-roll-300 {
+  to {
+    background-position: -300px 0;
+  }
+}
+.il-rays,
+.il-bubbles {
+  position: absolute;
+  inset: 0;
+}
+.il-dive-floor {
+  bottom: -1px;
+  height: 80px;
+  fill: #d9b98a;
+}
+.il-rays i {
+  position: absolute;
+  top: -10%;
+  display: block;
+  width: 70px;
+  height: 90%;
+  background: linear-gradient(rgba(255, 250, 220, 0.38), transparent 85%);
+  transform: skewX(-14deg);
+  transform-origin: 50% 0;
+  animation: il-ray 6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--k) * -1.3s);
+}
+.il-rays i:nth-child(2n) {
+  width: 36px;
+  animation-duration: 8s;
+}
+@keyframes il-ray {
+  from {
+    opacity: 0.25;
+    transform: skewX(-14deg) scaleX(0.8);
+  }
+  to {
+    opacity: 0.9;
+    transform: skewX(-8deg) scaleX(1.15);
+  }
+}
+.il-bubbles i {
+  position: absolute;
+  bottom: -30px;
+  display: block;
+  border-radius: 50%;
+  border: 1.4px solid rgba(255, 255, 255, 0.65);
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.85) 0 12%, transparent 14%);
+  animation: il-bubble linear infinite;
+}
+@keyframes il-bubble {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(14px, -55vh);
+  }
+  100% {
+    transform: translate(-8px, -115vh);
+    opacity: 0.2;
+  }
+}
+.il-school {
+  position: absolute;
+  inset: 0;
+}
+.il-fish {
+  position: absolute;
+  left: 0;
+  width: 54px;
+  height: auto;
+  fill: #f6a58e;
+  animation: il-swim 16s linear infinite;
+  animation-delay: calc(var(--k) * -1s);
+}
+.il-fish.is-small {
+  width: 32px;
+  fill: #f6c177;
+}
+.il-fish.is-back {
+  width: 70px;
+  fill: #9fd3c7;
+  opacity: 0.7;
+  animation-duration: 22s;
+  animation-direction: reverse;
+}
+.il-fish.is-back {
+  scale: -1 1;
+}
+@keyframes il-swim {
+  0% {
+    transform: translate(110vw, 0);
+  }
+  25% {
+    transform: translate(80vw, -14px);
+  }
+  50% {
+    transform: translate(45vw, 10px);
+  }
+  75% {
+    transform: translate(15vw, -10px);
+  }
+  100% {
+    transform: translate(-20vw, 0);
+  }
+}
+@media (min-width: 700px) {
+  @keyframes il-swim {
+    0% {
+      transform: translate(720px, 0);
+    }
+    50% {
+      transform: translate(300px, 12px);
+    }
+    100% {
+      transform: translate(-120px, 0);
+    }
+  }
+}
+.il-weeds {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 40px;
+}
+.il-weed {
+  position: absolute;
+  bottom: 0;
+  width: 34px;
+  fill: #2f8a6a;
+  transform-origin: 50% 100%;
+  animation: il-weed 5s ease-in-out infinite alternate;
+  animation-delay: calc(var(--k) * -0.8s);
+}
+.il-weed:nth-child(2n) {
+  fill: #3e9d74;
+  width: 26px;
+}
+@keyframes il-weed {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+.il-dive-words {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  padding: 0 24px;
+}
+.il-dive-words > * {
+  opacity: 0;
+  transform: translateY(24px);
+}
+.il-dive.is-in .il-dive-words > * {
+  opacity: 1;
+  transform: none;
+  transition: opacity 1s 0.3s, transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s;
+}
+.il-dive.is-in .il-dive-words > :nth-child(2) {
+  transition-delay: 0.6s;
+}
+.il-dive.is-in .il-dive-words > :nth-child(3) {
+  transition-delay: 0.9s;
+}
+.il-dive-mono {
+  margin: 0;
+  font: italic 400 clamp(3rem, 14vw, 6rem) / 0.95 var(--display);
+  text-shadow: 0 4px 30px rgba(10, 44, 71, 0.6);
+}
+.il-dive-mono i {
+  display: block;
+  margin: 0.05em 0;
+  font-size: 0.5em;
+  color: var(--sunset);
+}
+/* off-screen water stops moving */
+.il-dive:not(.is-in) * {
+  animation-play-state: paused;
+}
+
+/* ── Lanterns at the farewell ────────────────────────────────────────────── */
+
+.il-farewell {
+  position: relative;
+  overflow: hidden;
+}
+.il-farewell > :not(.il-lanterns) {
+  position: relative;
+  z-index: 1;
+}
+.il-lanterns {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.il-lanterns i {
+  position: absolute;
+  bottom: -60px;
+  display: block;
+  width: calc(var(--s) * 26px);
+  height: calc(var(--s) * 34px);
+  border-radius: 40% 40% 30% 30% / 50% 50% 22% 22%;
+  background: radial-gradient(circle at 50% 75%, #fff2b8, #f6b15c 45%, #e06a4c 100%);
+  box-shadow: 0 0 calc(var(--s) * 26px) calc(var(--s) * 8px) rgba(255, 180, 90, 0.45);
+  opacity: 0;
+  animation: il-lantern 14s ease-in infinite paused;
+  animation-delay: calc(var(--k) * -1.05s);
+}
+.il-farewell.is-in .il-lanterns i {
+  animation-play-state: running;
+}
+@keyframes il-lantern {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-4deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(18px, -45vh) rotate(4deg);
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-10px, -90vh) rotate(-3deg);
+  }
+}
+
+/* slow phones: keep the scenes, still the extra motion */
+.lite .il-cloud,
+.lite .il-sun-rays,
+.lite .il-swell,
+.lite .il-bubbles,
+.lite .il-rays i,
+.lite .il-weed,
+.lite .il-sand::before,
+.lite .il-panel.is-sand::before {
+  animation: none;
+}
+.lite .il-bubbles {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .il-bubbles,
+  .il-lanterns,
+  .il-school,
+  .il-shoots,
+  .il-wipe,
+  .il-surge {
+    display: none;
+  }
+}
+
+/* while scrolling, the sky's ambient motion pauses */
+.il-sky.is-still .il-cloud,
+.il-sky.is-still .il-sun-rays,
+.il-sky.is-still .il-swell,
+.il-sky.is-still .il-shoots i,
+.il-sky.is-still .il-glints i {
+  animation-play-state: paused;
+}
+
+/* off-screen sections hold still */
+[data-live]:not(.is-live) *,
+[data-live]:not(.is-live)::before,
+[data-live]:not(.is-live)::after {
+  animation-play-state: paused !important;
 }
 
 /* ── Music ───────────────────────────────────────────────────────────────── */

@@ -259,9 +259,9 @@ const GENEROSE_GUESTS: ClientInvitation = {
 };
 
 /**
- * For Generose and her family only: who replied and the wishes guests shared.
- * Opens only with the secret key in the link (?k=…, the invitation's
- * preview_token in the database), so the address alone shows nothing.
+ * For Generose and her family: who replied and the wishes guests shared.
+ * Opens with the plain link /i/generose-replies/ — no key needed (the
+ * database function get_board allows 'generose' without one).
  */
 const GENEROSE_REPLIES: ClientInvitation = {
   template: 'enchanted-eighteenth',
@@ -270,7 +270,7 @@ const GENEROSE_REPLIES: ClientInvitation = {
       hidden: ['hero', 'intro', 'interlude', 'timeline', 'event', 'treasures', 'roses', 'whiteRoses', 'candles', 'balloons', 'blueBills', 'bills', 'toasts',
         'names', 'program', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale'],
     },
-    board: { from: 'generose' },
+    board: { from: 'generose', open: true },
     music: { src: '' },
   }),
 };

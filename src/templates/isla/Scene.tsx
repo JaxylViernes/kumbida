@@ -308,3 +308,150 @@ export function WaveRule() {
     </svg>
   );
 }
+
+// ── Sky & sea pieces ────────────────────────────────────────────────────────
+
+/** A long, flat sunset cloud, lit pink from below. */
+export function Cloud({ kind = 0, className, style }: { kind?: number; className?: string; style?: CSSProperties }) {
+  const d = [
+    'M10 40 Q30 22 60 30 Q78 10 112 20 Q140 6 168 22 Q200 16 214 34 Q236 34 246 44 L10 44 Z',
+    'M6 34 Q26 20 50 26 Q70 12 98 20 Q128 14 150 30 Q170 28 180 38 L6 38 Z',
+    'M12 30 Q40 16 76 22 Q104 8 140 18 Q176 12 200 26 Q226 24 240 34 Q160 40 12 34 Z',
+  ][kind % 3];
+  return (
+    <svg viewBox="0 0 250 46" className={className} style={style} aria-hidden="true" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id={`il-cloud-${kind}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFE3CF" stopOpacity="0.95" />
+          <stop offset="0.6" stopColor="#F7A7A0" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#E07A8A" stopOpacity="0.85" />
+        </linearGradient>
+      </defs>
+      <path d={d} fill={`url(#il-cloud-${kind})`} />
+    </svg>
+  );
+}
+
+export function Fish({ className, style }: { className?: string; style?: CSSProperties }) {
+  return (
+    <svg viewBox="0 0 60 26" className={className} style={style} aria-hidden="true">
+      <path d="M4 13 Q16 0 36 6 Q44 9 48 13 Q44 17 36 20 Q16 26 4 13 Z M46 13 L58 4 L55 13 L58 22 Z" />
+      <circle cx="12" cy="11" r="1.6" fill="#0A3552" />
+    </svg>
+  );
+}
+
+export function Seaweed({ className, style }: { className?: string; style?: CSSProperties }) {
+  return (
+    <svg viewBox="0 0 40 160" className={className} style={style} aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+      <path d="M20 160 Q8 130 20 104 Q32 78 18 52 Q8 32 20 4 Q26 30 28 52 Q40 80 26 106 Q16 130 26 160 Z" />
+    </svg>
+  );
+}
+
+export function Starfish({ className, style }: { className?: string; style?: CSSProperties }) {
+  return (
+    <svg viewBox="-20 -20 40 40" className={className} style={style} aria-hidden="true">
+      <path d="M0 -17 Q3 -6 5 -4 Q15 -6 16 -5 Q9 1 7 3 Q11 13 10 15 Q2 9 0 8 Q-2 9 -10 15 Q-11 13 -7 3 Q-9 1 -16 -5 Q-15 -6 -5 -4 Q-3 -6 0 -17 Z" fill="#F08A6C" />
+      <g fill="#FFD9C4">
+        <circle cx="0" cy="-8" r="1.1" />
+        <circle cx="7" cy="-3" r="1.1" />
+        <circle cx="4" cy="6" r="1.1" />
+        <circle cx="-4" cy="6" r="1.1" />
+        <circle cx="-7" cy="-3" r="1.1" />
+      </g>
+    </svg>
+  );
+}
+
+/** Footprints walking up the sand to the bottle. */
+export function Footprints({ className }: { className?: string }) {
+  const steps = [
+    [30, 300, -12],
+    [62, 270, 8],
+    [86, 230, -6],
+    [122, 205, 14],
+    [140, 160, -2],
+    [178, 140, 18],
+  ];
+  return (
+    <svg viewBox="0 0 220 320" className={className} aria-hidden="true">
+      {steps.map(([x, y, r], i) => (
+        <g key={i} transform={`translate(${x} ${y}) rotate(${r + 20})`}>
+          <ellipse cx="0" cy="0" rx="6" ry="10" />
+          <ellipse cx="0" cy="-14" rx="4.6" ry="4" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+// ── The treasure map ────────────────────────────────────────────────────────
+
+const ROUTE = 'M96 142 C 132 214, 214 196, 210 132 S 250 64, 262 82';
+
+export function TreasureMap({ labels }: { labels: [string, string] }) {
+  return (
+    <svg viewBox="0 0 340 230" className="il-map-art" role="img" aria-label={`${labels[0]} and ${labels[1]} on a map`}>
+      <defs>
+        <mask id="il-route-mask">
+          <path d={ROUTE} stroke="#fff" strokeWidth="8" fill="none" pathLength={1} className="il-map-draw" />
+        </mask>
+      </defs>
+      {/* the sea, drawn in little waves */}
+      <g className="il-map-sea">
+        {[
+          [24, 34],
+          [150, 30],
+          [286, 160],
+          [40, 200],
+          [150, 100],
+          [290, 30],
+          [230, 214],
+          [20, 110],
+        ].map(([x, y], i) => (
+          <path key={i} d={`M${x} ${y} q4 -4 8 0 t8 0 M${x + 6} ${y + 7} q4 -4 8 0 t8 0`} />
+        ))}
+      </g>
+      {/* two islands with a hand-inked coast */}
+      <g className="il-map-land">
+        <path d="M44 150 Q40 120 70 112 Q92 96 120 112 Q148 118 140 146 Q150 172 118 178 Q88 192 64 176 Q40 172 44 150 Z" />
+        <path d="M214 86 Q206 60 236 52 Q262 36 290 54 Q318 64 306 92 Q312 118 280 118 Q252 128 232 114 Q210 108 214 86 Z" />
+      </g>
+      <g className="il-map-coast">
+        <path d="M36 152 Q32 116 66 106 Q92 88 124 106 Q156 114 148 146 Q158 178 120 186 Q86 200 60 184 Q32 178 36 152 Z" />
+        <path d="M206 86 Q198 54 232 44 Q262 28 294 48 Q326 60 314 92 Q320 124 282 126 Q250 136 228 120 Q202 112 206 86 Z" />
+      </g>
+      {/* palms on the islands */}
+      <g className="il-map-ink">
+        <path d="M74 132 q2 -14 8 -22 M82 110 q-8 -4 -14 2 M82 110 q8 -6 14 -2 M82 110 q-4 -8 -10 -8 M82 110 q4 -9 10 -8" />
+        <path d="M286 76 q-2 -12 -8 -20 M278 56 q-8 -3 -13 3 M278 56 q8 -5 13 -1 M278 56 q-3 -8 -9 -8 M278 56 q4 -8 10 -7" />
+      </g>
+      {/* compass rose */}
+      <g className="il-map-compass" transform="translate(300 182)">
+        <circle r="18" />
+        <path d="M0 -24 L4 0 L0 24 L-4 0 Z M-24 0 L0 -4 L24 0 L0 4 Z" />
+        <text y="-28" textAnchor="middle">N</text>
+      </g>
+      {/* a whale, because maps have whales */}
+      <path className="il-map-ink" d="M168 64 q10 -10 22 -2 q-6 2 -8 8 q-10 0 -14 -6 Z M190 62 q6 -8 10 -4 q-2 4 -6 5" />
+      {/* the route, drawing itself in */}
+      <path d={ROUTE} className="il-map-route" pathLength={1} mask="url(#il-route-mask)" />
+      <g className="il-map-boat">
+        <path d="M-7 0 H7 L4 4 H-4 Z M0 0 V-12 L7 -2 H0" />
+        <animateMotion dur="7s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.42;0.5;0.92;1" calcMode="linear" path={ROUTE} />
+      </g>
+      {/* pins */}
+      {[
+        [96, 142, labels[0]],
+        [262, 82, labels[1]],
+      ].map(([x, y, label], i) => (
+        <g key={i} transform={`translate(${x} ${y})`} className="il-map-pin">
+          <path d="M0 0 C -9 -12 -10 -16 -10 -20 A10 10 0 1 1 10 -20 C10 -16 9 -12 0 0 Z" />
+          <circle cy="-20" r="3.6" fill="#FFF8EC" />
+          <text y="16" textAnchor="middle">{label as string}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}

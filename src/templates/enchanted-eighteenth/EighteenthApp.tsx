@@ -22,7 +22,7 @@ import { myEntries, signGuestbook, validateEntry } from '../../invitation/lib/gu
 import { Balloon, Butterfly, ButterflyOutline, Candle, CastleLine, Emph, Envelope, FAVICON, FIRST_ART, Flourish, Frame, GiftCard, Glass, Metamorphosis, Rose, Scene, Sky, TREE_TIPS, VenueMap, WishTree, Wreath, art } from './art';
 import { chime, setSoundEnabled } from './sound';
 import { SINGULAR, TRADITION_VIEWS, guestSlot, no, visiblePeople } from './traditions';
-import { boardKey, boardSlug, nameKey, refreshBoard, useBoard } from './board';
+import { boardKey, boardOpen, boardSlug, nameKey, refreshBoard, useBoard } from './board';
 import { DEFAULT_ORDER, SECTION_LABELS, enchantedEighteenthSample, type DebutConfig, type SectionId, type Tradition } from './sample';
 import { deepMerge } from '../../lib/merge';
 import './eighteenth.css';
@@ -1056,7 +1056,7 @@ function GuestBoard() {
         <div className="ee-fb-wrap">
           <Chapter kicker="Private · for the family" title="Her Guest Book" />
           <p className="ee-fb-wait" data-reveal>
-            {!boardKey()
+            {!boardKey() && !boardOpen()
               ? 'This page is private. Please open it with the full link you were given.'
               : failed
                 ? 'The replies couldn’t load. Please check the link, or try again in a moment.'

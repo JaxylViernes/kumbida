@@ -41,7 +41,10 @@ export const boardKey = () => {
   }
 };
 
-export const boardSlug = () => ((invitation as unknown as { board?: { from?: string } }).board?.from || '').trim();
+type BoardCfg = { board?: { from?: string; open?: boolean } };
+export const boardSlug = () => ((invitation as unknown as BoardCfg).board?.from || '').trim();
+/** An open board needs no key in the link (the database decides which ones are open). */
+export const boardOpen = () => !!(invitation as unknown as BoardCfg).board?.open;
 
 const HONORIFICS = /\b(mr|mrs|ms|miss|dr|dra|engr|atty|hon|tito|tita|ninong|ninang|lolo|lola|kuya|ate)\.?\s+/g;
 /** Same name, however it was typed: "Ma. Cristina  Abalos" = "ma cristina abalos". */
@@ -63,7 +66,7 @@ export async function refreshBoard() {
   const slug = boardSlug();
   const key = boardKey();
   if (!slug) return;
-  if (!key) {
+  if (!key && !boardOpen()) {
     state = { board: null, failed: true, updated: 0 };
     subs.forEach((f) => f(state));
     return;

@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BookHeart,
   CalendarHeart,
+  Check,
   Clapperboard,
   Images,
   MailOpen,
@@ -15,7 +17,8 @@ import {
 } from 'lucide-react';
 import { DEFAULT_TEMPLATE, TEMPLATES } from '../templates/registry';
 import { FAQS, STEPS, useCatalog } from './data';
-import { ButtonLink, Container, Eyebrow, SectionHeading, TemplateCard, img, usePageTitle } from './ui';
+import { ButtonLink, Container, Eyebrow, PhoneFrame, SectionHeading, TemplateCard, img, tint, usePageTitle } from './ui';
+import './home.css';
 import { FaqList } from './FaqPage';
 import { PackageCards } from './PricingPage';
 
@@ -34,30 +37,91 @@ const FEATURES = [
   { icon: MailOpen, title: 'No app needed', body: 'Opens in any phone browser. Nothing to download, nothing to sign up for.' },
 ];
 
+const WORDS = ['keep', 'open twice', 'screenshot', 'remember'];
+
+/** Adds `is-in` to [data-kb] elements as they scroll into view. */
+function useKbReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>('[data-kb]');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach((e) => e.classList.add('is-in'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.15 },
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
+}
+
+function useTicker(n: number, ms: number) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => setI((v) => (v + 1) % n), ms);
+    return () => window.clearInterval(t);
+  }, [n, ms]);
+  return i;
+}
+
 function Hero() {
-  const [front, ...rest] = [DEFAULT_TEMPLATE, ...TEMPLATES.filter((t) => t !== DEFAULT_TEMPLATE)];
-  const back = rest.slice(0, 2);
+  const word = useTicker(WORDS.length, 2600);
+  const shown = TEMPLATES.slice(0, 6);
+  const slide = useTicker(shown.length, 3200);
+  const cur = shown[slide];
+  const stage = useRef<HTMLDivElement>(null);
+  // the stage leans a little towards the pointer
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || window.matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const move = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        el.style.setProperty('--mx', ((e.clientX / window.innerWidth - 0.5) * 2).toFixed(3));
+        el.style.setProperty('--my', ((e.clientY / window.innerHeight - 0.5) * 2).toFixed(3));
+      });
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', move);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
   return (
-    <section className="relative overflow-hidden">
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(60% 60% at 85% 30%, rgb(165 170 145 / .28), transparent 70%), radial-gradient(50% 50% at 10% 90%, rgb(216 185 178 / .3), transparent 70%)',
-        }}
-      />
-      <Container className="relative grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pb-24 lg:pt-20">
-        <div className="text-center lg:text-left">
-          <Eyebrow>Digital wedding invitations</Eyebrow>
-          <h1 className="mx-auto mt-4 max-w-[620px] font-serif text-[42px] font-medium leading-[1.04] text-olive sm:text-[60px] lg:mx-0 lg:text-[68px]">
-            Invitations your guests will <span className="font-script font-normal text-gold">keep</span>.
+    <section className="kb-hero relative overflow-hidden">
+      <div className="kb-aurora" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+      <Container className="relative grid items-center gap-14 pb-20 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pb-28 lg:pt-20">
+        <div className="kb-hero-copy text-center lg:text-left">
+          <Eyebrow>Digital wedding &amp; debut invitations</Eyebrow>
+          <h1 className="mx-auto mt-4 max-w-[640px] font-serif text-[44px] font-medium leading-[1.04] text-olive sm:text-[62px] lg:mx-0 lg:text-[72px]">
+            Invitations your guests will{' '}
+            <span className="kb-word" aria-live="polite">
+              {WORDS.map((w, i) => (
+                <span key={w} className={i === word ? 'is-on' : ''} aria-hidden={i !== word}>
+                  {w}
+                </span>
+              ))}
+            </span>
           </h1>
           <p className="mx-auto mt-5 max-w-[520px] font-serif text-[19px] leading-relaxed text-ink/70 sm:text-[21px] lg:mx-0">
-            Wax seals, capiz windows, starry skies or a magazine cover — and RSVPs that come straight to you, all in one link
-            your guests open on their phone.
+            A wax seal to break, a bottle washed ashore, a pop-up card that stands up — and RSVPs that come straight to you, all in one
+            link your guests open on their phone.
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-            <ButtonLink to="/templates" className="w-full sm:w-auto">
+            <ButtonLink to="/templates" className="kb-shine w-full sm:w-auto">
               Browse designs
             </ButtonLink>
             <ButtonLink to={`/demo/${DEFAULT_TEMPLATE.slug}`} external variant="ghost" className="w-full sm:w-auto">
@@ -71,35 +135,74 @@ function Hero() {
           </ul>
         </div>
 
-        {/* a fanned stack of real designs */}
-        <div className="relative mx-auto h-[440px] w-full max-w-[460px] sm:h-[540px]">
-          {back.map((t, i) => (
-            <img
-              key={t.slug}
-              src={img(t.preview)}
-              alt=""
-              width={540}
-              height={876}
-              className="absolute top-[6%] w-[52%] rounded-[6px] shadow-[0_24px_50px_-24px_rgba(40,35,25,.5)]"
-              style={{ left: i === 0 ? '4%' : '44%', transform: `rotate(${i === 0 ? -9 : 8}deg)` }}
-            />
-          ))}
-          <img
-            src={img(front.preview)}
-            alt={`${front.name} invitation`}
-            width={540}
-            height={876}
-            className="absolute left-1/2 top-0 w-[60%] -translate-x-1/2 rounded-[6px] shadow-[0_34px_70px_-26px_rgba(40,35,25,.6)]"
-          />
-          <img
-            src={img(`/previews/${front.slug}-envelope.jpg`)}
-            alt=""
-            width={540}
-            height={409}
-            className="absolute bottom-0 left-1/2 w-[78%] -translate-x-1/2 rounded-[8px] shadow-[0_30px_60px_-28px_rgba(40,35,25,.6)]"
-          />
+        {/* a phone that cycles through real designs, with the invitation's features floating around it */}
+        <div className="kb-stage relative mx-auto h-[560px] w-full max-w-[460px] sm:h-[600px]" ref={stage}>
+          <div className="kb-glow" style={{ background: tint(cur) }} aria-hidden="true" />
+          <img src={img(`/previews/${cur.slug}-envelope.jpg`)} alt="" width={540} height={876} className="kb-env" key={`e-${cur.slug}`} />
+          <div className="kb-phone">
+            <PhoneFrame className="max-w-[248px] sm:max-w-[270px]">
+              {shown.map((t, i) => (
+                <img
+                  key={t.slug}
+                  src={img(t.preview)}
+                  alt={i === slide ? `${t.name} invitation` : ''}
+                  width={540}
+                  height={876}
+                  className={`kb-slide${i === slide ? ' is-on' : ''}`}
+                  loading={i < 2 ? 'eager' : 'lazy'}
+                />
+              ))}
+            </PhoneFrame>
+            <p className="kb-name" key={cur.slug}>
+              <span>{cur.name}</span>
+            </p>
+          </div>
+          <div className="kb-chip is-rsvp" aria-hidden="true">
+            <span className="kb-chip-dot">
+              <Check size={13} strokeWidth={2.4} />
+            </span>
+            <span>
+              <b>Tita Marites</b> is coming
+              <small>2 seats · just now</small>
+            </span>
+          </div>
+          <div className="kb-chip is-count" aria-hidden="true">
+            <small>The big day in</small>
+            <b>
+              <span>173</span>d <span>19</span>h <span>04</span>m
+            </b>
+          </div>
+          <div className="kb-chip is-wish" aria-hidden="true">
+            <span className="font-script text-[24px] leading-none text-gold">“</span>
+            <span>So happy for you both! See you on the dance floor.</span>
+          </div>
         </div>
       </Container>
+    </section>
+  );
+}
+
+/** Every design, drifting past in two rows. */
+function Marquee() {
+  const rows = [TEMPLATES, [...TEMPLATES].reverse()];
+  return (
+    <section className="kb-marquee" aria-label="All invitation designs">
+      {rows.map((row, r) => (
+        <div key={r} className={`kb-row${r ? ' is-rev' : ''}`}>
+          {[0, 1].map((copy) => (
+            <ul key={copy} aria-hidden={copy === 1}>
+              {row.map((t) => (
+                <li key={t.slug}>
+                  <Link to={`/templates/${t.slug}`} tabIndex={copy ? -1 : undefined}>
+                    <img src={img(t.preview)} alt={copy ? '' : t.name} width={540} height={876} loading="lazy" />
+                    <span>{t.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      ))}
     </section>
   );
 }
@@ -128,8 +231,10 @@ function Designs({ fromPrice }: { fromPrice: number }) {
           intro="Each design is its own world — its own opening, layout and details — with RSVP, guestbook and countdown built in. Tap one to try its live demo."
         />
         <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-4">
-          {TEMPLATES.map((t) => (
-            <TemplateCard key={t.slug} t={t} fromPrice={fromPrice} />
+          {TEMPLATES.map((t, i) => (
+            <div key={t.slug} className="kb-card" data-kb style={{ transitionDelay: `${(i % 4) * 90}ms` }}>
+              <TemplateCard t={t} fromPrice={fromPrice} />
+            </div>
           ))}
         </div>
         <div className="mt-12 text-center">
@@ -143,12 +248,22 @@ function Designs({ fromPrice }: { fromPrice: number }) {
 }
 
 export function Steps() {
+  // its own reveal, since the How it works page uses it too
+  const ref = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!('IntersectionObserver' in window)) return el.classList.add('is-in');
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (el.classList.add('is-in'), io.disconnect()), { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
-    <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+    <ol className="kb-steps" ref={ref}>
       {STEPS.map((s, i) => (
-        <li key={s.title} className="relative rounded-[16px] border border-olive/10 bg-white/60 p-6">
-          <span className="font-serif text-[44px] font-medium leading-none text-gold/80">{String(i + 1).padStart(2, '0')}</span>
-          <h3 className="mt-3 font-serif text-[23px] font-medium text-olive">{s.title}</h3>
+        <li key={s.title} style={{ transitionDelay: `${300 + i * 220}ms` }}>
+          <span className="kb-step-n">{String(i + 1).padStart(2, '0')}</span>
+          <h3 className="mt-4 font-serif text-[23px] font-medium text-olive">{s.title}</h3>
           <p className="mt-2 font-serif text-[17px] leading-relaxed text-ink/70">{s.body}</p>
         </li>
       ))}
@@ -183,16 +298,14 @@ function Features() {
           title="More than a pretty card"
           intro="Designed like stationery, built to do the work for you — from the first tap to the last “thank you”."
         />
-        <div className="mt-14 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(({ icon: Icon, title, body }) => (
-            <div key={title} className="flex gap-4">
-              <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-gold/40 text-gold">
-                <Icon size={19} strokeWidth={1.5} />
+        <div className="kb-bento mt-14">
+          {FEATURES.map(({ icon: Icon, title, body }, i) => (
+            <div key={title} className={`kb-tile${i < 2 || i >= FEATURES.length - 2 ? ' is-big' : ''}`} data-kb style={{ transitionDelay: `${(i % 3) * 80}ms` }}>
+              <span className="kb-tile-icon">
+                <Icon size={i < 2 || i >= FEATURES.length - 2 ? 26 : 19} strokeWidth={1.5} />
               </span>
-              <div>
-                <h3 className="font-serif text-[21px] font-medium text-olive">{title}</h3>
-                <p className="mt-1 font-serif text-[17px] leading-relaxed text-ink/70">{body}</p>
-              </div>
+              <h3 className="font-serif text-[21px] font-medium text-olive">{title}</h3>
+              <p className="mt-1 font-serif text-[17px] leading-relaxed text-ink/70">{body}</p>
             </div>
           ))}
         </div>
@@ -239,8 +352,13 @@ function Questions() {
 
 export function ClosingCta() {
   return (
-    <section className="bg-olive py-20 text-center text-[#faf7f0]">
-      <Container>
+    <section className="kb-cta relative overflow-hidden bg-olive py-24 text-center text-[#faf7f0]">
+      <div className="kb-float" aria-hidden="true">
+        {Array.from({ length: 9 }, (_, i) => (
+          <i key={i} style={{ left: `${(i * 23 + 6) % 94}%`, animationDelay: `${i * -2.1}s`, animationDuration: `${15 + (i % 4) * 3}s` }} />
+        ))}
+      </div>
+      <Container className="relative">
         <p className="font-script text-[46px] leading-none text-[#e6d3a8] sm:text-[58px]">You’re invited</p>
         <h2 className="mx-auto mt-4 max-w-[560px] font-serif text-[30px] leading-tight sm:text-[38px]">
           Let’s make the first page of your forever.
@@ -266,11 +384,13 @@ export function ClosingCta() {
 
 export default function HomePage() {
   usePageTitle('');
+  useKbReveal();
   const { packages } = useCatalog();
   const fromPrice = Math.min(...packages.map((p) => p.price));
   return (
     <>
       <Hero />
+      <Marquee />
       <Meaning />
       <Designs fromPrice={fromPrice} />
       <HowItWorks />
