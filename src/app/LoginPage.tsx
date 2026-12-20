@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { FormEvent } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from './auth';
 import { usePageTitle } from '../site/ui';
@@ -31,22 +31,27 @@ export default function LoginPage() {
   const google = async () => {
     setError('');
     const err = await signInWithGoogle(next);
-    if (err) setError(/provider is not enabled/i.test(err) ? 'Google sign-in isn’t set up yet — please use your email for now.' : err);
+    if (err) setError(/provider is not enabled/i.test(err) ? 'Google sign-in is not set up yet. Please use your email for now.' : err);
   };
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center px-5 py-12">
-      <div className="paper w-full max-w-[400px] rounded-[6px] px-7 py-9 text-center shadow-[0_20px_40px_-24px_rgba(60,50,30,.5)]">
-        <p className="font-script text-[46px] leading-none text-olive">Kumbida</p>
-        <p className="mt-1 font-caps text-[11px] uppercase tracking-[0.3em] text-olive/60">Sign in to your invitations</p>
+    <div className="kp-dots relative flex min-h-[78vh] items-center justify-center overflow-hidden px-5 py-14">
+      <span aria-hidden="true" className="absolute -left-10 top-16 hidden h-40 w-40 rounded-full border-2 border-ink bg-[#FFCF4A] sm:block" />
+      <span aria-hidden="true" className="absolute -right-8 bottom-14 hidden h-32 w-48 rotate-[8deg] rounded-[18px] border-2 border-ink bg-[#A6D1F5] sm:block" />
+      <div className="kp-card kp-tape relative w-full max-w-[420px] -rotate-[0.6deg] px-7 pb-9 pt-11 text-center" style={{ ['--tape' as string]: 'rgb(247 179 198 / .9)', ['--tape-r' as string]: '-4deg' } as CSSProperties}>
+        <p className="kp-hand text-[26px] leading-none text-gold">hello again!</p>
+        <h1 className="mt-2 text-[40px] font-semibold leading-[0.95] text-olive">
+          Sign in to your <span className="kp-mark" style={{ ['--mark' as string]: '#8FD6BB' }}>invitations</span>
+        </h1>
+        <p className="mt-3 font-serif text-[16px] text-ink/65">No passwords. We email you a link, or you use Google.</p>
 
         {state === 'sent' ? (
           <div className="mt-8" role="status">
-            <p className="font-serif text-xl text-olive">Check your email</p>
-            <p className="mt-2 font-serif text-[16px] italic leading-relaxed text-ink/75">
-              We sent a sign-in link to <span className="not-italic text-olive">{email}</span>. Open it on this device to continue.
+            <h2 className="text-[26px] font-semibold text-olive">Check your email</h2>
+            <p className="mt-2 font-serif text-[16px] leading-relaxed text-ink/75">
+              We sent a sign-in link to <span className="font-semibold text-olive">{email}</span>. Open it on this device to continue.
             </p>
-            <button type="button" onClick={() => setState('idle')} className="mt-6 font-caps text-[11px] uppercase tracking-[0.22em] text-olive/70 underline decoration-gold/50 underline-offset-4">
+            <button type="button" onClick={() => setState('idle')} className="kp-btn is-ghost is-sm mt-6">
               Use a different email
             </button>
           </div>
@@ -64,25 +69,25 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-[4px] border border-olive/25 bg-white/70 px-3.5 py-3 font-serif text-[17px] text-ink placeholder:text-ink/35 focus:border-gold focus:outline-none"
+                className="w-full rounded-[12px] border-2 border-ink bg-white px-3.5 py-3 font-serif text-[17px] text-ink placeholder:text-ink/35 focus:outline-none focus:ring-4 focus:ring-[#FFCF4A]/60"
               />
               <button
                 type="submit"
                 disabled={state === 'sending'}
-                className="flex min-h-[48px] w-full items-center justify-center rounded-[4px] bg-olive font-caps text-[12px] uppercase tracking-[0.24em] text-ivory transition-opacity disabled:opacity-60"
+                className="kp-btn is-solid is-md w-full disabled:opacity-60"
               >
                 {state === 'sending' ? 'Sending…' : 'Email me a sign-in link'}
               </button>
             </form>
             <div className="my-5 flex items-center gap-3 text-olive/40" aria-hidden="true">
-              <span className="h-px flex-1 bg-current" />
-              <span className="font-caps text-[10px] uppercase tracking-[0.25em]">or</span>
-              <span className="h-px flex-1 bg-current" />
+              <span className="h-0.5 flex-1 rounded bg-current" />
+              <span className="kp-hand text-[20px] text-olive/60">or</span>
+              <span className="h-0.5 flex-1 rounded bg-current" />
             </div>
             <button
               type="button"
               onClick={google}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-[4px] border border-olive/30 bg-white/70 font-serif text-[17px] text-ink active:bg-champagne/60"
+              className="kp-btn is-ghost is-md w-full gap-2.5"
             >
               <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true">
                 <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z" />
@@ -96,7 +101,7 @@ export default function LoginPage() {
         )}
 
         {error && (
-          <p role="alert" className="mt-4 font-serif text-[15px] italic text-[#8a4a42]">
+          <p role="alert" className="mt-4 rounded-[10px] bg-[#f3dcd7] px-3 py-2 font-serif text-[15px] text-[#86322a]">
             {error}
           </p>
         )}

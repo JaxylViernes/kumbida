@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import { Logo } from '../site/ui';
 import { Link, NavLink } from 'react-router-dom';
 import { Loader2, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -126,16 +127,16 @@ export const fmtDate = (d: string | null | undefined, withTime = false) =>
         year: 'numeric',
         ...(withTime ? { hour: 'numeric', minute: '2-digit' } : {}),
       })
-    : '—';
+    : '·';
 
 export const ORDER_STATUS: Record<OrderStatus, { label: string; tone: Tone; hint: string }> = {
   pending_payment: { label: 'Awaiting payment', tone: 'amber', hint: 'Send your payment and upload the receipt.' },
-  payment_review: { label: 'Verifying payment', tone: 'blue', hint: 'We’re checking your receipt — usually within the day.' },
+  payment_review: { label: 'Verifying payment', tone: 'blue', hint: 'We’re checking your receipt, usually within the day.' },
   paid: { label: 'Paid', tone: 'green', hint: 'Fill in your details, then submit them for review.' },
   in_review: { label: 'In review', tone: 'blue', hint: 'Our team is polishing your invitation.' },
-  changes_requested: { label: 'Changes requested', tone: 'amber', hint: 'We left you a note — update your details and resubmit.' },
+  changes_requested: { label: 'Changes requested', tone: 'amber', hint: 'We left you a note. Update your details and resubmit.' },
   published: { label: 'Published', tone: 'green', hint: 'Your invitation is live. Share it with your guests!' },
-  completed: { label: 'Completed', tone: 'gray', hint: 'All done — congratulations!' },
+  completed: { label: 'Completed', tone: 'gray', hint: 'All done. Congratulations!' },
   cancelled: { label: 'Cancelled', tone: 'red', hint: 'This order was cancelled.' },
   refunded: { label: 'Refunded', tone: 'gray', hint: 'This order was refunded.' },
 };
@@ -211,7 +212,7 @@ export function Toaster() {
   if (!msg) return null;
   return (
     <div role="status" className="fixed inset-x-0 bottom-5 z-50 flex justify-center px-4">
-      <p className={`rounded-full px-5 py-3 font-caps text-[11px] uppercase tracking-[0.18em] shadow-lg ${msg.bad ? 'bg-[#8a2f25] text-white' : 'bg-olive text-[#faf7f0]'}`}>{msg.text}</p>
+      <p className={`rounded-full px-5 py-3 font-caps text-[11px] uppercase tracking-[0.18em] shadow-lg ${msg.bad ? 'bg-[#8a2f25] text-white' : 'bg-olive text-[#FBF4E8]'}`}>{msg.text}</p>
     </div>
   );
 }
@@ -277,10 +278,10 @@ export const InvitationBadge = ({ s }: { s: InvitationStatus }) => <Badge tone={
 
 const BTN = {
   base: 'inline-flex items-center justify-center gap-2 rounded-full font-caps uppercase transition disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
-  solid: 'bg-olive text-[#faf7f0] hover:bg-[#2f3328]',
-  ghost: 'border border-olive/25 bg-white/60 text-olive hover:border-olive hover:bg-olive/5',
-  danger: 'border border-[#86322a]/30 text-[#86322a] hover:bg-[#86322a]/5',
-  gold: 'bg-[#b8945a] text-white hover:bg-[#a5834c]',
+  solid: 'border-2 border-ink bg-ink text-[#FBF4E8] shadow-[3px_3px_0_#E85234] hover:-translate-y-px hover:shadow-[4px_4px_0_#E85234]',
+  ghost: 'border-2 border-ink bg-[#FFFAF1] text-ink shadow-[3px_3px_0_#251D2B] hover:-translate-y-px hover:bg-[#FFCF4A]',
+  danger: 'border-2 border-[#86322a] bg-[#FFFAF1] text-[#86322a] hover:bg-[#f3dcd7]',
+  gold: 'border-2 border-ink bg-[#E85234] text-white shadow-[3px_3px_0_#251D2B] hover:-translate-y-px',
   md: 'min-h-[44px] px-6 text-[11px] tracking-[0.2em]',
   sm: 'min-h-[34px] px-4 text-[10px] tracking-[0.16em]',
 };
@@ -314,7 +315,7 @@ export function LinkButton({ to, variant = 'solid', size = 'md', className = '',
   );
 }
 
-const INPUT = 'w-full rounded-[6px] border border-olive/20 bg-white px-3 py-2.5 font-serif text-[17px] text-ink placeholder:text-ink/35 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25 disabled:bg-[#f2eee6]';
+const INPUT = 'w-full rounded-[10px] border-2 border-ink/80 bg-[#FFFAF1] px-3 py-2.5 font-serif text-[16px] text-ink placeholder:text-ink/35 focus:border-ink focus:outline-none focus:ring-4 focus:ring-[#FFCF4A]/60 disabled:bg-[#F6ECDD]';
 
 export function Field({ label, hint, children, className = '' }: { label: ReactNode; hint?: ReactNode; children: ReactNode; className?: string }) {
   return (
@@ -332,10 +333,10 @@ export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {.
 
 export function Card({ title, action, children, className = '' }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-[10px] border border-olive/10 bg-white/80 p-5 shadow-[0_10px_30px_-22px_rgba(60,50,30,.45)] sm:p-6 ${className}`}>
+    <section className={`rounded-[18px] border-2 border-ink bg-[#FFFAF1] p-5 shadow-[4px_4px_0_#251D2B] sm:p-6 ${className}`}>
       {(title || action) && (
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          {title && <h2 className="font-serif text-[22px] font-medium text-olive">{title}</h2>}
+          {title && <h2 className="font-serif text-[22px] font-semibold text-olive">{title}</h2>}
           {action}
         </header>
       )}
@@ -357,14 +358,14 @@ export function ErrorNote({ children }: { children: ReactNode }) {
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-[8px] border border-dashed border-olive/20 px-5 py-8 text-center font-serif text-[17px] italic text-ink/55">{children}</p>;
+  return <p className="rounded-[14px] border-2 border-dashed border-ink/30 bg-[#FFFAF1]/60 px-5 py-8 text-center font-serif text-[17px] italic text-ink/55">{children}</p>;
 }
 
 export function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="rounded-[10px] border border-olive/10 bg-white/80 px-5 py-4">
+    <div className="rounded-[16px] border-2 border-ink bg-[#FFFAF1] px-5 py-4 shadow-[3px_3px_0_#251D2B] even:bg-[#FFCF4A]/35">
       <p className="font-caps text-[10px] uppercase tracking-[0.2em] text-olive/70">{label}</p>
-      <p className="mt-1 font-serif text-[32px] leading-none text-olive">{value}</p>
+      <h3 className="mt-1 text-[34px] font-semibold leading-none text-olive">{value}</h3>
       {sub && <p className="mt-1.5 font-serif text-[14px] italic text-ink/55">{sub}</p>}
     </div>
   );
@@ -383,7 +384,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className={`max-h-[92vh] w-full overflow-auto rounded-t-[14px] bg-[#faf7f0] p-6 shadow-2xl sm:rounded-[14px] ${wide ? 'sm:max-w-[860px]' : 'sm:max-w-[520px]'}`}
+        className={`max-h-[92vh] w-full overflow-auto rounded-t-[20px] border-2 border-ink bg-[#FBF4E8] p-6 shadow-[6px_6px_0_#251D2B] sm:rounded-[20px] ${wide ? 'sm:max-w-[860px]' : 'sm:max-w-[520px]'}`}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 className="font-serif text-[24px] text-olive">{title}</h2>
@@ -401,14 +402,14 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
 export function TabLinks({ tabs }: { tabs: { to: string; label: string; end?: boolean }[] }) {
   return (
     <nav className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
-      <div className="flex min-w-max gap-1 border-b border-olive/10">
+      <div className="flex min-w-max gap-2 pb-1">
         {tabs.map((t) => (
           <NavLink
             key={t.to}
             to={t.to}
             end={t.end}
             className={({ isActive }) =>
-              `-mb-px border-b-2 px-3.5 py-2.5 font-caps text-[11px] uppercase tracking-[0.16em] transition ${isActive ? 'border-gold text-olive' : 'border-transparent text-olive/55 hover:text-olive'}`
+              `rounded-full border-2 px-4 py-2 font-caps text-[11px] uppercase tracking-[0.14em] transition ${isActive ? 'border-ink bg-ink text-[#FBF4E8] shadow-[2px_2px_0_#E85234]' : 'border-ink/20 bg-[#FFFAF1] text-olive/70 hover:border-ink hover:text-olive'}`
             }
           >
             {t.label}
@@ -423,12 +424,10 @@ export function TabLinks({ tabs }: { tabs: { to: string; label: string; end?: bo
 export function AccountShell({ nav, children, wide }: { nav?: { to: string; label: string; end?: boolean }[]; children: ReactNode; wide?: boolean }) {
   const { profile, isStaff, signOut } = useAuth();
   return (
-    <div className="min-h-screen bg-[#f6f2ea] text-ink">
-      <header className="sticky top-0 z-30 border-b border-olive/10 bg-[#faf7f0]/95 backdrop-blur">
+    <div className="kp kp-account min-h-screen text-ink">
+      <header className="kp-account-head sticky top-0 z-30">
         <div className={`mx-auto flex items-center justify-between gap-4 px-5 py-3 ${wide ? 'max-w-[1320px]' : 'max-w-[1100px]'}`}>
-          <Link to="/" className="font-script text-[30px] leading-none text-olive">
-            Kumbida
-          </Link>
+          <Logo />
           <div className="flex items-center gap-4 font-caps text-[10.5px] uppercase tracking-[0.18em] text-olive/75">
             <NavLink to="/dashboard" className={({ isActive }) => (isActive ? 'text-olive' : 'hover:text-olive')}>
               My orders

@@ -3,7 +3,7 @@
  * changes, publish, take offline), payments, status, notes, assignment,
  * the customer's guests/RSVPs/guestbook and the message thread.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { Eye, ExternalLink, PenLine, Rocket, Undo2, PowerOff } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -98,16 +98,17 @@ function Main({ order, inv, reload }: { order: Row; inv: Invitation | null; relo
         <StatusCard order={order} reload={reload} />
         <Card title="Customer">
           <dl className="space-y-1.5 font-serif text-[16px]">
-            <p className="text-[18px] text-ink">{order.customer?.full_name || '—'}</p>
+            <p className="text-[18px] text-ink">{order.customer?.full_name || 'No name yet'}</p>
             {order.customer?.email && (
               <button onClick={() => copyText(order.customer!.email!, 'Email copied')} className="block text-olive underline decoration-gold/40 underline-offset-4">
                 {order.customer.email}
               </button>
             )}
             {(order.contact_phone || order.customer?.phone) && <p>{order.contact_phone || order.customer?.phone}</p>}
-            {order.event_date && <p className="text-ink/65">Wedding: {fmtDate(order.event_date)}</p>}
+            {order.event_date && <p className="text-ink/65">Event: {fmtDate(order.event_date)}</p>}
+            {!order.customer?.email && <p className="font-caps text-[9.5px] uppercase tracking-[0.14em] text-ink/45">Offline customer · no sign-in</p>}
           </dl>
-          {order.customer_notes && <p className="mt-3 rounded-[6px] bg-[#f2eee6] px-3 py-2 font-serif text-[15px] italic text-ink/75">“{order.customer_notes}”</p>}
+          {order.customer_notes && <p className="mt-3 rounded-[6px] bg-[#F6ECDD] px-3 py-2 font-serif text-[15px] italic text-ink/75">“{order.customer_notes}”</p>}
         </Card>
         <Card title="Summary">
           <dl className="space-y-1.5 font-serif text-[15.5px]">
@@ -150,7 +151,7 @@ function InvitationAdmin({ order, inv, reload }: { order: Order; inv: Invitation
     run(async () => {
       await rpc('publish_invitation', { p_invitation_id: inv.id });
       reload();
-    }, 'Published — the couple’s link is live');
+    }, 'Published. The link is live');
 
   return (
     <Card title="Invitation" action={<InvitationBadge s={inv.status} />}>
@@ -165,7 +166,7 @@ function InvitationAdmin({ order, inv, reload }: { order: Order; inv: Invitation
         <p>
           Revisions used: {inv.revisions_used} · last edited {fmtDate(inv.updated_at, true)}
         </p>
-        {pendingEdits && live && <p className="italic text-[#7a531a]">The working copy has changes guests don’t see yet — publish to push them live.</p>}
+        {pendingEdits && live && <p className="italic text-[#7a531a]">The working copy has changes guests don’t see yet. Publish to push them live.</p>}
       </div>
       <div className="flex flex-wrap gap-2">
         <LinkButton to={`/admin/invitations/${inv.id}/edit`} size="sm">
@@ -238,6 +239,8 @@ const ALL_STATUSES = Object.keys(ORDER_STATUS) as OrderStatus[];
 function StatusCard({ order, reload }: { order: Order; reload: () => void }) {
   const [status, setStatus] = useState<OrderStatus>(order.status);
   const [note, setNote] = useState('');
+  // follow the order when something else moves it (a verified payment, a publish)
+  useEffect(() => setStatus(order.status), [order.status]);
   const { busy, run } = useAction();
   const staff = useLoad(() => must(supabase.from('profiles').select('id, full_name, email').in('role', ['staff', 'admin']).order('full_name'))).data as
     | { id: string; full_name: string | null; email: string | null }[]
@@ -264,6 +267,7 @@ function StatusCard({ order, reload }: { order: Order; reload: () => void }) {
             busy={busy}
             variant={status === 'cancelled' || status === 'refunded' ? 'danger' : 'solid'}
             onClick={() =>
+              (!['cancelled', 'refunded'].includes(status) || confirm(`Mark this order as ${ORDER_STATUS[status].label.toLowerCase()}? The customer will see it.`)) &&
               run(async () => {
                 await rpc('set_order_status', { p_order_id: order.id, p_status: status, p_note: note.trim() || null });
                 setNote('');

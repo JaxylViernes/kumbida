@@ -62,7 +62,7 @@ const DEFS: TableDef[] = [
       { key: 'slug', label: 'Slug', type: 'slug', required: true },
       { key: 'price', label: 'Price (₱)', type: 'money', required: true },
       { key: 'description', label: 'Description', type: 'longtext' },
-      { key: 'features', label: 'Features', type: 'lines', hint: 'One per line — shown on the pricing page' },
+      { key: 'features', label: 'Features', type: 'lines', hint: 'One per line. Shown on the pricing page' },
       { key: 'revision_limit', label: 'Revisions after publishing', type: 'int', hint: '99 = unlimited' },
       { key: 'includes_video', label: 'Includes intro video', type: 'bool' },
       { key: 'includes_guestbook', label: 'Includes guestbook', type: 'bool' },

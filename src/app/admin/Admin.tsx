@@ -107,7 +107,7 @@ function Overview() {
     const [pending, review, revenue, upcoming, recent, inbox] = await Promise.all([
       supabase.from('payments').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'in_review'),
-      must(supabase.from('payments').select('amount').eq('status', 'verified').gte('verified_at', monthStart())),
+      must(supabase.from('payments').select('amount, order:orders(status)').eq('status', 'verified').gte('verified_at', monthStart())),
       must(supabase.from('orders').select(`id, order_no, event_date, template_name, status, ${CUSTOMER}`).gte('event_date', today()).not('status', 'in', '(cancelled,refunded)').order('event_date').limit(8)),
       must(supabase.from('orders').select(`*, ${CUSTOMER}`).order('created_at', { ascending: false }).limit(8)),
       supabase.from('contact_messages').select('id', { count: 'exact', head: true }).eq('handled', false),
@@ -115,7 +115,10 @@ function Overview() {
     return {
       pending: pending.count ?? 0,
       review: review.count ?? 0,
-      revenue: (revenue as { amount: number }[]).reduce((s, p) => s + Number(p.amount), 0),
+      // refunded orders don't count as revenue
+      revenue: (revenue as unknown as { amount: number; order: { status: OrderStatus } | null }[])
+        .filter((p) => p.order?.status !== 'refunded')
+        .reduce((s, p) => s + Number(p.amount), 0),
       upcoming: upcoming as unknown as OrderRow[],
       recent: recent as unknown as OrderRow[],
       inbox: inbox.count ?? 0,
@@ -140,9 +143,9 @@ function Overview() {
         </Link>
       </div>
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
-        <Card title="Upcoming weddings">
+        <Card title="Upcoming events">
           {data.upcoming.length === 0 ? (
-            <Empty>No upcoming weddings with a date yet.</Empty>
+            <Empty>No upcoming events with a date yet.</Empty>
           ) : (
             <ul className="divide-y divide-olive/10">
               {data.upcoming.map((o) => (
@@ -174,7 +177,7 @@ function Overview() {
 
 // ── Orders ──────────────────────────────────────────────────────────────────
 
-const FILTERS: (OrderStatus | 'all' | 'active')[] = ['active', 'pending_payment', 'payment_review', 'paid', 'in_review', 'changes_requested', 'published', 'completed', 'cancelled', 'all'];
+const FILTERS: (OrderStatus | 'all' | 'active')[] = ['active', 'pending_payment', 'payment_review', 'paid', 'in_review', 'changes_requested', 'published', 'completed', 'cancelled', 'refunded', 'all'];
 
 function OrdersList() {
   usePageTitle('Orders');
@@ -210,7 +213,7 @@ function OrdersList() {
             <button
               key={f}
               onClick={() => setStatus(f)}
-              className={`rounded-full px-3 py-1.5 font-caps text-[9.5px] uppercase tracking-[0.14em] ${status === f ? 'bg-olive text-[#faf7f0]' : 'bg-white text-olive/70 ring-1 ring-olive/15 hover:text-olive'}`}
+              className={`rounded-full px-3 py-1.5 font-caps text-[9.5px] uppercase tracking-[0.14em] ${status === f ? 'bg-olive text-[#FBF4E8]' : 'bg-white text-olive/70 ring-1 ring-olive/15 hover:text-olive'}`}
             >
               {f === 'all' ? 'All' : f === 'active' ? 'Active' : ORDER_STATUS[f].label}
               {f !== 'all' && f !== 'active' && counts[f] ? ` · ${counts[f]}` : ''}
@@ -235,7 +238,7 @@ function OrderTable({ rows, compact }: { rows: OrderRow[]; compact?: boolean }) 
             <th className="py-2 pr-3 font-normal">Customer</th>
             {!compact && <th className="py-2 pr-3 font-normal">Design</th>}
             <th className="py-2 pr-3 font-normal">Status</th>
-            {!compact && <th className="py-2 pr-3 font-normal">Wedding</th>}
+            {!compact && <th className="py-2 pr-3 font-normal">Event</th>}
             <th className="py-2 pr-3 text-right font-normal">Total</th>
           </tr>
         </thead>
@@ -250,7 +253,7 @@ function OrderTable({ rows, compact }: { rows: OrderRow[]; compact?: boolean }) 
                   </Link>
                   <span className="block font-caps text-[9px] uppercase tracking-[0.12em] text-ink/40">{fmtDate(o.created_at)}</span>
                 </td>
-                <td className="max-w-[220px] truncate py-2.5 pr-3">{o.customer?.full_name || o.customer?.email || '—'}</td>
+                <td className="max-w-[220px] truncate py-2.5 pr-3">{o.customer?.full_name || o.customer?.email || 'No name'}</td>
                 {!compact && <td className="py-2.5 pr-3">{o.template_name}</td>}
                 <td className="py-2.5 pr-3">
                   <div className="flex flex-wrap gap-1">
@@ -294,7 +297,7 @@ function PaymentsQueue() {
       <PageTitle eyebrow="Admin" title="Payments" />
       <div className="mb-4 flex gap-1.5">
         {(['pending', 'verified', 'rejected'] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`rounded-full px-3.5 py-1.5 font-caps text-[10px] uppercase tracking-[0.14em] ${tab === t ? 'bg-olive text-[#faf7f0]' : 'bg-white text-olive/70 ring-1 ring-olive/15'}`}>
+          <button key={t} onClick={() => setTab(t)} className={`rounded-full px-3.5 py-1.5 font-caps text-[10px] uppercase tracking-[0.14em] ${tab === t ? 'bg-olive text-[#FBF4E8]' : 'bg-white text-olive/70 ring-1 ring-olive/15'}`}>
             {t === 'pending' ? 'To verify' : t}
           </button>
         ))}
@@ -303,7 +306,7 @@ function PaymentsQueue() {
       {loading && !data ? (
         <Spinner />
       ) : rows.length === 0 ? (
-        <Empty>{tab === 'pending' ? 'Nothing to verify — all caught up.' : 'None yet.'}</Empty>
+        <Empty>{tab === 'pending' ? 'Nothing to verify. All caught up.' : 'None yet.'}</Empty>
       ) : (
         <ul className="space-y-4">
           {rows.map((p) => (

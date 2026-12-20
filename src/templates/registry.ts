@@ -48,7 +48,7 @@ export const TEMPLATES: TemplateDef[] = [
     layout: 'garden',
     tagline: 'Sage leaves, gold foil and a wax-sealed envelope',
     description:
-      'Our signature design. A sage wax seal opens to a pressed-flower card that turns like real paper — with your story, a photo scrapbook, an intro film, ceremony and reception details, entourage, dress code, RSVP and a guestbook.',
+      'Our signature design. A sage wax seal opens to a pressed-flower card that turns like real paper, holding your story, a photo scrapbook, an intro film, ceremony and reception details, entourage, dress code, RSVP and a guestbook.',
     tags: ['Garden', 'Classic', 'Romantic'],
     swatches: ['#FAF7F0', '#A5AA91', '#C6A46C', '#414638'],
     features: ['Wax-sealed envelope', 'Cinematic intro film', 'The invitation', 'Save the date & countdown', 'Our story', 'Photo scrapbook', 'Little moments', 'A letter to guests', 'Ceremony', 'Reception', 'Entourage', 'Principal sponsors', 'Dress code & palette', 'RSVP', 'Guestbook & thank you'],
@@ -61,10 +61,10 @@ export const TEMPLATES: TemplateDef[] = [
     layout: 'capiz',
     tagline: 'Carved shutters, pearly capiz panes and piña cloth',
     description:
-      'A love letter to Filipino heritage. Guests tap a narra window and its capiz-shell shutters swing open into warm light. Inside, pages of embroidered piña cloth slide by — with sampaguita, banig weaves, a church sketch and wording in Filipino and English.',
+      'A love letter to Filipino heritage. Guests tap a narra window and its capiz-shell shutters swing open into warm light. Inside, pages of embroidered piña cloth slide by, decorated with sampaguita, banig weaves, a church sketch and wording in Filipino and English.',
     tags: ['Filipiniana', 'Heritage', 'Church'],
     swatches: ['#F7F1E3', '#DCD3C3', '#B08D57', '#5B3A24'],
-    features: ['Capiz-shell window opening', 'Paanyaya — the invitation', 'Kalendaryo & countdown', 'Our story in four chapters', 'Church & reception, with maps', 'Ang Abay — entourage', 'Ninong at Ninang', 'Filipiniana dress code', 'RSVP in Filipino & English', 'Guestbook', 'Wedding-day programme'],
+    features: ['Capiz-shell window opening', 'Paanyaya: the invitation', 'Kalendaryo & countdown', 'Our story in four chapters', 'Church & reception, with maps', 'Ang Abay: the entourage', 'Ninong at Ninang', 'Filipiniana dress code', 'RSVP in Filipino & English', 'Guestbook', 'Wedding-day programme'],
     preview: '/previews/capiz.jpg',
     sample: capizSample,
   },
@@ -74,7 +74,7 @@ export const TEMPLATES: TemplateDef[] = [
     layout: 'starlight',
     tagline: 'A constellation, moon phases and a midnight sky',
     description:
-      'For evening and garden weddings under the stars. Guests touch the brightest star to draw your constellation, then drift down through a night sky — your story told in moon phases, the real moon on your wedding night, and RSVPs sent off as shooting stars.',
+      'For evening and garden weddings under the stars. Guests touch the brightest star to draw your constellation, then drift down through a night sky. Your story is told in moon phases, the real moon on your wedding night, and RSVPs sent off as shooting stars.',
     tags: ['Night', 'Modern', 'Romantic'],
     swatches: ['#121A33', '#24345C', '#C7CCD6', '#D8BE84'],
     features: ['Constellation opening', 'Your names among the stars', 'The real moon on your wedding night', 'Countdown in nights', 'Your story in moon phases', 'Ceremony, dinner & timeline', 'Entourage “constellation”', 'Dress code as planets', 'RSVP sent as a shooting star', 'Messages in the sky'],
@@ -87,7 +87,7 @@ export const TEMPLATES: TemplateDef[] = [
     layout: 'editorial',
     tagline: 'Your wedding as a fashion magazine cover story',
     description:
-      'Bold, witty and very you. Guests get a magazine cover — “The Wedding Issue” — that opens into an editorial: a letter from the couple, an interview, photo spreads, a “What to Wear” fashion page, entourage credits and a tear-off reply card.',
+      'Bold, witty and very you. Guests get a magazine cover, “The Wedding Issue”, that opens into an editorial: a letter from the couple, an interview, photo spreads, a “What to Wear” fashion page, entourage credits and a tear-off reply card.',
     tags: ['Modern', 'Minimal', 'Playful'],
     swatches: ['#F1EDE4', '#111111', '#D9432B', '#B9B2A6'],
     features: ['Magazine cover opening', 'Contents page', 'Letter from the couple', 'Big-type save the date', 'The interview (your story)', 'Photo spread', 'Where & when + running order', '“What to Wear” fashion page', 'Entourage as magazine credits', 'Tear-off reply card', 'Letters to the editor'],
@@ -100,7 +100,7 @@ export const TEMPLATES: TemplateDef[] = [
     layout: 'patisserie',
     tagline: 'A ribbon-tied cake box with a cake that builds itself',
     description:
-      'The sweetest way to say “you’re invited”. Guests untie a satin bow on a striped cake box — the lid lifts, the box falls away, and a three-tier wedding cake builds itself, tier by tier, with dripping ganache, piped pearls and sugar roses. Inside: a scalloped invitation card, a recipe-card love story, the day as a dessert menu, macarons to bite, and an RSVP that plates a slice with confetti.',
+      'The sweetest way to say “you’re invited”. Guests untie a satin bow on a striped cake box. The lid lifts, the box falls away, and a three-tier wedding cake builds itself, tier by tier, with dripping ganache, piped pearls and sugar roses. Inside: a scalloped invitation card, a recipe-card love story, the day as a dessert menu, macarons to bite, and an RSVP that plates a slice with confetti.',
     tags: ['Playful', 'Romantic', 'Garden'],
     swatches: ['#FFF8F0', '#F2B8B5', '#C6D7AE', '#5A3B32'],
     features: ['Untie-the-ribbon cake box', 'A cake that builds itself', 'Tap the cake to cut it', 'Scalloped letterpress card', 'Kitchen-timer countdown', 'Love story as a recipe card', 'The day as a dessert menu', 'Entourage on bunting', 'Macaron dress-code palette', 'RSVP that plates a slice', 'Sweet notes guestbook'],
@@ -113,7 +113,7 @@ export const TEMPLATES: TemplateDef[] = [
     layout: 'lumiere',
     tagline: 'A laser-cut gatefold that opens onto a glowing garden',
     description:
-      'Our most luxurious design. Navy gatefold doors, gilded with foliage and your initials, are held shut by a gold wax seal. Guests break the seal and the doors swing open onto a layered paper-cut garden: string lights flickering on, trees in silhouette, a lit pavilion with the two of you in its doorway — every layer drifting with the guest’s phone. Inside: a countdown in arches, your story in glowing windows, an RSVP sealed with wax, and wishes sent up as lanterns.',
+      'Our most luxurious design. Navy gatefold doors, gilded with foliage and your initials, are held shut by a gold wax seal. Guests break the seal and the doors swing open onto a layered paper-cut garden: string lights flickering on, trees in silhouette, a lit pavilion with the two of you in its doorway, every layer drifting with the guest’s phone. Inside: a countdown in arches, your story in glowing windows, an RSVP sealed with wax, and wishes sent up as lanterns.',
     tags: ['Luxe', 'Night', 'Garden'],
     swatches: ['#18213F', '#C9A45C', '#F1D9A7', '#3D2817'],
     features: ['Gatefold doors with gold-foil monograms', 'Break the wax seal to open', 'Layered paper-cut scene with depth', 'String lights & fireflies', 'Couple silhouette in a glowing doorway', 'Countdown in arches', 'Story in lighting windows', 'Ceremony & reception cards', 'RSVP sealed with wax', 'Wishes released as lanterns'],
@@ -126,7 +126,7 @@ export const TEMPLATES: TemplateDef[] = [
     layout: 'papel',
     tagline: 'A hand-cut pop-up card, like a stop-motion papercraft film',
     description:
-      'Made entirely of cut paper. A layered shadow-box card lies on a crafter’s cutting mat, held shut with washi tape. Guests pull the tape, the cover flips up and the scene inside stands up sheet by sheet — sky, sun, rolling hills with lollipop trees, your names on a paper ribbon and a fringe of tulips — then drifts apart in depth as they scroll. Every heading is snipped out letter by letter and drops into place frame by frame, your story pops up in little paper vignettes, snapshots are taped down like a scrapbook, the dress code fans out like paint chips, replies are sealed with a sticker and wishes fly off as paper planes.',
+      'Made entirely of cut paper. A layered shadow-box card lies on a crafter’s cutting mat, held shut with washi tape. Guests pull the tape, the cover flips up and the scene inside stands up sheet by sheet — sky, sun, rolling hills with lollipop trees, your names on a paper ribbon and a fringe of tulips, then drifts apart in depth as they scroll. Every heading is snipped out letter by letter and drops into place frame by frame, your story pops up in little paper vignettes, snapshots are taped down like a scrapbook, the dress code fans out like paint chips, replies are sealed with a sticker and wishes fly off as paper planes.',
     tags: ['Playful', 'Romantic', 'Garden'],
     swatches: ['#FFF7EA', '#EE6A4F', '#F6C453', '#2E5A4B'],
     features: ['Pull-the-washi-tape opening', 'A pop-up scene that stands up layer by layer', 'Layered shadow-box cover with your initials', 'Stop-motion cut-paper lettering', 'Scene depth that drifts as you scroll', 'Torn-edge paper sheets on a cutting mat', 'Story told in pop-up vignettes', 'Taped scrapbook snapshots', 'Paper-tile countdown', 'Venues tucked in paper pockets', 'Paint-chip dress-code fan', 'Sticker-sealed RSVP with paper confetti', 'Wishes sent as paper planes', 'No photos needed'],
@@ -139,7 +139,7 @@ export const TEMPLATES: TemplateDef[] = [
     layout: 'isla',
     tagline: 'A message in a bottle, and a sunset that turns to starlight',
     description:
-      'A barefoot beach wedding, from golden hour to starlight. A glass bottle has washed up on the sand; guests tap the cork and a rolled letter slides out and unrolls. Then a striped sun hangs over a glittering sea, framed by swaying palms — and as guests scroll, the whole invitation passes from sunset to dusk to a starry night, the sun sinking into the sea and the moon rising. Inside: your story as vintage airmail postcards, photos in sunset arches, a film in a brass porthole, a sailing route between venues, the day timed by the sun, a sea-glass palette, an RSVP written in the sand and wishes cast out to sea in bottles.',
+      'A barefoot beach wedding, from golden hour to starlight. A glass bottle has washed up on the sand; guests tap the cork and a rolled letter slides out and unrolls. Then a striped sun hangs over a glittering sea, framed by swaying palms. As guests scroll, the whole invitation passes from sunset to dusk to a starry night, the sun sinking into the sea and the moon rising. Inside: your story as vintage airmail postcards, photos in sunset arches, a film in a brass porthole, a sailing route between venues, the day timed by the sun, a sea-glass palette, an RSVP written in the sand and wishes cast out to sea in bottles.',
     tags: ['Romantic', 'Luxe', 'Destination'],
     swatches: ['#F4A67F', '#F6C177', '#1C6E80', '#0D3B4F'],
     features: ['Message-in-a-bottle opening', 'A letter that unrolls', 'Sunset that turns to night as guests scroll', 'Swaying palm silhouettes', 'Glittering sea & rising moon', 'Story as airmail postcards with stamps', 'Photos in sunset arches', 'Film in a brass porthole', 'Sailing route between venues', 'The day timed by the sun', 'Sea-glass dress-code palette', 'RSVP written in the sand', 'Wishes cast out in bottles', 'No photos needed'],
@@ -150,12 +150,12 @@ export const TEMPLATES: TemplateDef[] = [
     slug: 'enchanted-eighteenth',
     name: 'The Enchanted Eighteenth',
     layout: 'debut',
-    tagline: 'A fairytale in flight — a butterfly debut invitation',
+    tagline: 'A fairytale in flight: a butterfly debut invitation',
     description:
-      'A debut told as a living fairytale book. A golden butterfly traces itself into being, a wax seal breaks into gold dust, and the story opens in four acts: the girl behind the fairytale, her flight from little wings to endless skies, the night itself — with all seven debut traditions as enchanted treasures (roses that bloom, candles you light, balloons you release, envelopes you open, glasses that catch the light) — and a sunrise finale. A luminous butterfly companion guides guests the whole way.',
+      'A debut told as a living fairytale book. A golden butterfly traces itself into being, a wax seal breaks into gold dust, and the story opens in four acts: the girl behind the fairytale, her flight from little wings to endless skies, the night itself, with all seven debut traditions as enchanted treasures (roses that bloom, candles you light, balloons you release, envelopes you open, glasses that catch the light), and a sunrise finale. A luminous butterfly companion guides guests the whole way.',
     tags: ['Debut', 'Luxe', 'Romantic'],
     swatches: ['#F8F3FF', '#B5A0D9', '#D4B886', '#211A38'],
-    features: ['Butterfly loading sequence', 'Break-the-seal envelope that unfolds into the invitation', 'Every participant’s name on the page', 'Moonlit castle scene with parallax depth', 'The girl behind the fairytale', 'Metamorphosis timeline with a butterfly flight path', 'Editorial date & countdown', 'Seven treasures chapter selector', 'A dance card for the 18 Roses', '18 Roses, White Roses, Candles, Balloons, Blue Bills, Bills & Toasts', 'Personal “Rose No. 08” greetings', 'Program under the stars', 'Hand-drawn illustration — no photos needed', 'Venue with map & directions', 'Silk-ribbon dress code', 'Butterfly wish tree', 'Four-step RSVP', 'Sunrise finale'],
+    features: ['Butterfly loading sequence', 'Break-the-seal envelope that unfolds into the invitation', 'Every participant’s name on the page', 'Moonlit castle scene with parallax depth', 'The girl behind the fairytale', 'Metamorphosis timeline with a butterfly flight path', 'Editorial date & countdown', 'Seven treasures chapter selector', 'A dance card for the 18 Roses', '18 Roses, White Roses, Candles, Balloons, Blue Bills, Bills & Toasts', 'Personal “Rose No. 08” greetings', 'Program under the stars', 'Hand-drawn illustration, no photos needed', 'Venue with map & directions', 'Silk-ribbon dress code', 'Butterfly wish tree', 'Four-step RSVP', 'Sunrise finale'],
     preview: '/previews/enchanted-eighteenth.jpg',
     sample: enchantedEighteenthSample,
   },

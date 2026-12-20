@@ -118,7 +118,7 @@ function Timeline() {
         </Row>
       </Group>
       <Group title="Milestones" hint="From her first day to eighteen. Each one is drawn as a stage of a butterfly’s metamorphosis.">
-        <ListField path="debut.timeline.milestones" label="Milestones" max={10} itemLabel={(m) => `${m.age ?? ''} — ${m.title ?? ''}`} newItem={() => ({ age: '', title: '', text: '' })}>
+        <ListField path="debut.timeline.milestones" label="Milestones" max={10} itemLabel={(m) => `${m.age ?? ''} · ${m.title ?? ''}`} newItem={() => ({ age: '', title: '', text: '' })}>
           {(b) => (
             <>
               <Row>
@@ -150,7 +150,7 @@ const ROLE_HINT: Record<string, string> = {
   balloons: 'Friends who release a balloon and a dream.',
   blueBills: 'Loved ones who give a blessing in a blue envelope.',
   bills: 'Titas and ninangs who give a golden blessing.',
-  toasts: 'Friends who raise a glass. Anything works — juice, tea or wine.',
+  toasts: 'Friends who raise a glass. Anything works: juice, tea or wine.',
 };
 
 function TraditionEditor({ i }: { i: number }) {
@@ -171,7 +171,7 @@ function TraditionEditor({ i }: { i: number }) {
           </Row>
           <TextField path={`${b}.subtitle`} label="Poetic line" multiline={2} max={220} />
           <TextField path={`${b}.description`} label="What it means at her debut" multiline={2} max={300} />
-          {money && <ToggleField path={`${b}.showAmounts`} label="Show gift amounts" hint="Off by default — most families keep these private." />}
+          {money && <ToggleField path={`${b}.showAmounts`} label="Show gift amounts" hint="Off by default. Most families keep these private." />}
           <ListField
             path={`${b}.participants`}
             label="Participants"
@@ -190,7 +190,7 @@ function TraditionEditor({ i }: { i: number }) {
                   {t.id === 'roses' && <TextField path={`${pb}.song`} label="Dance song (optional)" max={60} />}
                   {money && <TextField path={`${pb}.amount`} label="Amount (optional)" max={20} />}
                 </Row>
-                <TextField path={`${pb}.message`} label="Message for her (optional)" multiline={2} max={300} hint="Only real messages — leave empty if there isn’t one." />
+                <TextField path={`${pb}.message`} label="Message for her (optional)" multiline={2} max={300} hint="Only real messages. Leave it empty if there isn’t one." />
                 <MediaField path={`${pb}.video`} label="Video message (optional)" kind="video" />
                 <Row>
                   <ToggleField path={`${pb}.featured`} label="Feature this person" />
@@ -270,7 +270,7 @@ function Venue() {
     <>
       <Group title="Where the magic happens">
         <TextField path="details.ceremony.name" label="Venue name" />
-        <LinesField path="details.ceremony.address" label="Address" hint="One line each — the last line is shown as the city" rows={2} />
+        <LinesField path="details.ceremony.address" label="Address" hint="One line each. The last line is shown as the city" rows={2} />
         <TextField path="details.ceremony.mapsUrl" label="Google Maps link (optional)" hint="Paste the venue’s share link. Left empty, we search the address." placeholder="https://maps.app.goo.gl/…" />
         <TextField path="debut.venue.hall" label="Hall or room (optional)" />
         <ToggleField path="debut.venue.map" label="Offer a map on the page" hint="Loads only when a guest taps it." />

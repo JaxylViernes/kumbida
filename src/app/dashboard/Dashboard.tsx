@@ -85,7 +85,7 @@ function OrdersHome() {
       ) : orders.length === 0 ? (
         <div className="rounded-[12px] border border-olive/10 bg-white/80 px-6 py-14 text-center">
           <p className="font-script text-[48px] leading-none text-olive">Let’s begin</p>
-          <p className="mx-auto mt-3 max-w-[420px] font-serif text-[18px] italic text-ink/65">You haven’t ordered an invitation yet. Pick a design you love — you can try every one live.</p>
+          <p className="mx-auto mt-3 max-w-[420px] font-serif text-[18px] italic text-ink/65">You haven’t ordered an invitation yet. Pick a design you love. You can try every one live.</p>
           <LinkButton to="/templates" className="mt-6">
             Choose a design
           </LinkButton>
@@ -180,8 +180,8 @@ function Overview({ order, inv, reload }: { order: Order; inv: Invitation | null
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-5">
-        <div className="rounded-[12px] bg-olive px-6 py-5 text-[#faf7f0]">
-          <p className="font-caps text-[10px] uppercase tracking-[0.24em] text-[#e6d3a8]">What’s next</p>
+        <div className="rounded-[12px] bg-olive px-6 py-5 text-[#FBF4E8]">
+          <p className="font-caps text-[10px] uppercase tracking-[0.24em] text-[#FFCF4A]">What’s next</p>
           <p className="mt-1 font-serif text-[21px] leading-snug">{ORDER_STATUS[order.status].hint}</p>
         </div>
 
@@ -230,15 +230,15 @@ function InvitationCard({ order, inv }: { order: Order; inv: Invitation }) {
   return (
     <Card title="Your invitation" action={<InvitationBadge s={inv.status} />}>
       {live && (
-        <a href={liveUrl(inv.slug)} target="_blank" rel="noreferrer" className="mb-4 block truncate rounded-[8px] bg-[#f2eee6] px-4 py-2.5 font-serif text-[17px] text-olive hover:underline">
+        <a href={liveUrl(inv.slug)} target="_blank" rel="noreferrer" className="mb-4 block truncate rounded-[8px] bg-[#F6ECDD] px-4 py-2.5 font-serif text-[17px] text-olive hover:underline">
           {liveUrl(inv.slug).replace(/^https?:\/\//, '')}
         </a>
       )}
       <p className="font-serif text-[16.5px] text-ink/70">
-        {inv.status === 'draft' && (inv.published_at ? 'You’re making changes. Guests keep seeing the current version until we publish them.' : 'Fill in your names, venues, story and photos — with a live preview as you type.')}
+        {inv.status === 'draft' && (inv.published_at ? 'You’re making changes. Guests keep seeing the current version until we publish them.' : 'Fill in your names, venues, story and photos, with a live preview as you type.')}
         {inv.status === 'in_review' && 'Submitted! Our team is checking every detail.'}
         {inv.status === 'published' && 'Live and ready to share.'}
-        {inv.status === 'archived' && 'Currently offline — message us if you need it back.'}
+        {inv.status === 'archived' && 'Currently offline. Message us if you need it back.'}
       </p>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         <Action to={`/dashboard/invitations/${inv.id}/edit`} icon={<PenLine size={16} />} title={inv.status === 'draft' ? 'Edit details' : 'View details'} />

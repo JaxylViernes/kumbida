@@ -33,11 +33,16 @@ function Customers() {
   usePageTitle('Customers');
   const { isAdmin, profile: me } = useAuth();
   const { data, error, loading, reload } = useLoad(async () => {
-    const [people, orders] = await Promise.all([
+    const [people, orders, paid] = await Promise.all([
       must(supabase.from('profiles').select('id, email, full_name, phone, role, created_at').order('created_at', { ascending: false }).limit(2000)),
       must(supabase.from('orders').select('id, customer_id, total, status').limit(5000)),
+      must(supabase.from('payments').select('amount, order:orders(customer_id, status)').eq('status', 'verified').limit(10000)),
     ]);
-    return { people: people as ProfileRow[], orders: orders as { id: string; customer_id: string; total: number; status: string }[] };
+    return {
+      people: people as ProfileRow[],
+      orders: orders as { id: string; customer_id: string; total: number; status: string }[],
+      paid: paid as unknown as { amount: number; order: { customer_id: string; status: string } | null }[],
+    };
   });
   const [q, setQ] = useState('');
   const [role, setRole] = useState<'all' | Role>('all');
@@ -47,15 +52,23 @@ function Customers() {
     for (const o of data?.orders ?? []) {
       const s = m.get(o.customer_id) ?? { n: 0, spent: 0, last: o.id };
       s.n++;
-      if (!['pending_payment', 'payment_review', 'cancelled', 'refunded'].includes(o.status)) s.spent += Number(o.total);
       m.set(o.customer_id, s);
+    }
+    // spent = money actually received (verified payments), minus refunded orders
+    for (const p of data?.paid ?? []) {
+      if (!p.order || p.order.status === 'refunded') continue;
+      const s = m.get(p.order.customer_id);
+      if (s) s.spent += Number(p.amount);
     }
     return m;
   }, [data]);
-  const shown = (data?.people ?? []).filter((p) => (role === 'all' || p.role === role) && [p.email, p.full_name, p.phone].some((x) => x?.toLowerCase().includes(q.trim().toLowerCase())));
+  const needle = q.trim().toLowerCase();
+  const shown = (data?.people ?? []).filter(
+    (p) => (role === 'all' || p.role === role) && (!needle || [p.email, p.full_name, p.phone].some((x) => x?.toLowerCase().includes(needle))),
+  );
 
   const changeRole = (p: ProfileRow, r: Role) =>
-    confirm(`Make ${p.email} ${r === 'customer' ? 'a customer (no admin access)' : r}?`) &&
+    confirm(`Make ${p.full_name || p.email || 'this person'} ${r === 'customer' ? 'a customer (no admin access)' : r}?`) &&
     run(async () => {
       await must(supabase.from('profiles').update({ role: r }).eq('id', p.id));
       reload();
@@ -101,21 +114,25 @@ function Customers() {
                   return (
                     <tr key={p.id} className="border-b border-olive/8 last:border-0">
                       <td className="py-2.5 pr-3">
-                        {p.full_name || '—'}
+                        {p.full_name || 'No name yet'}
                         {p.phone && <span className="block text-[13.5px] text-ink/50">{p.phone}</span>}
                       </td>
                       <td className="py-2.5 pr-3">
-                        <button onClick={() => p.email && copyText(p.email, 'Email copied')} className="text-olive hover:underline">
-                          {p.email}
-                        </button>
+                        {p.email ? (
+                          <button onClick={() => copyText(p.email!, 'Email copied')} className="text-olive hover:underline">
+                            {p.email}
+                          </button>
+                        ) : (
+                          <span className="font-caps text-[9.5px] uppercase tracking-[0.14em] text-ink/45">Offline · no sign-in</span>
+                        )}
                       </td>
                       <td className="py-2.5 pr-3">
                         {s ? (
-                          <Link to={`/admin/orders?q=${encodeURIComponent(p.email ?? '')}`} className="hover:underline">
+                          <Link to={`/admin/orders?q=${encodeURIComponent(p.email ?? p.full_name ?? '')}`} className="hover:underline">
                             {s.n} · ₱{s.spent.toLocaleString('en-PH')}
                           </Link>
                         ) : (
-                          <span className="text-ink/40">—</span>
+                          <span className="text-ink/40">·</span>
                         )}
                       </td>
                       <td className="whitespace-nowrap py-2.5 pr-3 text-ink/60">{fmtDate(p.created_at)}</td>
@@ -293,7 +310,7 @@ function SettingsForm({ initial }: { initial: { payment: PaymentSettings; busine
         </Card>
         <Card title="PayPal">
           <div className="space-y-3">
-            <Field label="PayPal.me username" hint="From paypal.me/yourname — customers get a button with the amount filled in">
+            <Field label="PayPal.me username" hint="From paypal.me/yourname. Customers get a button with the amount filled in">
               <Input value={paypal.username} onChange={(e) => setPay({ ...pay, paypal: { ...paypal, username: e.target.value } })} placeholder="yourname" />
             </Field>
             <Field label="PayPal email (optional)">
@@ -305,7 +322,7 @@ function SettingsForm({ initial }: { initial: { payment: PaymentSettings; busine
           <label className="flex items-start gap-3 font-serif text-[16px] text-ink/80">
             <input type="checkbox" className="mt-1.5 accent-olive" checked={!!pay.online} onChange={(e) => setPay({ ...pay, online: e.target.checked })} />
             <span>
-              Show a <b>Pay online</b> button at checkout (GCash, Maya, QR Ph, card). Payments are confirmed automatically — no receipts to check.
+              Show a <b>Pay online</b> button at checkout (GCash, Maya, QR Ph, card). Payments are confirmed automatically, with no receipts to check.
               <span className="mt-1 block text-[14px] text-ink/55">Only turn this on after the PayMongo keys and webhook are set up in Supabase.</span>
             </span>
           </label>
@@ -358,7 +375,7 @@ function QrUpload({ value, onChange, label, title = 'QR code' }: { value: string
     setBusy(true);
     try {
       onChange(await uploadSiteAsset(f, `${label}-qr`));
-      toast('QR uploaded — remember to save');
+      toast('QR uploaded. Remember to save');
     } catch (e) {
       toast(errMsg(e), true);
     } finally {

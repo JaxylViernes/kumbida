@@ -110,7 +110,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Do I fill in the details myself?',
-    a: 'Yes — a guided editor walks you through names, date, venues, story, photos, entourage and dress code, with a live preview as you type. Our team then checks everything and polishes it before it goes live.',
+    a: 'Yes. A guided editor walks you through names, date, venues, story, photos, entourage and dress code, with a live preview as you type. Our team then checks everything and polishes it before it goes live.',
   },
   {
     q: 'Can I change things after it’s published?',
@@ -122,15 +122,15 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Do my guests need to download anything?',
-    a: 'No. It opens in any phone browser — including from Messenger, Viber and Instagram — with no app and no sign-up.',
+    a: 'No. It opens in any phone browser, including straight from Messenger, Viber and Instagram. No app and no sign-up.',
   },
   {
     q: 'Can I use my own music, photos and video?',
-    a: 'Yes. Upload your photos and song; the Luxe package includes a cinematic intro video, and we can edit your clips into one for you.',
+    a: 'Yes. Upload your photos and song. The Luxe package includes a cinematic intro video, and we can edit your clips into one for you.',
   },
   {
     q: 'Is it only for weddings?',
-    a: 'Our designs are made for weddings today. Debuts, christenings and anniversaries are coming — message us if you need one sooner.',
+    a: 'No. We make wedding and debut invitations today, with christenings and anniversaries on the way. Message us if you need one sooner.',
   },
 ];
 
@@ -138,6 +138,6 @@ export const FAQS: { q: string; a: string }[] = [
 export const STEPS: { title: string; body: string }[] = [
   { title: 'Choose a design', body: 'Browse the collection and open any live demo to see exactly what your guests will see.' },
   { title: 'Order & pay', body: 'Pick a package, then pay by GCash, Maya or bank transfer and upload your receipt.' },
-  { title: 'Add your details', body: 'Fill in a guided editor with a live preview — names, venues, story, photos and more.' },
+  { title: 'Add your details', body: 'Fill in a guided editor with a live preview: names, venues, story, photos and more.' },
   { title: 'Share & track', body: 'We polish and publish. Share your link, and watch RSVPs and wishes arrive in your dashboard.' },
 ];

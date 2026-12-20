@@ -1,0 +1,422 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   KUMBIDA · PLAYFUL PAPER
+   The storefront, dashboard and admin share one paper studio look:
+   warm paper, inky outlines with hard offset shadows, coloured card stock,
+   washi tape, stickers and torn edges. Scoped to .kp so invitations keep
+   their own styles. Tailwind's palette reads the --c-* variables, so every
+   text-olive / bg-gold in the app picks up the new colours from here.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.kp {
+  /* Tailwind palette, remapped */
+  --c-ivory: 251 244 232;
+  --c-champagne: 255 207 74;
+  --c-sage: 72 172 135;
+  --c-rose: 247 179 198;
+  --c-gold: 232 82 52;
+  --c-olive: 37 29 43;
+  --c-ink: 52 44 50;
+
+  /* paper studio colours */
+  --paper: #fbf4e8;
+  --card: #fffaf1;
+  --kraft: #ecd9bb;
+  --ink: #251d2b;
+  --tomato: #e85234;
+  --sun: #ffcf4a;
+  --mint: #8fd6bb;
+  --sky: #a6d1f5;
+  --blush: #f7b3c6;
+  --lilac: #c9b8f2;
+  --grain-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--grain-img), var(--paper);
+  color: var(--ink);
+}
+.kp ::selection {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+/* ── Type ─────────────────────────────────────────────────────────────────
+   Text set in .font-serif becomes clean DM Sans (sized down to match the old
+   serif's small x-height); headings stay a soft, characterful serif. */
+.kp .font-serif {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size-adjust: 0.43;
+}
+.kp :is(h1, h2, h3, h4, summary, .kp-display).font-serif,
+.kp :is(h1, h2, h3, h4) .font-serif,
+.kp .kp-display {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size-adjust: none;
+  font-optical-sizing: auto;
+  font-variation-settings: 'SOFT' 100;
+  letter-spacing: -0.015em;
+}
+.kp :is(h1, h2).font-serif {
+  font-weight: 600;
+  letter-spacing: -0.028em;
+}
+.kp .font-caps {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-weight: 600;
+}
+.kp .font-script {
+  font-family: 'Caveat', 'Segoe Script', cursive;
+  font-weight: 700;
+}
+.kp .kp-hand {
+  font-family: 'Caveat', 'Segoe Script', cursive;
+  font-weight: 700;
+}
+.kp em.kp-mark,
+.kp .kp-mark {
+  position: relative;
+  z-index: 0;
+  font-style: italic;
+  white-space: nowrap;
+}
+/* a hand-cut paper scrap behind a word */
+.kp .kp-mark::before {
+  content: '';
+  position: absolute;
+  inset: 0.18em -0.14em 0.02em -0.12em;
+  z-index: -1;
+  background: var(--mark, var(--sun));
+  clip-path: polygon(1% 12%, 22% 3%, 48% 9%, 74% 1%, 99% 8%, 97% 88%, 72% 97%, 50% 90%, 24% 99%, 2% 91%);
+  transform: rotate(-1.6deg);
+}
+/* a drawn squiggle underline */
+.kp .kp-squig {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 10'%3E%3Cpath d='M0 6 Q7.5 0 15 6 T30 6 T45 6 T60 6' fill='none' stroke='%23e85234' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 100% / 30px 8px repeat-x;
+  padding-bottom: 0.18em;
+}
+
+/* ── Buttons: chunky stickers that press down ─────────────────────────── */
+.kp-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font: 700 13px/1 'DM Sans', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+}
+.kp-btn.is-md {
+  min-height: 52px;
+  padding: 0 28px;
+  font-size: 15px;
+}
+.kp-btn.is-sm {
+  min-height: 42px;
+  padding: 0 20px;
+  font-size: 13.5px;
+}
+.kp-btn.is-solid {
+  color: var(--paper);
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--tomato);
+}
+.kp-btn.is-ghost {
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.kp-btn.is-sun {
+  color: var(--ink);
+  background: var(--sun);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.kp-btn:hover {
+  transform: translate(-2px, -2px);
+}
+.kp-btn.is-solid:hover {
+  box-shadow: 6px 6px 0 var(--tomato);
+}
+.kp-btn.is-ghost:hover,
+.kp-btn.is-sun:hover {
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.kp-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink) !important;
+}
+.kp-btn:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+
+/* ── Paper pieces ─────────────────────────────────────────────────────── */
+.kp-card {
+  position: relative;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+/* washi tape: add .kp-tape to anything with position */
+.kp-tape::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -13px;
+  z-index: 3;
+  width: 92px;
+  height: 26px;
+  margin-left: -46px;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.28) 0 6px, transparent 6px 12px),
+    var(--tape, rgb(255 207 74 / 0.82));
+  clip-path: polygon(3% 0, 97% 4%, 100% 30%, 96% 55%, 100% 82%, 97% 100%, 2% 96%, 0 70%, 4% 45%, 0 18%);
+  transform: rotate(var(--tape-r, -3deg));
+  pointer-events: none;
+}
+.kp-sticker {
+  display: inline-grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 3px 3px 0 var(--ink);
+  font: 800 11px/1.15 'DM Sans', system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.kp-spin {
+  animation: kp-spin 22s linear infinite;
+}
+@keyframes kp-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.kp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  font: 700 12px/1 'DM Sans', system-ui, sans-serif;
+}
+/* torn paper edges */
+.kp-torn-top {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14 V7 L6 4 L11 8 L18 3 L24 7 L31 2 L37 6 L44 3 L51 8 L57 4 L64 7 L70 2 L77 6 L84 3 L90 8 L97 4 L103 7 L110 2 L116 6 L120 4 V14 Z'/%3E%3C/svg%3E") 0 0 / 240px 14px repeat-x,
+    linear-gradient(#000, #000) 0 13px / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14 V7 L6 4 L11 8 L18 3 L24 7 L31 2 L37 6 L44 3 L51 8 L57 4 L64 7 L70 2 L77 6 L84 3 L90 8 L97 4 L103 7 L110 2 L116 6 L120 4 V14 Z'/%3E%3C/svg%3E") 0 0 / 240px 14px repeat-x,
+    linear-gradient(#000, #000) 0 13px / 100% 100% no-repeat;
+}
+.kp-torn-both {
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14 V7 L6 4 L11 8 L18 3 L24 7 L31 2 L37 6 L44 3 L51 8 L57 4 L64 7 L70 2 L77 6 L84 3 L90 8 L97 4 L103 7 L110 2 L116 6 L120 4 V14 Z'/%3E%3C/svg%3E") 0 0 / 240px 14px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 0 V7 L7 10 L13 6 L20 11 L26 7 L33 12 L39 8 L46 11 L53 6 L59 10 L66 7 L72 12 L79 8 L86 11 L92 6 L99 10 L105 7 L112 12 L120 9 V0 Z'/%3E%3C/svg%3E") 0 100% / 240px 14px repeat-x,
+    linear-gradient(#000, #000) 0 13px / 100% calc(100% - 26px) no-repeat;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14 V7 L6 4 L11 8 L18 3 L24 7 L31 2 L37 6 L44 3 L51 8 L57 4 L64 7 L70 2 L77 6 L84 3 L90 8 L97 4 L103 7 L110 2 L116 6 L120 4 V14 Z'/%3E%3C/svg%3E") 0 0 / 240px 14px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 0 V7 L7 10 L13 6 L20 11 L26 7 L33 12 L39 8 L46 11 L53 6 L59 10 L66 7 L72 12 L79 8 L86 11 L92 6 L99 10 L105 7 L112 12 L120 9 V0 Z'/%3E%3C/svg%3E") 0 100% / 240px 14px repeat-x,
+    linear-gradient(#000, #000) 0 13px / 100% calc(100% - 26px) no-repeat;
+}
+.kp-kraft {
+  background: var(--grain-img), var(--kraft);
+}
+.kp-dots {
+  background-image: radial-gradient(rgb(37 29 43 / 0.13) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+
+/* ── Header ───────────────────────────────────────────────────────────── */
+.kp-header {
+  background: rgb(251 244 232 / 0.86);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  border-bottom: 2px solid var(--ink);
+}
+.kp-nav a {
+  position: relative;
+  padding: 8px 2px;
+  font: 600 14.5px/1 'DM Sans', system-ui, sans-serif;
+  color: rgb(37 29 43 / 0.72);
+  transition: color 0.2s;
+}
+.kp-nav a:hover,
+.kp-nav a.active {
+  color: var(--ink);
+}
+.kp-nav a.active::after,
+.kp-nav a:hover::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: -1px;
+  height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 10'%3E%3Cpath d='M1 6 Q8 1 16 6 T31 6 T46 6 T59 5' fill='none' stroke='%23e85234' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* the wordmark */
+.kp-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.kp-logo-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--tomato);
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  transform: rotate(-6deg);
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.kp-logo:hover .kp-logo-mark {
+  transform: rotate(6deg) scale(1.06);
+}
+.kp-logo-mark::after {
+  /* an envelope flap, cut from paper */
+  content: '';
+  position: absolute;
+  inset: 7px 6px 9px;
+  border: 2px solid var(--paper);
+  border-radius: 3px;
+  background: linear-gradient(to bottom right, transparent 47%, var(--paper) 48% 56%, transparent 57%) 0 0 / 50% 100% no-repeat,
+    linear-gradient(to bottom left, transparent 47%, var(--paper) 48% 56%, transparent 57%) 100% 0 / 50% 100% no-repeat;
+}
+.kp-logo-word {
+  font: italic 700 27px/1 'Fraunces', Georgia, serif;
+  font-variation-settings: 'SOFT' 100;
+  letter-spacing: -0.035em;
+}
+.kp-logo-dot {
+  color: var(--tomato);
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────── */
+.kp-footer {
+  position: relative;
+  margin-top: -14px;
+  color: var(--paper);
+  background: var(--ink);
+}
+.kp-footer a {
+  color: rgb(251 244 232 / 0.78);
+  transition: color 0.2s;
+}
+.kp-footer a:hover {
+  color: var(--sun);
+}
+.kp-footer-word {
+  font: italic 700 clamp(72px, 19vw, 240px) / 0.8 'Fraunces', Georgia, serif;
+  font-variation-settings: 'SOFT' 100;
+  letter-spacing: -0.05em;
+  color: var(--paper);
+  white-space: nowrap;
+}
+
+/* ── Template card: a taped print ─────────────────────────────────────── */
+.kp-tcard {
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+}
+.kp-tcard-frame {
+  position: relative;
+  padding: 12% 12% 0;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 5px 5px 0 var(--ink);
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.35s;
+}
+.kp-tcard:hover .kp-tcard-frame {
+  transform: translate(-3px, -4px) rotate(-1.2deg);
+  box-shadow: 9px 10px 0 var(--ink);
+}
+.kp-tcard:nth-child(even):hover .kp-tcard-frame {
+  transform: translate(-3px, -4px) rotate(1.2deg);
+}
+.kp-tcard-frame img {
+  display: block;
+  width: 100%;
+  border: 1.5px solid rgb(37 29 43 / 0.5);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.kp-tcard:hover .kp-tcard-frame img {
+  transform: translateY(-8px);
+}
+.kp-tcard-try {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 2;
+  width: 62px;
+  height: 62px;
+  font-size: 10px;
+  background: var(--card);
+  opacity: 0;
+  transform: scale(0.6) rotate(-20deg);
+  transition: opacity 0.25s, transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.kp-tcard:hover .kp-tcard-try {
+  opacity: 1;
+  transform: rotate(10deg);
+}
+
+/* ── Phone ────────────────────────────────────────────────────────────── */
+.kp-phone {
+  border: 2.5px solid var(--ink);
+  background: var(--ink);
+  box-shadow: 8px 8px 0 var(--tomato);
+}
+
+/* ── Account area (dashboard & admin) ─────────────────────────────────── */
+.kp-account {
+  background: var(--grain-img), #f7eedf;
+}
+.kp-account-head {
+  background: rgb(251 244 232 / 0.92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid var(--ink);
+}
+
+/* ── Scroll reveals ───────────────────────────────────────────────────── */
+.kp [data-kb] {
+  opacity: 0;
+  transform: translateY(28px) rotate(var(--r0, 0deg));
+  transition: opacity 0.6s, transform 0.8s cubic-bezier(0.25, 1.3, 0.45, 1);
+}
+.kp [data-kb].is-in {
+  opacity: 1;
+  transform: rotate(var(--r1, 0deg));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kp *,
+  .kp *::before,
+  .kp *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .kp [data-kb] {
+    opacity: 1;
+    transform: none;
+  }
+}

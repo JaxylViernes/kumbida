@@ -92,7 +92,7 @@ export function PairsField({ path, label }: { path: string; label: ReactNode }) 
   const [v, set, ro] = useField<[string, string][]>(path);
   const [text, setText] = useState(() => (v ?? []).map((p) => p.filter(Boolean).join(' / ')).join('\n'));
   return (
-    <Field label={label} hint="One couple per line, separated by a slash — e.g. Mr. Antonio Ramos / Mrs. Lourdes Ramos">
+    <Field label={label} hint="One couple per line, separated by a slash, e.g. Mr. Antonio Ramos / Mrs. Lourdes Ramos">
       <Textarea
         rows={6}
         value={text}
@@ -161,7 +161,7 @@ export function MediaField({ path, label, kind = 'image', hint }: { path: string
   return (
     <Field label={label} hint={hint}>
       <div className="flex items-center gap-3">
-        <div className="relative flex h-[84px] w-[84px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-olive/15 bg-[#f2eee6]">
+        <div className="relative flex h-[84px] w-[84px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-olive/15 bg-[#F6ECDD]">
           {v && kind === 'image' && <img src={src} alt="" className="h-full w-full object-cover" />}
           {v && kind === 'video' && <video src={src} muted playsInline preload="metadata" className="h-full w-full object-cover" />}
           {v && kind === 'audio' && <Music size={26} className="text-olive/60" />}

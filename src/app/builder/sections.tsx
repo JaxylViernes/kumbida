@@ -109,10 +109,10 @@ function Basics() {
     <>
       <Group title="The couple" hint="First names appear large on the invitation; full names in the formal wording.">
         <Row>
-          <Field label="Partner one — first name">
+          <Field label="Partner one · first name">
             <Input value={(getIn(value, 'couple.one.first') as string) ?? ''} onChange={(e) => set('couple.one.first', e.target.value)} onBlur={() => commitName('one')} maxLength={30} />
           </Field>
-          <Field label="Partner two — first name">
+          <Field label="Partner two · first name">
             <Input value={(getIn(value, 'couple.two.first') as string) ?? ''} onChange={(e) => set('couple.two.first', e.target.value)} onBlur={() => commitName('two')} maxLength={30} />
           </Field>
         </Row>
@@ -145,7 +145,7 @@ function VenueFields({ base, title }: { base: string; title: string }) {
     <Group title={title}>
       <TextField path={`${base}.name`} label="Venue name" />
       <TextField path={`${base}.time`} label="Time" placeholder="3:00 in the afternoon" />
-      <LinesField path={`${base}.address`} label="Address" hint="One line each — the last line is shown as the city" rows={2} />
+      <LinesField path={`${base}.address`} label="Address" hint="One line each. The last line is shown as the city" rows={2} />
       <TextField path={`${base}.mapsUrl`} label="Google Maps link (optional)" hint="Paste the venue’s share link. Left empty, we search the address." placeholder="https://maps.app.goo.gl/…" />
     </Group>
   );
@@ -178,7 +178,7 @@ export const SECTIONS: SectionDef[] = [
             <TextField path="story.subheading" label="Subtitle" />
           </Row>
         </Group>
-        <Group title="Chapters" hint="How you met, the first date, the proposal… Photos are optional — without one, a drawing is shown.">
+        <Group title="Chapters" hint="How you met, the first date, the proposal… Photos are optional. Without one, a drawing is shown.">
           <ListField
             path="story.moments"
             label="Your story"
@@ -209,7 +209,7 @@ export const SECTIONS: SectionDef[] = [
             )}
           </ListField>
         </Group>
-        <Group title="Little moments" hint="A film strip of photos — one can be a short video (under 20 MB).">
+        <Group title="Little moments" hint="A film strip of photos. One can be a short video (under 20 MB).">
           <TextField path="story.filmHeading" label="Heading" />
           <ListField
             path="story.film"
@@ -232,7 +232,7 @@ export const SECTIONS: SectionDef[] = [
             )}
           </ListField>
         </Group>
-        <Group title="A letter" hint="A short letter guests unfold — e.g. the note from the proposal.">
+        <Group title="A letter" hint="A short letter guests unfold, e.g. the note from the proposal.">
           <Row>
             <TextField path="story.letter.to" label="Opening" placeholder="My Amelia," />
             <TextField path="story.letter.label" label="Label on the envelope" />

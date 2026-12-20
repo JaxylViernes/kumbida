@@ -56,7 +56,7 @@ export function Timeline({ orderId }: { orderId: string }) {
     <ol className="relative ml-2 border-l border-gold/40">
       {rows.map((h, i) => (
         <li key={h.id} className="mb-4 ml-5 last:mb-0">
-          <span className={`absolute -left-[6px] mt-1.5 h-3 w-3 rounded-full border-2 border-[#faf7f0] ${i === rows.length - 1 ? 'bg-gold' : 'bg-olive/30'}`} />
+          <span className={`absolute -left-[6px] mt-1.5 h-3 w-3 rounded-full border-2 border-[#FBF4E8] ${i === rows.length - 1 ? 'bg-gold' : 'bg-olive/30'}`} />
           <p className="font-serif text-[16.5px] text-olive">{ORDER_STATUS[h.to_status]?.label ?? h.to_status}</p>
           <p className="font-caps text-[9.5px] uppercase tracking-[0.16em] text-ink/45">{fmtDate(h.created_at, true)}</p>
           {h.note && <p className="mt-1 font-serif text-[15px] italic text-ink/65">“{h.note}”</p>}
@@ -89,7 +89,7 @@ function PayOnline({ order }: { order: Order }) {
     <div className="mb-5 flex flex-col items-start gap-3 rounded-[8px] border border-olive/15 bg-[#f3f1e6] p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p className="font-caps text-[11px] uppercase tracking-[0.2em] text-olive">Pay online · confirmed instantly</p>
-        <p className="mt-1 font-serif text-[15.5px] text-ink/70">GCash, Maya, QR Ph or card — secured by PayMongo.</p>
+        <p className="mt-1 font-serif text-[15.5px] text-ink/70">GCash, Maya, QR Ph or card, secured by PayMongo.</p>
       </div>
       <Button busy={busy} onClick={go}>
         Pay online
@@ -137,7 +137,7 @@ const filled = (v?: string) => !!v?.trim() && !/REPLACE ME|X{3}/.test(v);
 
 function PayOption({ title, lines, qr, action }: { title: string; lines: [string, string][]; qr?: string; action?: ReactNode }) {
   return (
-    <div className="rounded-[8px] border border-olive/12 bg-[#faf7f0] p-4">
+    <div className="rounded-[8px] border border-olive/12 bg-[#FBF4E8] p-4">
       <p className="font-caps text-[11px] uppercase tracking-[0.2em] text-olive">{title}</p>
       {qr && <img src={qr} alt={`${title} QR code`} className="mt-3 aspect-square w-full max-w-[180px] rounded-[6px] border border-olive/10 bg-white object-contain p-1" />}
       <dl className="mt-3 space-y-1.5">
@@ -234,6 +234,69 @@ export function PaymentRow({ p, staff, onChange }: { p: Payment; staff: boolean;
   );
 }
 
+/** Staff: log money that reached the team outside the site (saved as verified). */
+function RecordPayment({ order, due, onDone }: { order: Order; due: number; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [method, setMethod] = useState<'gcash' | 'maya' | 'bank_transfer' | 'other'>('gcash');
+  const [amount, setAmount] = useState('');
+  const [ref, setRef] = useState('');
+  const [day, setDay] = useState(() => new Date().toISOString().slice(0, 10));
+  const { busy, run } = useAction();
+  const n = Number(amount);
+  const ok = Number.isFinite(n) && n > 0 && !!day;
+  return (
+    <>
+      <Button size="sm" variant="ghost" onClick={() => (setAmount(due ? String(due) : ''), setOpen(true))}>
+        <Check size={13} /> Record payment
+      </Button>
+      {open && (
+        <Modal title="Record a payment" onClose={() => setOpen(false)}>
+          <p className="mb-4 font-serif text-[16px] text-ink/70">For money the customer sent straight to the team. It is saved as verified, and the order is marked paid once the total is covered.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Method">
+              <Select value={method} onChange={(e) => setMethod(e.target.value as typeof method)}>
+                {(['gcash', 'maya', 'bank_transfer', 'other'] as const).map((m) => (
+                  <option key={m} value={m}>
+                    {m === 'other' ? 'Cash / other' : METHODS[m]}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Amount (₱)">
+              <Input type="number" inputMode="decimal" min={1} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
+            </Field>
+            <Field label="Reference no. (optional)">
+              <Input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="e.g. 1029 384 756" />
+            </Field>
+            <Field label="Date received">
+              <Input type="date" value={day} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDay(e.target.value)} />
+            </Field>
+          </div>
+          <div className="mt-5 flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              busy={busy}
+              disabled={!ok}
+              onClick={() =>
+                run(async () => {
+                  await rpc('record_payment', { p_order_id: order.id, p_method: method, p_amount: n, p_reference: ref.trim() || null, p_paid_at: new Date(`${day}T12:00:00+08:00`).toISOString() });
+                  setOpen(false);
+                  setRef('');
+                  onDone();
+                }, 'Payment recorded')
+              }
+            >
+              Save payment
+            </Button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
+
 export function PaymentsPanel({ order, staff = false, onChange }: { order: Order; staff?: boolean; onChange: () => void }) {
   const { data: payments, reload } = useLoad(
     () => must(supabase.from('payments').select('*').eq('order_id', order.id).order('created_at', { ascending: false })),
@@ -248,10 +311,21 @@ export function PaymentsPanel({ order, staff = false, onChange }: { order: Order
     onChange();
   };
   const confirming = useReturnedFromCheckout(order, refresh);
+  const verified = list.filter((p) => p.status === 'verified').reduce((s, p) => s + Number(p.amount), 0);
+  const due = Math.max(0, Number(order.total) - verified);
 
   return (
     <Card title="Payment" action={<span className="font-serif text-[20px] text-olive">{peso(order.total)}</span>}>
-      {confirming && <p className="mb-4 font-serif text-[16.5px] italic text-ink/70">Thank you! We’re confirming your payment with PayMongo — this page updates by itself in a few seconds.</p>}
+      {staff && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[8px] bg-[#F6ECDD] px-4 py-3">
+          <p className="font-serif text-[16px] text-ink/75">
+            Received <b className="font-medium text-ink">{peso(verified)}</b>
+            {due > 0 ? <> · still due <b className="font-medium text-[#86322a]">{peso(due)}</b></> : <> · fully paid</>}
+          </p>
+          {!['cancelled', 'refunded'].includes(order.status) && <RecordPayment order={order} due={due} onDone={refresh} />}
+        </div>
+      )}
+      {confirming && <p className="mb-4 font-serif text-[16.5px] italic text-ink/70">Thank you! We’re confirming your payment with PayMongo. This page updates by itself in a few seconds.</p>}
       {canPay && settings && !pending && !confirming && (
         <>
           {settings.online && <PayOnline order={order} />}
@@ -261,7 +335,7 @@ export function PaymentsPanel({ order, staff = false, onChange }: { order: Order
           <ProofForm order={order} onDone={refresh} />
         </>
       )}
-      {canPay && pending && <p className="mb-4 font-serif text-[16.5px] italic text-ink/70">Thank you! We’re checking your receipt — usually within the day. You’ll see the status change here.</p>}
+      {canPay && pending && <p className="mb-4 font-serif text-[16.5px] italic text-ink/70">Thank you! We’re checking your receipt, usually within the day. You’ll see the status change here.</p>}
       {list.length > 0 ? (
         <ul className="mt-4 space-y-2">
           {list.map((p) => (
@@ -304,7 +378,7 @@ function ManualOptions({ settings: s, order }: { settings: PaymentSettings; orde
       />,
     );
   }
-  if (!opts.length) return <p className="font-serif text-[16px] italic text-ink/60">Payment details are being set up — please message us and we’ll send them right away.</p>;
+  if (!opts.length) return <p className="font-serif text-[16px] italic text-ink/60">Payment details are being set up. Please message us and we’ll send them right away.</p>;
   return <div className="grid gap-3 sm:grid-cols-2">{opts}</div>;
 }
 
@@ -323,11 +397,11 @@ function ProofForm({ order, onDone }: { order: Order; onDone: () => void }) {
       const path = await uploadProof(order.id, file);
       await rpc('submit_payment', { p_order_id: order.id, p_method: method, p_amount: amt, p_reference: ref, p_proof_path: path });
       onDone();
-    }, 'Receipt sent — thank you!');
+    }, 'Receipt sent. Thank you!');
   };
   return (
     <form onSubmit={submit} className="mt-5 grid gap-4 rounded-[8px] border border-gold/30 bg-[#fbf6ea] p-4 sm:grid-cols-2">
-      <p className="font-caps text-[11px] uppercase tracking-[0.2em] text-olive sm:col-span-2">I’ve paid — upload my receipt</p>
+      <p className="font-caps text-[11px] uppercase tracking-[0.2em] text-olive sm:col-span-2">I’ve paid. Upload my receipt</p>
       <Field label="Paid with">
         <Select value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
           {Object.entries(METHODS).filter(([k]) => k !== 'online').map(([k, v]) => (
@@ -400,12 +474,12 @@ export function Thread({ orderId, staffView = false }: { orderId: string; staffV
   return (
     <Card title="Messages">
       <div className="max-h-[420px] space-y-3 overflow-y-auto pr-1">
-        {msgs.length === 0 && <Empty>{staffView ? 'No messages yet.' : 'Questions? Send us a message — we usually reply within the day.'}</Empty>}
+        {msgs.length === 0 && <Empty>{staffView ? 'No messages yet.' : 'Questions? Send us a message. We usually reply within the day.'}</Empty>}
         {msgs.map((m) => (
           <div key={m.id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[85%] rounded-[12px] px-4 py-2.5 ${m.mine ? 'rounded-br-[3px] bg-olive text-[#faf7f0]' : m.staff ? 'rounded-bl-[3px] bg-[#efe6d2] text-ink' : 'rounded-bl-[3px] bg-white text-ink ring-1 ring-olive/10'}`}>
+            <div className={`max-w-[85%] rounded-[12px] px-4 py-2.5 ${m.mine ? 'rounded-br-[3px] bg-olive text-[#FBF4E8]' : m.staff ? 'rounded-bl-[3px] bg-[#efe6d2] text-ink' : 'rounded-bl-[3px] bg-white text-ink ring-1 ring-olive/10'}`}>
               <p className="whitespace-pre-wrap font-serif text-[16px] leading-snug">{m.body}</p>
-              <p className={`mt-1 font-caps text-[9px] uppercase tracking-[0.14em] ${m.mine ? 'text-[#faf7f0]/60' : 'text-ink/45'}`}>
+              <p className={`mt-1 font-caps text-[9px] uppercase tracking-[0.14em] ${m.mine ? 'text-[#FBF4E8]/60' : 'text-ink/45'}`}>
                 {m.mine ? 'You' : m.sender} · {fmtDate(m.created_at, true)}
               </p>
             </div>
@@ -618,7 +692,7 @@ export function RsvpPanel({ invitation }: { invitation: Invitation }) {
         <Stat label="Attending" value={heads} sub={`${yes.length} repl${yes.length === 1 ? 'y' : 'ies'}`} />
         <Stat label="Declined" value={rows.length - yes.length} />
         <Stat label="Replies" value={rows.length} />
-        <Stat label="Not yet replied" value={guestList.length ? waiting.length : '—'} sub={guestList.length ? `of ${guestList.length} on your list` : 'add a guest list'} />
+        <Stat label="Not yet replied" value={guestList.length ? waiting.length : '·'} sub={guestList.length ? `of ${guestList.length} on your list` : 'add a guest list'} />
       </div>
       <Card
         title="Replies"
@@ -659,7 +733,7 @@ export function RsvpPanel({ invitation }: { invitation: Invitation }) {
                   <tr key={r.id} className="border-b border-olive/8 align-top last:border-0">
                     <td className="py-2.5 pr-3 text-ink">{r.name}</td>
                     <td className="py-2.5 pr-3">{r.attending ? <Badge tone="green">Attending</Badge> : <Badge tone="gray">Declined</Badge>}</td>
-                    <td className="py-2.5 pr-3">{r.attending ? r.guests : '—'}</td>
+                    <td className="py-2.5 pr-3">{r.attending ? r.guests : '·'}</td>
                     <td className="max-w-[280px] py-2.5 pr-3 italic text-ink/70">{r.message || ''}</td>
                     <td className="whitespace-nowrap py-2.5 pr-3 text-[14px] text-ink/55">{fmtDate(r.created_at)}</td>
                     <td className="py-2.5 text-right">
@@ -725,7 +799,7 @@ export function GuestbookPanel({ invitation }: { invitation: Invitation }) {
           {rows.map((g) => (
             <li key={g.id} className="relative rounded-[8px] bg-[#fdfaf3] p-4 shadow-[0_6px_18px_-12px_rgba(60,50,30,.4)] ring-1 ring-olive/10">
               <p className="whitespace-pre-wrap font-serif text-[17px] italic leading-snug text-ink/85">“{g.message}”</p>
-              <p className="mt-2 font-hand text-[20px] text-olive">— {g.name}</p>
+              <p className="mt-2 font-hand text-[20px] text-olive">{g.name}</p>
               <div className="mt-1 flex items-center justify-between">
                 <span className="font-caps text-[9px] uppercase tracking-[0.16em] text-ink/40">
                   {fmtDate(g.created_at)}
@@ -751,12 +825,12 @@ export function SharePanel({ invitation, coupleNames }: { invitation: Invitation
   const live = invitation.published_at !== null && invitation.status !== 'archived';
   const message = `You’re invited! ${coupleNames} would love for you to celebrate with them. Open your invitation: ${url}`;
   useEffect(() => {
-    QRCode.toDataURL(url, { width: 900, margin: 2, color: { dark: '#2f3328', light: '#ffffff' } }).then(setQr);
+    QRCode.toDataURL(url, { width: 900, margin: 2, color: { dark: '#000000', light: '#ffffff' } }).then(setQr);
   }, [url]);
   const share = async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: `${coupleNames} — invitation`, text: message, url });
+        await navigator.share({ title: `${coupleNames} · invitation`, text: message, url });
       } catch {
         /* closed */
       }
@@ -796,7 +870,7 @@ export function SharePanel({ invitation, coupleNames }: { invitation: Invitation
         <a
           href={qr}
           download={`kumbida-${invitation.slug}-qr.png`}
-          className="mt-3 inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full bg-olive font-caps text-[10.5px] uppercase tracking-[0.18em] text-[#faf7f0] hover:bg-[#2f3328]"
+          className="mt-3 inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full bg-olive font-caps text-[10.5px] uppercase tracking-[0.18em] text-[#FBF4E8] hover:bg-[#000000]"
         >
           <Download size={14} /> Download PNG
         </a>

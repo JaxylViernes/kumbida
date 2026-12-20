@@ -107,9 +107,9 @@ function Editor({ inv, staff, reload }: { inv: Loaded; staff: boolean; reload: (
 
   return (
     <BuilderCtx.Provider value={{ value: value as unknown as Obj, set, invitationId: inv.id, readOnly }}>
-      <div className="min-h-screen bg-[#f6f2ea] text-ink">
+      <div className="min-h-screen bg-[#F7EEDF] text-ink">
         {/* top bar */}
-        <header className="sticky top-0 z-30 border-b border-olive/10 bg-[#faf7f0]/95 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-olive/10 bg-[#FBF4E8]/95 backdrop-blur">
           <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
               <Link to={back} aria-label="Back to order" className="rounded-full p-2 text-olive/70 hover:bg-olive/10">
@@ -143,7 +143,7 @@ function Editor({ inv, staff, reload }: { inv: Loaded; staff: boolean; reload: (
                 <button
                   key={s.id}
                   onClick={() => go(s.id)}
-                  className={`rounded-full px-3.5 py-1.5 font-caps text-[10px] uppercase tracking-[0.14em] ${s.id === section ? 'bg-olive text-[#faf7f0]' : 'bg-white text-olive/70 ring-1 ring-olive/15'}`}
+                  className={`rounded-full px-3.5 py-1.5 font-caps text-[10px] uppercase tracking-[0.14em] ${s.id === section ? 'bg-olive text-[#FBF4E8]' : 'bg-white text-olive/70 ring-1 ring-olive/15'}`}
                 >
                   {s.title}
                 </button>
@@ -165,7 +165,7 @@ function Editor({ inv, staff, reload }: { inv: Loaded; staff: boolean; reload: (
                   <span className="block pl-5 font-serif text-[13.5px] italic text-ink/50">{s.blurb}</span>
                 </button>
               ))}
-              <button onClick={() => go('review')} className={`mt-2 block w-full rounded-[8px] px-3 py-2.5 text-left ${section === 'review' ? 'bg-olive text-[#faf7f0]' : 'bg-[#efe6d2] text-olive hover:bg-[#e8dcc4]'}`}>
+              <button onClick={() => go('review')} className={`mt-2 block w-full rounded-[8px] px-3 py-2.5 text-left ${section === 'review' ? 'bg-olive text-[#FBF4E8]' : 'bg-[#efe6d2] text-olive hover:bg-[#e8dcc4]'}`}>
                 <span className="font-caps text-[11px] uppercase tracking-[0.18em]">Review{staff ? '' : ' & submit'}</span>
               </button>
             </nav>
@@ -238,7 +238,7 @@ function Preview({ template, k, onRefresh, inv, dark }: { template: string; k: n
   return (
     <div className="flex flex-col items-center">
       <div className="relative overflow-hidden rounded-[38px] border-[9px] border-[#1d1f1a] bg-black shadow-[0_30px_60px_-30px_rgba(0,0,0,.7)]" style={{ width: 'min(372px, 88vw)', height: 'min(760px, 78vh)' }}>
-        <iframe key={k} title="Live preview" src={siteUrl(`/preview/${template}`)} className="h-full w-full border-0 bg-[#faf7f0]" />
+        <iframe key={k} title="Live preview" src={siteUrl(`/preview/${template}`)} className="h-full w-full border-0 bg-[#FBF4E8]" />
       </div>
       <div className={`mt-3 flex items-center gap-4 font-caps text-[10px] uppercase tracking-[0.16em] ${dark ? 'text-white/75' : 'text-olive/70'}`}>
         <button onClick={onRefresh} className="inline-flex items-center gap-1.5 hover:underline">
@@ -269,7 +269,7 @@ function Lockbar({ inv, staff, reload }: { inv: Loaded; staff: boolean; reload: 
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[8px] bg-[#efe6d2] px-4 py-3">
       <p className="flex items-center gap-2 font-serif text-[16.5px] text-[#5b4521]">
         <Lock size={15} />
-        {inv.status === 'in_review' && 'Submitted — our team is reviewing your invitation. We’ll message you if anything needs changing.'}
+        {inv.status === 'in_review' && 'Submitted! Our team is reviewing your invitation. We’ll message you if anything needs changing.'}
         {inv.status === 'published' && <>Your invitation is live. {left !== null && <>You have {left >= 90 ? 'unlimited' : left} revision{left === 1 ? '' : 's'} left.</>}</>}
         {inv.status === 'archived' && 'This invitation is offline. Message us if you need it back.'}
       </p>
@@ -328,7 +328,7 @@ function Review({
     if (s === inv.slug) return setSlugErr('');
     if (!/^[a-z0-9-]{3,60}$/.test(s)) return setSlugErr('Use 3–60 letters, numbers or dashes.');
     const { error } = await supabase.from('invitations').update({ slug: s }).eq('id', inv.id);
-    if (error) setSlugErr(/duplicate|unique/i.test(error.message) ? 'That link is taken — try another.' : error.message);
+    if (error) setSlugErr(/duplicate|unique/i.test(error.message) ? 'That link is taken. Try another.' : error.message);
     else {
       setSlugErr('');
       toast('Link updated');
@@ -341,7 +341,7 @@ function Review({
       if (!(await save())) throw new Error('Couldn’t save your latest changes.');
       await rpc('submit_invitation', { p_invitation_id: inv.id });
       reload();
-    }, 'Submitted for review — thank you!');
+    }, 'Submitted for review. Thank you!');
 
   return (
     <div className="space-y-5">
@@ -378,7 +378,7 @@ function Review({
 
       <div className="rounded-[12px] border border-olive/10 bg-white/85 p-5 sm:p-7">
         <h2 className="font-serif text-[24px] text-olive">Your link</h2>
-        <Field label="Invitation address" hint={canEditSlug ? 'Choose something short — it can’t change once shared.' : 'The link is fixed now that guests have it.'} className="mt-3">
+        <Field label="Invitation address" hint={canEditSlug ? 'Choose something short. It can’t change once shared.' : 'The link is fixed now that guests have it.'} className="mt-3">
           <div className="flex items-center overflow-hidden rounded-[6px] border border-olive/20 bg-white focus-within:border-gold">
             <span className="hidden shrink-0 pl-3 font-serif text-[16px] text-ink/45 sm:inline">{siteUrl('/i/').replace(/^https?:\/\//, '')}</span>
             <Input value={slug} onChange={(e) => setSlug(e.target.value)} onBlur={saveSlug} disabled={!canEditSlug} className="!border-0 !ring-0" placeholder="amelia-and-julian" />
@@ -391,13 +391,13 @@ function Review({
         <div className="rounded-[12px] border border-gold/40 bg-[#fbf6ea] p-5 sm:p-7">
           <h2 className="font-serif text-[24px] text-olive">Submit for review</h2>
           {readOnly ? (
-            <p className="mt-2 font-serif text-[16.5px] text-ink/70">{inv.status === 'in_review' ? 'Submitted — we’re on it.' : 'Nothing to submit right now.'}</p>
+            <p className="mt-2 font-serif text-[16.5px] text-ink/70">{inv.status === 'in_review' ? 'Submitted. We’re on it.' : 'Nothing to submit right now.'}</p>
           ) : (
             <>
               <p className="mt-2 font-serif text-[16.5px] text-ink/70">
                 Our team checks every detail, polishes the wording and publishes your invitation. {inv.published_at ? 'Guests keep seeing the current version until then.' : ''}
               </p>
-              {!paid && <p className="mt-3 font-serif text-[16px] italic text-[#7a531a]">You can keep editing — submitting opens once your payment is verified.</p>}
+              {!paid && <p className="mt-3 font-serif text-[16px] italic text-[#7a531a]">You can keep editing. Submitting opens once your payment is verified.</p>}
               {missing.length > 0 && <p className="mt-3 font-serif text-[16px] italic text-[#86322a]">Please add: {missing.map((m) => m.label.toLowerCase()).join(', ')}.</p>}
               <Button className="mt-4" busy={busy} disabled={!paid || missing.length > 0} onClick={submit}>
                 Submit for review
