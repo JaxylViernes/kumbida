@@ -20,7 +20,7 @@ const shell = readFileSync('dist/index.html', 'utf8');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function render({ title, description, image, width, height }, url) {
+function render({ title, description, image, width, height, noindex }, url) {
   const img = SITE + image.replace(/^\//, '');
   const tags = [
     `<meta property="og:type" content="website" />`,
@@ -35,6 +35,7 @@ function render({ title, description, image, width, height }, url) {
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
     `<meta name="twitter:image" content="${esc(img)}" />`,
+    noindex ? `<meta name="robots" content="noindex, nofollow" />` : '',
   ].filter(Boolean);
   return shell
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)

@@ -22,6 +22,15 @@
       "width": 1200,
       "height": 630
     },
+    {
+      "path": "i/generose-replies",
+      "title": "Her Guest Book · Generose’s Enchanted Eighteenth",
+      "description": "Private · for the family. Who is coming, and the wishes and notes guests send.",
+      "image": "share/generose-guestbook.jpg",
+      "width": 1200,
+      "height": 630,
+      "noindex": true
+    },
     { "path": "demo/enchanted-garden", "title": "Enchanted Garden · a Kumbida invitation", "description": "Open the envelope and step into the garden.", "image": "previews/enchanted-garden-envelope.jpg" },
     { "path": "demo/capiz", "title": "Capiz · a Kumbida invitation", "description": "Open the envelope and step inside.", "image": "previews/capiz-envelope.jpg" },
     { "path": "demo/starlight", "title": "Starlight · a Kumbida invitation", "description": "Open the envelope and step inside.", "image": "previews/starlight-envelope.jpg" },
