@@ -14,6 +14,7 @@ const LAYOUTS: Record<LayoutKey, () => Promise<{ default: React.ComponentType }>
   lumiere: () => import('../templates/lumiere/LumiereApp'),
   debut: () => import('../templates/enchanted-eighteenth/EighteenthApp'),
   metamorphosis: () => import('../templates/metamorphosis/MetamorphosisApp'),
+  papel: () => import('../templates/papel/PapelApp'),
 };
 
 /** Device hints used by the CSS to keep phones smooth, plus the ?fps=1 debug meter. */

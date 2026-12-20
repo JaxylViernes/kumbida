@@ -13,8 +13,9 @@ import { patisserieSample } from './patisserie/sample';
 import { lumiereSample } from './lumiere/sample';
 import { enchantedEighteenthSample } from './enchanted-eighteenth/sample';
 import { metamorphosisSample } from './metamorphosis/sample';
+import { papelSample } from './papel/sample';
 
-export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis';
+export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis' | 'papel';
 
 /** Layouts that use the debut content model (and the debut builder). */
 export const isDebutLayout = (l?: LayoutKey) => l === 'debut' || l === 'metamorphosis';
@@ -117,6 +118,19 @@ export const TEMPLATES: TemplateDef[] = [
     features: ['Gatefold doors with gold-foil monograms', 'Break the wax seal to open', 'Layered paper-cut scene with depth', 'String lights & fireflies', 'Couple silhouette in a glowing doorway', 'Countdown in arches', 'Story in lighting windows', 'Ceremony & reception cards', 'RSVP sealed with wax', 'Wishes released as lanterns'],
     preview: '/previews/lumiere.jpg',
     sample: lumiereSample,
+  },
+  {
+    slug: 'papel',
+    name: 'Papel',
+    layout: 'papel',
+    tagline: 'A hand-cut pop-up card, like a stop-motion papercraft film',
+    description:
+      'Made entirely of cut paper. A layered shadow-box card lies on a crafter’s cutting mat, held shut with washi tape. Guests pull the tape, the cover flips up and the scene inside stands up sheet by sheet — sky, sun, rolling hills with lollipop trees, your names on a paper ribbon and a fringe of tulips — then drifts apart in depth as they scroll. Every heading is snipped out letter by letter and drops into place frame by frame, your story pops up in little paper vignettes, snapshots are taped down like a scrapbook, the dress code fans out like paint chips, replies are sealed with a sticker and wishes fly off as paper planes.',
+    tags: ['Playful', 'Romantic', 'Garden'],
+    swatches: ['#FFF7EA', '#EE6A4F', '#F6C453', '#2E5A4B'],
+    features: ['Pull-the-washi-tape opening', 'A pop-up scene that stands up layer by layer', 'Layered shadow-box cover with your initials', 'Stop-motion cut-paper lettering', 'Scene depth that drifts as you scroll', 'Torn-edge paper sheets on a cutting mat', 'Story told in pop-up vignettes', 'Taped scrapbook snapshots', 'Paper-tile countdown', 'Venues tucked in paper pockets', 'Paint-chip dress-code fan', 'Sticker-sealed RSVP with paper confetti', 'Wishes sent as paper planes', 'No photos needed'],
+    preview: '/previews/papel.jpg',
+    sample: papelSample,
   },
   {
     slug: 'enchanted-eighteenth',
