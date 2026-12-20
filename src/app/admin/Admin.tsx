@@ -213,7 +213,7 @@ function OrdersList() {
             <button
               key={f}
               onClick={() => setStatus(f)}
-              className={`rounded-full px-3 py-1.5 font-caps text-[9.5px] uppercase tracking-[0.14em] ${status === f ? 'bg-olive text-[#FBF4E8]' : 'bg-white text-olive/70 ring-1 ring-olive/15 hover:text-olive'}`}
+              className={`rounded-full px-3 py-1.5 font-caps text-[9.5px] uppercase tracking-[0.14em] ${status === f ? 'bg-olive text-[#faf7f0]' : 'bg-white text-olive/70 ring-1 ring-olive/15 hover:text-olive'}`}
             >
               {f === 'all' ? 'All' : f === 'active' ? 'Active' : ORDER_STATUS[f].label}
               {f !== 'all' && f !== 'active' && counts[f] ? ` · ${counts[f]}` : ''}
@@ -297,7 +297,7 @@ function PaymentsQueue() {
       <PageTitle eyebrow="Admin" title="Payments" />
       <div className="mb-4 flex gap-1.5">
         {(['pending', 'verified', 'rejected'] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`rounded-full px-3.5 py-1.5 font-caps text-[10px] uppercase tracking-[0.14em] ${tab === t ? 'bg-olive text-[#FBF4E8]' : 'bg-white text-olive/70 ring-1 ring-olive/15'}`}>
+          <button key={t} onClick={() => setTab(t)} className={`rounded-full px-3.5 py-1.5 font-caps text-[10px] uppercase tracking-[0.14em] ${tab === t ? 'bg-olive text-[#faf7f0]' : 'bg-white text-olive/70 ring-1 ring-olive/15'}`}>
             {t === 'pending' ? 'To verify' : t}
           </button>
         ))}

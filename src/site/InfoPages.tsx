@@ -24,37 +24,33 @@ export function HowItWorksPage() {
       <section className="pb-16 pt-14 sm:pt-20">
         <Container>
           <SectionHeading
-            eyebrow="how it works"
-            title={
-              <>
-                Made together, <span className="kp-mark">made simple</span>
-              </>
-            }
-            intro="You tell us your story and we make sure it looks perfect. Most invitations go live within a week of ordering."
+            eyebrow="How it works"
+            title="Made together, made simple"
+            intro="You tell us your story; we make sure it looks perfect. Most invitations go live within a week of ordering."
           />
           <div className="mt-14">
             <Steps />
           </div>
         </Container>
       </section>
-      <section className="kp-kraft kp-torn-both py-20 sm:py-24">
-        <Container className="grid gap-10 lg:grid-cols-2">
-          <div className="kp-card kp-tape -rotate-1 p-7 sm:p-9">
-            <Eyebrow>what we’ll ask for</Eyebrow>
-            <h2 className="mt-2 font-serif text-[36px] leading-tight text-olive">Have these ready</h2>
+      <section className="bg-[#f1ebdf] py-16 sm:py-20">
+        <Container className="grid gap-12 lg:grid-cols-2">
+          <div>
+            <Eyebrow>What we’ll ask for</Eyebrow>
+            <h2 className="mt-3 font-serif text-[34px] font-medium leading-tight text-olive">Have these ready</h2>
             <ul className="mt-6 space-y-3">
               {NEED.map((n) => (
                 <li key={n} className="flex gap-3 font-serif text-[18px] text-ink/80">
-                  <span className="mt-[3px] grid h-[20px] w-[20px] flex-none place-items-center rounded-[6px] border-2 border-[#251D2B] bg-[#8FD6BB] text-[12px] font-black">✓</span>
+                  <span className="mt-[11px] h-1.5 w-1.5 flex-none rounded-full bg-gold" />
                   {n}
                 </li>
               ))}
             </ul>
-            <p className="kp-hand mt-6 text-[23px] leading-snug text-gold">Don’t have everything yet? Start anyway. Your progress saves as you go.</p>
+            <p className="mt-6 font-serif text-[16.5px] italic text-ink/60">Don’t have everything yet? Start anyway, your progress saves as you go.</p>
           </div>
-          <div className="kp-card rotate-[0.8deg] bg-[#FFCF4A] p-7 sm:p-9">
-            <Eyebrow className="!text-ink">after you order</Eyebrow>
-            <h2 className="mt-2 font-serif text-[36px] leading-tight text-olive">What happens next</h2>
+          <div>
+            <Eyebrow>After you order</Eyebrow>
+            <h2 className="mt-3 font-serif text-[34px] font-medium leading-tight text-olive">What happens next</h2>
             <ol className="mt-6 space-y-5">
               {[
                 ['Payment check', 'We verify your GCash, Maya or bank receipt, usually the same day.'],
@@ -64,10 +60,10 @@ export function HowItWorksPage() {
                 ['RSVPs roll in', 'Track replies, seats and wishes in your dashboard right up to the big day.'],
               ].map(([t, b], i) => (
                 <li key={t} className="flex gap-4">
-                  <span className="kp-display flex h-9 w-9 flex-none items-center justify-center rounded-full border-2 border-[#251D2B] bg-[#FFFAF1] text-[17px] font-bold">{i + 1}</span>
+                  <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full border border-gold/50 font-serif text-[16px] text-gold">{i + 1}</span>
                   <div>
                     <h3 className="font-serif text-[20px] font-medium text-olive">{t}</h3>
-                    <p className="font-serif text-[17px] leading-relaxed text-ink/80">{b}</p>
+                    <p className="font-serif text-[17px] leading-relaxed text-ink/70">{b}</p>
                   </div>
                 </li>
               ))}
@@ -102,7 +98,7 @@ function useBusiness() {
 }
 
 const field =
-  'w-full rounded-[12px] border-2 border-[#251D2B] bg-[#FFFAF1] px-4 py-3 text-[16px] text-ink placeholder:text-ink/40 transition-shadow focus:shadow-[3px_3px_0_#E85234] focus:outline-none';
+  'w-full rounded-[10px] border border-olive/20 bg-white/80 px-4 py-3 font-serif text-[17px] text-ink placeholder:text-ink/35 focus:border-gold focus:outline-none';
 
 export function ContactPage() {
   usePageTitle('Contact');
@@ -141,23 +137,21 @@ export function ContactPage() {
   ].filter(Boolean) as { icon: typeof Mail; label: string; href: string }[];
 
   return (
-    <section className="kp-dots py-14 sm:py-20">
+    <section className="py-14 sm:py-20">
       <Container className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div>
-          <Eyebrow>say hello</Eyebrow>
-          <h1 className="mt-2 font-serif text-[48px] leading-[0.98] text-olive sm:text-[68px]">
-            We’d love to <span className="kp-mark">hear from you</span>
-          </h1>
-          <p className="mt-6 max-w-[460px] font-serif text-[19px] leading-relaxed text-ink/75">
-            Questions about a design, a custom request, or help with your order. Send us a note and we’ll reply within a day.
+          <Eyebrow>Contact</Eyebrow>
+          <h1 className="mt-3 font-serif text-[42px] font-medium leading-[1.05] text-olive sm:text-[52px]">We’d love to hear from you</h1>
+          <p className="mt-5 max-w-[460px] font-serif text-[19px] leading-relaxed text-ink/70">
+            Questions about a design, a custom request, or help with your order? Send us a note and we’ll reply within a day.
           </p>
           {channels.length > 0 && (
             <ul className="mt-8 space-y-3">
               {channels.map(({ icon: Icon, label, href }) => (
                 <li key={href}>
-                  <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 text-[17px] font-semibold text-olive hover:underline">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#251D2B] bg-[#FFCF4A] shadow-[2px_2px_0_#251D2B]">
-                      <Icon size={18} strokeWidth={2} />
+                  <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 font-serif text-[18px] text-olive hover:underline">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 text-gold">
+                      <Icon size={18} strokeWidth={1.5} />
                     </span>
                     {label}
                   </a>
@@ -167,10 +161,10 @@ export function ContactPage() {
           )}
         </div>
 
-        <div className="kp-card kp-tape rotate-[0.6deg] bg-[#A6D1F5] p-6 sm:p-8">
+        <div className="rounded-[20px] border border-olive/12 bg-white/60 p-6 sm:p-8">
           {state === 'sent' ? (
             <div className="py-10 text-center" role="status">
-              <p className="kp-hand text-[56px] leading-none text-olive">Thank you!</p>
+              <p className="font-script text-[46px] leading-none text-olive">Thank you</p>
               <p className="mt-3 font-serif text-[18px] italic text-ink/70">Your message is on its way. We’ll get back to you at {form.email}.</p>
             </div>
           ) : (
@@ -197,7 +191,7 @@ export function ContactPage() {
               <button
                 type="submit"
                 disabled={state === 'sending'}
-                className="kp-btn is-solid is-md w-full disabled:opacity-60"
+                className="inline-flex min-h-[50px] w-full items-center justify-center rounded-full bg-olive font-caps text-[12px] uppercase tracking-[0.22em] text-[#faf7f0] transition-colors hover:bg-[#2f3328] disabled:opacity-60"
               >
                 {state === 'sending' ? 'Sending…' : 'Send message'}
               </button>
@@ -212,7 +206,7 @@ export function ContactPage() {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[14px] font-bold text-ink/80">{label}</span>
+      <span className="mb-1.5 block font-caps text-[10.5px] uppercase tracking-[0.22em] text-ink/60">{label}</span>
       {children}
     </label>
   );
@@ -225,15 +219,15 @@ function Legal({ title, updated, children }: { title: string; updated: string; c
   return (
     <section className="py-14 sm:py-20">
       <Container className="max-w-[760px]">
-        <Eyebrow>the fine print</Eyebrow>
-        <h1 className="mt-2 font-serif text-[46px] leading-none text-olive sm:text-[60px]">{title}</h1>
-        <p className="kp-chip mt-4">Last updated {updated}</p>
-        <div className="legal kp-card mt-10 space-y-5 p-7 sm:p-10 font-serif text-[18px] leading-relaxed text-ink/80 [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-[24px] [&_h2]:font-medium [&_h2]:text-olive [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-2">
+        <Eyebrow>Policies</Eyebrow>
+        <h1 className="mt-3 font-serif text-[42px] font-medium text-olive">{title}</h1>
+        <p className="mt-2 font-caps text-[10.5px] uppercase tracking-[0.22em] text-ink/50">Last updated {updated}</p>
+        <div className="legal mt-10 space-y-5 font-serif text-[18px] leading-relaxed text-ink/80 [&_h2]:mt-10 [&_h2]:font-serif [&_h2]:text-[24px] [&_h2]:font-medium [&_h2]:text-olive [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-2">
           {children}
         </div>
         <p className="mt-12 font-serif text-[17px] text-ink/65">
           Questions about this policy?{' '}
-          <Link to="/contact" className="kp-squig font-bold text-olive">
+          <Link to="/contact" className="text-olive underline decoration-gold/60 underline-offset-4">
             Contact us
           </Link>
           .

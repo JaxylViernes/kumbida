@@ -108,7 +108,7 @@ function Main({ order, inv, reload }: { order: Row; inv: Invitation | null; relo
             {order.event_date && <p className="text-ink/65">Event: {fmtDate(order.event_date)}</p>}
             {!order.customer?.email && <p className="font-caps text-[9.5px] uppercase tracking-[0.14em] text-ink/45">Offline customer · no sign-in</p>}
           </dl>
-          {order.customer_notes && <p className="mt-3 rounded-[6px] bg-[#F6ECDD] px-3 py-2 font-serif text-[15px] italic text-ink/75">“{order.customer_notes}”</p>}
+          {order.customer_notes && <p className="mt-3 rounded-[6px] bg-[#f2eee6] px-3 py-2 font-serif text-[15px] italic text-ink/75">“{order.customer_notes}”</p>}
         </Card>
         <Card title="Summary">
           <dl className="space-y-1.5 font-serif text-[15.5px]">

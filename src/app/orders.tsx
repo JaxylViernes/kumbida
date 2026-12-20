@@ -56,7 +56,7 @@ export function Timeline({ orderId }: { orderId: string }) {
     <ol className="relative ml-2 border-l border-gold/40">
       {rows.map((h, i) => (
         <li key={h.id} className="mb-4 ml-5 last:mb-0">
-          <span className={`absolute -left-[6px] mt-1.5 h-3 w-3 rounded-full border-2 border-[#FBF4E8] ${i === rows.length - 1 ? 'bg-gold' : 'bg-olive/30'}`} />
+          <span className={`absolute -left-[6px] mt-1.5 h-3 w-3 rounded-full border-2 border-[#faf7f0] ${i === rows.length - 1 ? 'bg-gold' : 'bg-olive/30'}`} />
           <p className="font-serif text-[16.5px] text-olive">{ORDER_STATUS[h.to_status]?.label ?? h.to_status}</p>
           <p className="font-caps text-[9.5px] uppercase tracking-[0.16em] text-ink/45">{fmtDate(h.created_at, true)}</p>
           {h.note && <p className="mt-1 font-serif text-[15px] italic text-ink/65">“{h.note}”</p>}
@@ -137,7 +137,7 @@ const filled = (v?: string) => !!v?.trim() && !/REPLACE ME|X{3}/.test(v);
 
 function PayOption({ title, lines, qr, action }: { title: string; lines: [string, string][]; qr?: string; action?: ReactNode }) {
   return (
-    <div className="rounded-[8px] border border-olive/12 bg-[#FBF4E8] p-4">
+    <div className="rounded-[8px] border border-olive/12 bg-[#faf7f0] p-4">
       <p className="font-caps text-[11px] uppercase tracking-[0.2em] text-olive">{title}</p>
       {qr && <img src={qr} alt={`${title} QR code`} className="mt-3 aspect-square w-full max-w-[180px] rounded-[6px] border border-olive/10 bg-white object-contain p-1" />}
       <dl className="mt-3 space-y-1.5">
@@ -317,7 +317,7 @@ export function PaymentsPanel({ order, staff = false, onChange }: { order: Order
   return (
     <Card title="Payment" action={<span className="font-serif text-[20px] text-olive">{peso(order.total)}</span>}>
       {staff && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[8px] bg-[#F6ECDD] px-4 py-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[8px] bg-[#f2eee6] px-4 py-3">
           <p className="font-serif text-[16px] text-ink/75">
             Received <b className="font-medium text-ink">{peso(verified)}</b>
             {due > 0 ? <> · still due <b className="font-medium text-[#86322a]">{peso(due)}</b></> : <> · fully paid</>}
@@ -477,9 +477,9 @@ export function Thread({ orderId, staffView = false }: { orderId: string; staffV
         {msgs.length === 0 && <Empty>{staffView ? 'No messages yet.' : 'Questions? Send us a message. We usually reply within the day.'}</Empty>}
         {msgs.map((m) => (
           <div key={m.id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[85%] rounded-[12px] px-4 py-2.5 ${m.mine ? 'rounded-br-[3px] bg-olive text-[#FBF4E8]' : m.staff ? 'rounded-bl-[3px] bg-[#efe6d2] text-ink' : 'rounded-bl-[3px] bg-white text-ink ring-1 ring-olive/10'}`}>
+            <div className={`max-w-[85%] rounded-[12px] px-4 py-2.5 ${m.mine ? 'rounded-br-[3px] bg-olive text-[#faf7f0]' : m.staff ? 'rounded-bl-[3px] bg-[#efe6d2] text-ink' : 'rounded-bl-[3px] bg-white text-ink ring-1 ring-olive/10'}`}>
               <p className="whitespace-pre-wrap font-serif text-[16px] leading-snug">{m.body}</p>
-              <p className={`mt-1 font-caps text-[9px] uppercase tracking-[0.14em] ${m.mine ? 'text-[#FBF4E8]/60' : 'text-ink/45'}`}>
+              <p className={`mt-1 font-caps text-[9px] uppercase tracking-[0.14em] ${m.mine ? 'text-[#faf7f0]/60' : 'text-ink/45'}`}>
                 {m.mine ? 'You' : m.sender} · {fmtDate(m.created_at, true)}
               </p>
             </div>
@@ -825,7 +825,7 @@ export function SharePanel({ invitation, coupleNames }: { invitation: Invitation
   const live = invitation.published_at !== null && invitation.status !== 'archived';
   const message = `You’re invited! ${coupleNames} would love for you to celebrate with them. Open your invitation: ${url}`;
   useEffect(() => {
-    QRCode.toDataURL(url, { width: 900, margin: 2, color: { dark: '#000000', light: '#ffffff' } }).then(setQr);
+    QRCode.toDataURL(url, { width: 900, margin: 2, color: { dark: '#2f3328', light: '#ffffff' } }).then(setQr);
   }, [url]);
   const share = async () => {
     if (navigator.share) {
@@ -870,7 +870,7 @@ export function SharePanel({ invitation, coupleNames }: { invitation: Invitation
         <a
           href={qr}
           download={`kumbida-${invitation.slug}-qr.png`}
-          className="mt-3 inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full bg-olive font-caps text-[10.5px] uppercase tracking-[0.18em] text-[#FBF4E8] hover:bg-[#000000]"
+          className="mt-3 inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full bg-olive font-caps text-[10.5px] uppercase tracking-[0.18em] text-[#faf7f0] hover:bg-[#2f3328]"
         >
           <Download size={14} /> Download PNG
         </a>

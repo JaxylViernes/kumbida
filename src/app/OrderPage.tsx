@@ -126,7 +126,7 @@ export default function OrderPage() {
                 {packages.map((p) => {
                   const on = p.slug === pkg.slug;
                   return (
-                    <label key={p.slug} className={`relative cursor-pointer rounded-[16px] border-2 p-4 transition ${on ? 'border-ink bg-[#FFCF4A]/40 shadow-[4px_4px_0_#251D2B]' : 'border-ink/20 bg-[#FFFAF1] hover:border-ink'}`}>
+                    <label key={p.slug} className={`relative cursor-pointer rounded-[10px] border bg-white p-4 transition ${on ? 'border-olive shadow-[0_10px_26px_-18px_rgba(60,50,30,.7)] ring-1 ring-olive' : 'border-olive/15 hover:border-olive/40'}`}>
                       <input type="radio" name="package" className="sr-only" checked={on} onChange={() => update({ package: p.slug })} />
                       {p.slug === FEATURED_PACKAGE && <span className="absolute -top-2.5 right-3 rounded-full bg-gold px-2 py-0.5 font-caps text-[8.5px] uppercase tracking-[0.16em] text-white">Most loved</span>}
                       <span className="block font-serif text-[21px] text-olive">{p.name}</span>
@@ -149,7 +149,7 @@ export default function OrderPage() {
               <legend className="mb-3 font-serif text-[24px] text-olive">2 · Add-ons</legend>
               <div className="grid gap-2 sm:grid-cols-2">
                 {addons.map((a) => (
-                  <label key={a.slug} className={`flex cursor-pointer gap-3 rounded-[16px] border-2 p-4 transition ${chosen.has(a.slug) ? 'border-ink bg-[#8FD6BB]/35 shadow-[3px_3px_0_#251D2B]' : 'border-ink/20 bg-[#FFFAF1] hover:border-ink'}`}>
+                  <label key={a.slug} className={`flex cursor-pointer gap-3 rounded-[10px] border bg-white p-4 ${chosen.has(a.slug) ? 'border-olive ring-1 ring-olive' : 'border-olive/15 hover:border-olive/40'}`}>
                     <input type="checkbox" checked={chosen.has(a.slug)} onChange={() => toggleAddon(a.slug)} className="mt-1 h-4 w-4 accent-[#414638]" />
                     <span>
                       <span className="block font-serif text-[18px] text-ink">
@@ -179,7 +179,7 @@ export default function OrderPage() {
           </div>
 
           <aside>
-            <div className="sticky top-24 rounded-[18px] border-2 border-ink bg-[#FFFAF1] p-6 shadow-[5px_5px_0_#251D2B]">
+            <div className="sticky top-24 rounded-[12px] border border-olive/12 bg-white p-6 shadow-[0_18px_40px_-28px_rgba(60,50,30,.6)]">
               <p className="font-caps text-[10.5px] uppercase tracking-[0.24em] text-gold">Summary</p>
               <dl className="mt-3 space-y-2 font-serif text-[16.5px]">
                 <div className="flex justify-between">

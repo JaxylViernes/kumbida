@@ -107,9 +107,9 @@ function Editor({ inv, staff, reload }: { inv: Loaded; staff: boolean; reload: (
 
   return (
     <BuilderCtx.Provider value={{ value: value as unknown as Obj, set, invitationId: inv.id, readOnly }}>
-      <div className="min-h-screen bg-[#F7EEDF] text-ink">
+      <div className="min-h-screen bg-[#f6f2ea] text-ink">
         {/* top bar */}
-        <header className="sticky top-0 z-30 border-b border-olive/10 bg-[#FBF4E8]/95 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-olive/10 bg-[#faf7f0]/95 backdrop-blur">
           <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
               <Link to={back} aria-label="Back to order" className="rounded-full p-2 text-olive/70 hover:bg-olive/10">
@@ -143,7 +143,7 @@ function Editor({ inv, staff, reload }: { inv: Loaded; staff: boolean; reload: (
                 <button
                   key={s.id}
                   onClick={() => go(s.id)}
-                  className={`rounded-full px-3.5 py-1.5 font-caps text-[10px] uppercase tracking-[0.14em] ${s.id === section ? 'bg-olive text-[#FBF4E8]' : 'bg-white text-olive/70 ring-1 ring-olive/15'}`}
+                  className={`rounded-full px-3.5 py-1.5 font-caps text-[10px] uppercase tracking-[0.14em] ${s.id === section ? 'bg-olive text-[#faf7f0]' : 'bg-white text-olive/70 ring-1 ring-olive/15'}`}
                 >
                   {s.title}
                 </button>
@@ -165,7 +165,7 @@ function Editor({ inv, staff, reload }: { inv: Loaded; staff: boolean; reload: (
                   <span className="block pl-5 font-serif text-[13.5px] italic text-ink/50">{s.blurb}</span>
                 </button>
               ))}
-              <button onClick={() => go('review')} className={`mt-2 block w-full rounded-[8px] px-3 py-2.5 text-left ${section === 'review' ? 'bg-olive text-[#FBF4E8]' : 'bg-[#efe6d2] text-olive hover:bg-[#e8dcc4]'}`}>
+              <button onClick={() => go('review')} className={`mt-2 block w-full rounded-[8px] px-3 py-2.5 text-left ${section === 'review' ? 'bg-olive text-[#faf7f0]' : 'bg-[#efe6d2] text-olive hover:bg-[#e8dcc4]'}`}>
                 <span className="font-caps text-[11px] uppercase tracking-[0.18em]">Review{staff ? '' : ' & submit'}</span>
               </button>
             </nav>
@@ -238,7 +238,7 @@ function Preview({ template, k, onRefresh, inv, dark }: { template: string; k: n
   return (
     <div className="flex flex-col items-center">
       <div className="relative overflow-hidden rounded-[38px] border-[9px] border-[#1d1f1a] bg-black shadow-[0_30px_60px_-30px_rgba(0,0,0,.7)]" style={{ width: 'min(372px, 88vw)', height: 'min(760px, 78vh)' }}>
-        <iframe key={k} title="Live preview" src={siteUrl(`/preview/${template}`)} className="h-full w-full border-0 bg-[#FBF4E8]" />
+        <iframe key={k} title="Live preview" src={siteUrl(`/preview/${template}`)} className="h-full w-full border-0 bg-[#faf7f0]" />
       </div>
       <div className={`mt-3 flex items-center gap-4 font-caps text-[10px] uppercase tracking-[0.16em] ${dark ? 'text-white/75' : 'text-olive/70'}`}>
         <button onClick={onRefresh} className="inline-flex items-center gap-1.5 hover:underline">

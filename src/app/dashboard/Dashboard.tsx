@@ -180,8 +180,8 @@ function Overview({ order, inv, reload }: { order: Order; inv: Invitation | null
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-5">
-        <div className="rounded-[12px] bg-olive px-6 py-5 text-[#FBF4E8]">
-          <p className="font-caps text-[10px] uppercase tracking-[0.24em] text-[#FFCF4A]">What’s next</p>
+        <div className="rounded-[12px] bg-olive px-6 py-5 text-[#faf7f0]">
+          <p className="font-caps text-[10px] uppercase tracking-[0.24em] text-[#e6d3a8]">What’s next</p>
           <p className="mt-1 font-serif text-[21px] leading-snug">{ORDER_STATUS[order.status].hint}</p>
         </div>
 
@@ -230,7 +230,7 @@ function InvitationCard({ order, inv }: { order: Order; inv: Invitation }) {
   return (
     <Card title="Your invitation" action={<InvitationBadge s={inv.status} />}>
       {live && (
-        <a href={liveUrl(inv.slug)} target="_blank" rel="noreferrer" className="mb-4 block truncate rounded-[8px] bg-[#F6ECDD] px-4 py-2.5 font-serif text-[17px] text-olive hover:underline">
+        <a href={liveUrl(inv.slug)} target="_blank" rel="noreferrer" className="mb-4 block truncate rounded-[8px] bg-[#f2eee6] px-4 py-2.5 font-serif text-[17px] text-olive hover:underline">
           {liveUrl(inv.slug).replace(/^https?:\/\//, '')}
         </a>
       )}
