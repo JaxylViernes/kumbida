@@ -216,8 +216,8 @@ const GENEROSE_INVITE: ClientInvitation = {
         description: 'The Enchanted Eighteenth — Generose’s debut, 5:00 PM at The Avenue Event Center, Manaoag.',
       },
       guestbook: {
-        shareLabel: 'Show my wish on Generose’s guest list page',
-        privacyNote: 'Wishes are private to Generose and her family unless you tick the box above.',
+        shareLabel: 'Generose may read my wish aloud or show it at the debut',
+        privacyNote: 'Wishes are private to Generose and her family unless you allow sharing.',
       },
       debut: {
         // only what we know about her night; the rest is added as she sends it
@@ -267,7 +267,7 @@ const GENEROSE_REPLIES: ClientInvitation = {
   template: 'enchanted-eighteenth',
   config: deepMerge(GENEROSE_INVITE.config, {
     debut: {
-      hidden: ['intro', 'interlude', 'timeline', 'event', 'treasures', 'roses', 'whiteRoses', 'candles', 'balloons', 'blueBills', 'bills', 'toasts',
+      hidden: ['hero', 'intro', 'interlude', 'timeline', 'event', 'treasures', 'roses', 'whiteRoses', 'candles', 'balloons', 'blueBills', 'bills', 'toasts',
         'names', 'program', 'film', 'venue', 'dress', 'wishes', 'rsvp', 'finale'],
     },
     board: { from: 'generose' },

@@ -5,6 +5,8 @@
 --   https://kumbida.onrender.com/i/generose-replies/?k=<preview_token>
 -- Anyone without the key gets nothing back.
 --
+-- This page is family-only (it needs the secret key), so it also returns the note
+-- each guest wrote with their reply and every wish, with whether it may be shared.
 -- Run after 20261220000000_guest_board.sql. Safe to run twice.
 -- The last statement prints Generose's private link: copy it from the result.
 
@@ -15,16 +17,17 @@ returns jsonb language plpgsql stable security definer set search_path = public 
 declare i public.invitations;
 begin
   select * into i from public.invitations where slug = lower(p_slug);
-  if not found or not public.invitation_live(i) then return null; end if;
+  -- same rule as invitation_live(), written out so this works whether or not that helper exists
+  if not found or not (i.status = 'published' or (i.published_at is not null and i.status in ('draft', 'in_review'))) then return null; end if;
   if coalesce(i.config -> 'board' ->> 'public', 'false') <> 'true' then return null; end if;
   if p_key is null or length(p_key) < 16 or p_key <> i.preview_token then return null; end if;
   return jsonb_build_object(
     'rsvps', coalesce((
-      select jsonb_agg(jsonb_build_object('name', r.name, 'attending', r.attending, 'guests', r.guests) order by r.created_at)
+      select jsonb_agg(jsonb_build_object('name', r.name, 'attending', r.attending, 'guests', r.guests, 'message', r.message, 'at', r.created_at) order by r.created_at desc)
       from public.rsvps r where r.invitation_id = i.id), '[]'::jsonb),
     'wishes', coalesce((
-      select jsonb_agg(jsonb_build_object('name', g.name, 'message', g.message, 'at', g.created_at) order by g.created_at desc)
-      from public.guestbook g where g.invitation_id = i.id and g.shareable), '[]'::jsonb)
+      select jsonb_agg(jsonb_build_object('name', g.name, 'message', g.message, 'at', g.created_at, 'shareable', g.shareable) order by g.created_at desc)
+      from public.guestbook g where g.invitation_id = i.id), '[]'::jsonb)
   );
 end $$;
 

@@ -22,7 +22,7 @@ import { myEntries, signGuestbook, validateEntry } from '../../invitation/lib/gu
 import { Balloon, Butterfly, ButterflyOutline, Candle, CastleLine, Emph, Envelope, FAVICON, FIRST_ART, Flourish, Frame, GiftCard, Glass, Metamorphosis, Rose, Scene, Sky, TREE_TIPS, VenueMap, WishTree, Wreath, art } from './art';
 import { chime, setSoundEnabled } from './sound';
 import { SINGULAR, TRADITION_VIEWS, guestSlot, no, visiblePeople } from './traditions';
-import { boardKey, boardSlug, nameKey, useBoard } from './board';
+import { boardKey, boardSlug, nameKey, refreshBoard, useBoard } from './board';
 import { DEFAULT_ORDER, SECTION_LABELS, enchantedEighteenthSample, type DebutConfig, type SectionId, type Tradition } from './sample';
 import { deepMerge } from '../../lib/merge';
 import './eighteenth.css';
@@ -996,77 +996,218 @@ function Venue() {
   );
 }
 
-// ── the guest board: live replies and shared wishes ─────────────────────────
+// ── the family page: a sky of guests, and the letters they sent ────────────
+
+type Person = { key: string; name: string; status: 'yes' | 'no' | 'wait'; seats: number; note?: string | null; at?: string };
+type Letter = { name: string; text: string; at?: string; kind: 'wish' | 'reply'; shareable?: boolean };
+type FbTab = 'all' | 'yes' | 'no' | 'wait' | 'letters';
+
+const when = (iso?: string) => {
+  const d = iso ? new Date(iso) : null;
+  return d && !isNaN(+d) ? d.toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+};
+const STATUS_WORD = { yes: 'Coming', no: 'Can’t come', wait: 'Waiting' } as const;
 
 function GuestBoard() {
-  const { board, failed } = useBoard();
-  const yes = board?.rsvps.filter((r) => r.attending) ?? [];
-  const no = board?.rsvps.filter((r) => !r.attending) ?? [];
-  const seats = yes.reduce((n, r) => n + Math.max(1, r.guests || 1), 0);
-  // her 18s who haven't replied yet (each name once, however many traditions they're in)
-  const replied = new Set((board?.rsvps ?? []).map((r) => nameKey(r.name)));
-  const waiting: string[] = [];
-  const seen = new Set<string>();
-  D.traditions
-    .filter((t) => t.visible)
-    .forEach((t) =>
-      visiblePeople(t).forEach((p) => {
-        const k = nameKey(p.name);
-        if (p.pending || !k || seen.has(k) || replied.has(k)) return;
+  const { board, failed, updated } = useBoard();
+  const [tab, setTab] = useState<FbTab>('all');
+  const [q, setQ] = useState('');
+  const [pick, setPick] = useState<string | null>(null);
+
+  const people = useMemo<Person[]>(() => {
+    if (!board) return [];
+    const byKey = new Map<string, Person>();
+    // everyone on her lists starts out waiting…
+    D.traditions
+      .filter((t) => t.visible)
+      .forEach((t) =>
+        visiblePeople(t).forEach((p) => {
+          const k = nameKey(p.name);
+          if (p.pending || !k || byKey.has(k)) return;
+          byKey.set(k, { key: k, name: p.name, status: 'wait', seats: 0 });
+        }),
+      );
+    // …and moves to coming / can't come when their reply arrives (the newest reply wins)
+    const seen = new Set<string>();
+    [...board.rsvps]
+      .sort((a, b) => (b.at || '').localeCompare(a.at || ''))
+      .forEach((r) => {
+        const k = nameKey(r.name);
+        if (!k || seen.has(k)) return;
         seen.add(k);
-        waiting.push(p.name);
-      }),
+        byKey.set(k, { key: k, name: byKey.get(k)?.name ?? r.name, status: r.attending ? 'yes' : 'no', seats: r.attending ? Math.max(1, r.guests || 1) : 0, note: r.message, at: r.at });
+      });
+    return [...byKey.values()];
+  }, [board]);
+
+  const letters = useMemo<Letter[]>(() => {
+    if (!board) return [];
+    const out: Letter[] = [
+      ...board.wishes.map((w) => ({ name: w.name, text: w.message, at: w.at, kind: 'wish' as const, shareable: w.shareable })),
+      ...board.rsvps.filter((r) => r.message?.trim()).map((r) => ({ name: r.name, text: r.message!.trim(), at: r.at, kind: 'reply' as const })),
+    ];
+    return out.sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+  }, [board]);
+
+  if (!board) {
+    return (
+      <section id="ee-board" className="ee-sec ee-board ee-fb" data-chapter={SECTION_LABELS.board} data-tone="lavender">
+        <Sky />
+        <div className="ee-fb-wrap">
+          <Chapter kicker="Private · for the family" title="Her Guest Book" />
+          <p className="ee-fb-wait" data-reveal>
+            {!boardKey()
+              ? 'This page is private. Please open it with the full link you were given.'
+              : failed
+                ? 'The replies couldn’t load. Please check the link, or try again in a moment.'
+                : 'Gathering the replies…'}
+          </p>
+        </div>
+      </section>
     );
+  }
+
+  const yes = people.filter((p) => p.status === 'yes');
+  const no = people.filter((p) => p.status === 'no');
+  const wait = people.filter((p) => p.status === 'wait').sort((a, b) => a.name.localeCompare(b.name));
+  const seats = yes.reduce((n, p) => n + p.seats, 0);
+  const replied = yes.length + no.length;
+  const pct = people.length ? Math.round((replied / people.length) * 100) : 0;
+  const replies = [...yes, ...no].sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+  const sky = [...yes, ...no, ...wait];
+  const picked = people.find((p) => p.key === pick);
+
+  const needle = nameKey(q);
+  const rows = (tab === 'yes' ? yes : tab === 'no' ? no : tab === 'wait' ? wait : [...replies, ...wait])
+    .slice()
+    .sort((a, b) => (tab === 'yes' || tab === 'no' ? (b.at || '').localeCompare(a.at || '') : 0))
+    .filter((p) => !needle || nameKey(p.name).includes(needle));
+  const tabs: [FbTab, string, number][] = [
+    ['all', 'Everyone', people.length],
+    ['yes', 'Coming', yes.length],
+    ['no', 'Can’t come', no.length],
+    ['wait', 'Waiting', wait.length],
+    ['letters', 'Letters', letters.length],
+  ];
+
   return (
-    <section id="ee-board" className="ee-sec ee-board" data-chapter={SECTION_LABELS.board} data-tone="lavender">
+    <section id="ee-board" className="ee-sec ee-board ee-fb" data-chapter={SECTION_LABELS.board} data-tone="lavender">
       <Sky />
-      <Chapter kicker="Private · for the family" title="Who’s Coming" sub="Updated as replies arrive. Please don’t share this link." />
-      {!board ? (
-        <p className="ee-board-wait" data-reveal>
-          {!boardKey()
-            ? 'This page is private. Please open it with the full link you were given.'
-            : failed
-              ? 'The replies couldn’t load. Please check the link, or try again in a moment.'
-              : 'Gathering the replies…'}
-        </p>
-      ) : (
-        <>
-          <div className="ee-board-tally" data-reveal>
+      <div className="ee-fb-wrap">
+        <Chapter kicker="Private · for the family" title="Her Guest Book" sub="Updated as replies arrive. Please don’t share this link." />
+
+        <div className="ee-fb-sky" data-reveal>
+          <div className="ee-fb-nums">
             <div>
               <b>{yes.length}</b>
-              <span>coming{seats > yes.length ? ` · ${seats} seats` : ''}</span>
+              <span>coming</span>
+            </div>
+            <div>
+              <b>{seats}</b>
+              <span>seats</span>
             </div>
             <div>
               <b>{no.length}</b>
-              <span>can’t make it</span>
+              <span>can’t come</span>
             </div>
-            {waiting.length > 0 && (
-              <div>
-                <b>{waiting.length}</b>
-                <span>yet to reply</span>
-              </div>
+            <div>
+              <b>{wait.length}</b>
+              <span>waiting</span>
+            </div>
+          </div>
+          <div className="ee-fb-meter" aria-hidden="true">
+            <i style={{ width: `${pct}%` }} />
+          </div>
+          <p className="ee-fb-metertxt">
+            {replied} of {people.length} have replied
+          </p>
+          <div className="ee-fb-stars" role="group" aria-label="Every guest, as a star">
+            {sky.map((p, i) => (
+              <button
+                key={p.key}
+                className={`ee-star is-${p.status} ${pick === p.key ? 'is-pick' : ''}`}
+                style={{ ['--d' as string]: i % 11 } as CSSProperties}
+                onClick={() => setPick(pick === p.key ? null : p.key)}
+                onMouseEnter={() => setPick(p.key)}
+                aria-label={`${p.name}: ${STATUS_WORD[p.status].toLowerCase()}`}
+              >
+                <i />
+              </button>
+            ))}
+          </div>
+          <p className="ee-fb-cap" aria-live="polite">
+            {picked ? (
+              <>
+                {picked.name}
+                <small className={`is-${picked.status}`}>
+                  {STATUS_WORD[picked.status]}
+                  {picked.status === 'yes' && picked.seats > 1 ? ` · ${picked.seats} seats` : ''}
+                </small>
+              </>
+            ) : (
+              <small className="ee-fb-hint">Gold is coming · rose can’t come · faint is waiting. Touch a star.</small>
             )}
-          </div>
-          <div className="ee-board-cols" data-reveal>
-            <BoardList title="Joyfully attending" tone="yes" names={yes.map((r) => (r.guests > 1 ? `${r.name} +${r.guests - 1}` : r.name))} empty="No one has replied yet." />
-            <BoardList title="Regretfully can’t come" tone="no" names={no.map((r) => r.name)} empty="No regrets so far." />
-            {waiting.length > 0 && <BoardList title="Yet to reply" tone="wait" names={waiting} />}
-          </div>
-          {board.wishes.length > 0 && (
-            <div className="ee-board-wishes" data-reveal>
-              <p className="ee-kicker">Wishes for {invitation.couple.one.first}</p>
-              <ul>
-                {board.wishes.map((w, i) => (
-                  <li key={i}>
-                    <p>{w.message}</p>
-                    <span>— {w.name}</span>
+          </p>
+        </div>
+
+        <div className="ee-fb-tabs" role="tablist" aria-label="Show">
+          {tabs.map(([id, label, n]) => (
+            <button key={id} role="tab" aria-selected={tab === id} className={`ee-fb-tab ${tab === id ? 'is-on' : ''}`} onClick={() => setTab(id)}>
+              {label}
+              <b>{n}</b>
+            </button>
+          ))}
+        </div>
+
+        {tab !== 'letters' && (
+          <>
+            <input className="ee-fb-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a name…" aria-label="Find a guest by name" />
+            {rows.length ? (
+              <ul className="ee-fb-list">
+                {rows.map((p) => (
+                  <li key={p.key} className={`is-${p.status}`}>
+                    <i className="ee-fb-dot" aria-hidden="true" />
+                    <span className="ee-fb-name">
+                      {p.name}
+                      {p.status === 'yes' && p.seats > 1 && <em> +{p.seats - 1}</em>}
+                    </span>
+                    <span className="ee-fb-chip">{STATUS_WORD[p.status]}</span>
+                    {p.note?.trim() && <q className="ee-fb-note">{p.note.trim()}</q>}
+                    {p.at && <time>{when(p.at)}</time>}
                   </li>
                 ))}
               </ul>
-            </div>
-          )}
-        </>
-      )}
+            ) : (
+              <p className="ee-fb-empty">{q ? 'No one with that name.' : 'No one here yet.'}</p>
+            )}
+          </>
+        )}
+
+        {tab === 'letters' &&
+          (letters.length ? (
+            <ul className="ee-fb-letters">
+              {letters.map((l, i) => (
+                <li key={`${l.kind}-${l.at}-${i}`} className={`ee-letter ${i % 2 ? 'is-b' : ''}`}>
+                  <span className="ee-letter-seal" aria-hidden="true" />
+                  <p className="ee-letter-kind">{l.kind === 'wish' ? 'A wish for her' : 'Sent with their reply'}</p>
+                  <p className="ee-letter-text">{l.text}</p>
+                  <p className="ee-letter-from">— {l.name}</p>
+                  <p className="ee-letter-meta">
+                    {when(l.at)}
+                    {l.kind === 'wish' && l.shareable ? ' · may be shared' : ''}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="ee-fb-empty">No letters yet. Wishes and notes from guests will appear here.</p>
+          ))}
+
+        <p className="ee-fb-foot">
+          {updated ? `Updated ${new Date(updated).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })}` : ''}
+          <button onClick={() => refreshBoard()}>Refresh</button>
+        </p>
+      </div>
     </section>
   );
 }
@@ -1100,25 +1241,6 @@ function GuestNames() {
         ))}
       </div>
     </section>
-  );
-}
-
-function BoardList({ title, tone, names, empty }: { title: string; tone: 'yes' | 'no' | 'wait'; names: string[]; empty?: string }) {
-  return (
-    <div className={`ee-board-list is-${tone}`}>
-      <p className="ee-kicker">
-        {title} <i>{names.length}</i>
-      </p>
-      {names.length ? (
-        <ul>
-          {names.map((n, i) => (
-            <li key={i}>{n}</li>
-          ))}
-        </ul>
-      ) : (
-        <p className="ee-board-empty">{empty}</p>
-      )}
-    </div>
   );
 }
 
@@ -1689,7 +1811,7 @@ function Nav({ sections, current, music, playing }: { sections: SectionId[]; cur
   return (
     <>
       <nav className={`ee-nav ${current === 'hero' ? 'is-top' : ''}`} aria-label="Invitation">
-        <button className="ee-mono" onClick={() => go('hero')} aria-label="Back to the beginning">
+        <button className="ee-mono" onClick={() => go(sections[0] ?? 'hero')} aria-label="Back to the beginning">
           <span className="ee-mono-letter">{name()[0]}</span>
           <Butterfly tone="gold" className="ee-mono-bf" />
         </button>
@@ -1705,6 +1827,7 @@ function Nav({ sections, current, music, playing }: { sections: SectionId[]; cur
               RSVP
             </button>
           )}
+          {!boardSlug() && (
           <div className="ee-music">
             <button className={`ee-musicbtn ${playing ? 'is-playing' : ''}`} onClick={music.toggle} aria-pressed={playing} aria-label={playing ? 'Pause music' : 'Play music'}>
               {playing ? <Pause size={14} /> : <Music2 size={14} />}
@@ -1722,6 +1845,7 @@ function Nav({ sections, current, music, playing }: { sections: SectionId[]; cur
               }}
             />
           </div>
+          )}
         </div>
         <span className="ee-progress" aria-hidden="true" />
       </nav>
@@ -1737,7 +1861,7 @@ function Nav({ sections, current, music, playing }: { sections: SectionId[]; cur
             <span>Treasures</span>
           </button>
         ) : (
-          <button onClick={() => go('hero')}>
+          <button onClick={() => go(sections[0] ?? 'hero')}>
             <Home size={15} strokeWidth={1.5} />
             <span>Begin</span>
           </button>

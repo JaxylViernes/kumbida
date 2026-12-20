@@ -14,11 +14,16 @@ export interface BoardReply {
   name: string;
   attending: boolean;
   guests: number;
+  /** the note a guest wrote with their reply (family page only) */
+  message?: string | null;
+  at?: string;
 }
 export interface BoardWish {
   name: string;
   message: string;
   at: string;
+  /** the guest agreed to have it read aloud or shown */
+  shareable?: boolean;
 }
 export interface Board {
   rsvps: BoardReply[];
@@ -49,27 +54,27 @@ export const nameKey = (n: string) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
-type State = { board: Board | null; failed: boolean };
-let state: State = { board: null, failed: false };
+type State = { board: Board | null; failed: boolean; updated: number };
+let state: State = { board: null, failed: false, updated: 0 };
 const subs = new Set<(s: State) => void>();
 let timer: number | undefined;
 
-async function load() {
+export async function refreshBoard() {
   const slug = boardSlug();
   const key = boardKey();
   if (!slug) return;
   if (!key) {
-    state = { board: null, failed: true };
+    state = { board: null, failed: true, updated: 0 };
     subs.forEach((f) => f(state));
     return;
   }
   try {
     const b = await rpc<Board | null>('get_board', { p_slug: slug, p_key: key });
-    state = { board: b ? { rsvps: b.rsvps ?? [], wishes: b.wishes ?? [] } : null, failed: !b };
+    state = { board: b ? { rsvps: b.rsvps ?? [], wishes: b.wishes ?? [] } : null, failed: !b, updated: b ? Date.now() : 0 };
   } catch (e) {
     console.error('[board]', e);
     // keep showing the last good list if a refresh fails
-    state = { board: state.board, failed: !state.board };
+    state = { board: state.board, failed: !state.board, updated: state.updated };
   }
   subs.forEach((f) => f(state));
 }
@@ -81,8 +86,8 @@ export function useBoard(): State {
     if (!boardSlug()) return;
     subs.add(set);
     if (subs.size === 1) {
-      load();
-      timer = window.setInterval(load, REFRESH_MS);
+      refreshBoard();
+      timer = window.setInterval(refreshBoard, REFRESH_MS);
     }
     return () => {
       subs.delete(set);

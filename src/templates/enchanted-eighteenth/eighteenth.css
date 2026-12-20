@@ -6678,153 +6678,440 @@ html.lite .ee-root .ee-sparkles {
   }
 }
 
-/* ═══ WHO'S COMING — the live guest board ═══════════════════════════════════ */
-.ee-board-wait {
-  margin: 40px auto 0;
-  text-align: center;
-  color: var(--on-night);
-  font-style: italic;
+/* ═══ HER GUEST BOOK — the family page: a sky of guests, and their letters ═══ */
+.ee-sec.ee-fb {
+  justify-content: flex-start;
+  padding: 80px 16px calc(100px + var(--safe-b));
 }
-.ee-board-tally {
-  display: flex;
-  justify-content: center;
-  gap: clamp(18px, 6vw, 56px);
+@media (min-width: 720px) {
+  .ee-sec.ee-fb {
+    padding: 100px 32px 70px;
+  }
+}
+.ee-fb-wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 940px;
+  margin: 0 auto;
+}
+.ee-fb-wait {
   margin: 36px auto 0;
+  max-width: 420px;
+  text-align: center;
+  font-style: italic;
+  font-size: 19px;
+  color: var(--on-night);
+}
+
+/* the sky card */
+.ee-fb-sky {
+  position: relative;
+  padding: 24px 14px 18px;
+  border: 1px solid var(--hair);
+  border-radius: 26px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(181, 160, 217, 0.24), transparent 62%),
+    radial-gradient(90% 60% at 50% 110%, rgba(235, 203, 216, 0.1), transparent 70%),
+    rgba(255, 253, 249, 0.035);
+  box-shadow: inset 0 0 0 5px rgba(17, 13, 35, 0.5), inset 0 0 0 6px rgba(212, 184, 134, 0.16);
+}
+.ee-fb-nums {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
   text-align: center;
 }
-.ee-board-tally b {
+.ee-fb-nums b {
   display: block;
   font-family: var(--serif);
   font-variation-settings: 'opsz' 18;
   font-weight: 500;
-  font-size: clamp(38px, 11vw, 64px);
+  font-size: clamp(30px, 9vw, 54px);
   line-height: 1;
   background: var(--foil);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.ee-board-tally span {
+.ee-fb-nums span {
   display: block;
-  margin-top: 8px;
+  margin-top: 7px;
   font-family: var(--ui);
-  font-size: 11px;
-  letter-spacing: 0.18em;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--on-night);
 }
-.ee-board-cols {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 22px;
-  width: 100%;
-  max-width: 980px;
-  margin: 40px auto 0;
-  align-items: start;
+.ee-fb-meter {
+  height: 3px;
+  margin: 20px 8px 0;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
 }
-/* the long "yet to reply" list spans the row and flows as soft chips */
-.ee-board-list.is-wait {
-  grid-column: 1 / -1;
+.ee-fb-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--foil);
+  transition: width 0.8s var(--ease);
 }
-.ee-board-list.is-wait ul {
+.ee-fb-metertxt {
+  margin-top: 8px;
+  text-align: center;
+  font-style: italic;
+  font-size: 15.5px;
+  color: var(--on-night);
+}
+.ee-fb-stars {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px 10px;
+  gap: 2px;
+  margin-top: 14px;
+  padding: 4px 0;
 }
-.ee-board-list.is-wait li {
-  padding: 4px 12px;
-  border: 1px solid var(--hair);
-  border-radius: 999px;
-  font-size: 15px;
-}
-.ee-board-list.is-wait li::before {
-  display: none;
-}
-.ee-board-list {
-  padding: 22px 20px 24px;
-  border: 1px solid var(--hair);
-  border-radius: 18px;
-  background: rgba(255, 253, 249, 0.04);
-  text-align: center;
-}
-.ee-board-list .ee-kicker i {
-  font-style: normal;
-  opacity: 0.6;
-  margin-left: 4px;
-}
-.ee-board-list ul {
-  margin: 14px 0 0;
+.ee-star {
+  position: relative;
+  width: 24px;
+  height: 24px;
   padding: 0;
-  list-style: none;
   display: grid;
-  gap: 7px;
-  font-size: 18px;
+  place-items: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ee-star i {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  transition: transform 0.25s var(--ease);
+}
+.ee-star.is-yes {
+  color: var(--gold-hi);
+}
+.ee-star.is-yes::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 228, 189, 0.5), transparent 68%);
+  animation: ee-twinkle 3.6s ease-in-out infinite;
+  animation-delay: calc(var(--d, 0) * -0.33s);
+}
+.ee-star.is-no {
+  color: #e3a3b3;
+  opacity: 0.8;
+}
+.ee-star.is-wait {
+  color: rgba(243, 236, 252, 0.26);
+}
+.ee-star.is-wait i {
+  width: 10px;
+  height: 10px;
+}
+.ee-star.is-pick i,
+.ee-star:focus-visible i {
+  transform: scale(1.7);
+}
+@keyframes ee-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+.ee-fb-cap {
+  min-height: 46px;
+  margin-top: 8px;
+  text-align: center;
+  font-family: var(--serif);
+  font-variation-settings: 'opsz' 18;
+  font-size: 19px;
   color: var(--moon);
 }
-.ee-board-list li::before {
-  content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin: 0 9px 3px 0;
-  border-radius: 50%;
-  background: var(--gold);
+.ee-fb-cap small {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--ui);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
 }
-.ee-board-list.is-no li {
+.ee-fb-cap small.is-no {
+  color: #e3a3b3;
+}
+.ee-fb-cap small.is-wait {
   color: var(--on-night);
 }
-.ee-board-list.is-no li::before {
-  background: transparent;
-  border: 1px solid var(--on-night);
-}
-.ee-board-list.is-wait ul {
-  font-size: 16px;
-  color: var(--on-night);
-}
-.ee-board-list.is-wait li::before {
-  background: transparent;
-  border: 1px dashed var(--hair);
-}
-.ee-board-empty {
-  margin-top: 14px;
+.ee-fb-cap small.ee-fb-hint {
+  margin-top: 12px;
+  letter-spacing: 0.1em;
+  text-transform: none;
+  font-family: var(--body);
   font-style: italic;
+  font-size: 15px;
   color: var(--on-night);
 }
-.ee-board-wishes {
+
+/* tabs and search */
+.ee-fb-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 26px auto 0;
+  scroll-margin-top: 78px;
+}
+.ee-fb-tab {
+  flex: none;
+  padding: 10px 14px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.04);
+  color: var(--on-night);
+  font-family: var(--ui);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+}
+.ee-fb-tab b {
+  margin-left: 7px;
+  font-weight: 500;
+  opacity: 0.65;
+}
+.ee-fb-tab.is-on {
+  border-color: transparent;
+  background: var(--foil);
+  color: #2a1f12;
+}
+.ee-fb-search {
+  display: block;
   width: 100%;
-  max-width: 980px;
-  margin: 48px auto 0;
-  text-align: center;
+  max-width: 440px;
+  margin: 14px auto 0;
+  padding: 13px 20px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: rgba(17, 13, 35, 0.55);
+  color: var(--moon);
+  font-family: var(--body);
+  font-size: 17px;
 }
-.ee-board-wishes ul {
-  margin: 18px 0 0;
-  padding: 0;
+.ee-fb-search::placeholder {
+  color: var(--on-night);
+  opacity: 0.6;
+}
+.ee-fb-search:focus {
+  outline: 1px solid var(--gold);
+}
+
+/* the ledger */
+.ee-fb-list {
+  max-width: 660px;
+  margin: 18px auto 0;
+  padding: 6px 20px;
   list-style: none;
-  columns: 260px;
-  column-gap: 18px;
-}
-.ee-board-wishes li {
-  break-inside: avoid;
-  margin: 0 0 18px;
-  padding: 20px 22px;
-  border-radius: 16px;
-  background: var(--paper);
   color: var(--ink);
-  text-align: left;
-  box-shadow: 0 10px 30px rgba(10, 6, 24, 0.25);
+  border-radius: 4px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, 0.5), transparent 60%),
+    var(--art-paper-tile) center / 420px,
+    linear-gradient(180deg, var(--paper), #f3e8da);
+  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(141, 109, 60, 0.2);
 }
-.ee-board-wishes li p {
-  font-size: 18px;
-  line-height: 1.5;
+.ee-fb-list li {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  gap: 3px 11px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 0.5px dashed rgba(141, 109, 60, 0.45);
+}
+.ee-fb-list li:last-child {
+  border-bottom: 0;
+}
+.ee-fb-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px dashed rgba(93, 80, 118, 0.55);
+}
+.is-yes > .ee-fb-dot {
+  border: 0;
+  background: radial-gradient(circle at 35% 30%, #f4e4bd, #c9a466 60%, #8d6d3c);
+  box-shadow: 0 0 0 2px rgba(201, 164, 102, 0.25);
+}
+.is-no > .ee-fb-dot {
+  border: 1.5px solid #c6788a;
+}
+.ee-fb-name {
+  font-family: var(--serif);
+  font-variation-settings: 'opsz' 18;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.ee-fb-name em {
+  font-family: var(--body);
+  font-size: 15px;
+  color: var(--gold-ink);
+}
+.is-wait > .ee-fb-name {
+  color: var(--ink-soft);
+  opacity: 0.85;
+}
+.ee-fb-chip {
+  font-family: var(--ui);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+.is-no > .ee-fb-chip {
+  color: #a4566a;
+}
+.is-wait > .ee-fb-chip {
+  color: var(--ink-soft);
+  opacity: 0.6;
+}
+.ee-fb-note {
+  grid-column: 2 / -1;
+  margin-top: 2px;
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink-soft);
   white-space: pre-line;
 }
-.ee-board-wishes li span {
-  display: block;
-  margin-top: 10px;
-  font-family: var(--script);
-  font-size: 22px;
+.ee-fb-note::before {
+  content: '“';
+}
+.ee-fb-note::after {
+  content: '”';
+}
+.ee-fb-list time {
+  grid-column: 2 / -1;
+  font-family: var(--ui);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
   color: var(--gold-ink);
+  opacity: 0.8;
+}
+.ee-fb-empty {
+  margin: 30px auto 0;
+  text-align: center;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--on-night);
+}
+
+/* the letters: handwritten notes on paper, each with its wax seal */
+.ee-fb-letters {
+  margin: 34px auto 0;
+  padding: 0;
+  list-style: none;
+  columns: 1;
+  column-gap: 22px;
+}
+@media (min-width: 720px) {
+  .ee-fb-letters {
+    columns: 2;
+  }
+}
+.ee-letter {
+  position: relative;
+  break-inside: avoid;
+  margin: 0 0 30px;
+  padding: 52px 26px 20px;
+  color: var(--ink);
+  border-radius: 3px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, 0.5), transparent 60%),
+    var(--art-paper-tile) center / 420px,
+    linear-gradient(180deg, var(--paper), #f3e8da);
+  box-shadow: 0 22px 44px -26px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(141, 109, 60, 0.2);
+  transform: rotate(-0.5deg);
+}
+.ee-letter.is-b {
+  transform: rotate(0.6deg);
+}
+.ee-letter::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 0.5px solid rgba(141, 109, 60, 0.45);
+  pointer-events: none;
+}
+.ee-letter-seal {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #f4e4bd, #c9a466 55%, #8d6d3c);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4), inset 0 0 0 3px rgba(141, 109, 60, 0.35);
+}
+.ee-letter-kind {
+  margin-top: -2px;
+  text-align: center;
+  font-family: var(--ui);
+  font-size: 9px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+.ee-letter-text {
+  margin-top: 12px;
+  font-size: 19.5px;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.ee-letter-from {
+  margin-top: 12px;
+  text-align: right;
+  font-family: var(--script);
+  font-size: 28px;
+  line-height: 1.1;
+  color: var(--gold-ink);
+}
+.ee-letter-meta {
+  margin-top: 4px;
+  text-align: right;
+  font-family: var(--ui);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+.ee-fb-foot {
+  margin-top: 28px;
+  text-align: center;
+  font-family: var(--ui);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--on-night);
+}
+.ee-fb-foot button {
+  margin-left: 12px;
+  padding: 4px 2px;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ee-star.is-yes::before {
+    animation: none;
+  }
 }
 
 /* the small mark beside a name in the 18s once they've replied */

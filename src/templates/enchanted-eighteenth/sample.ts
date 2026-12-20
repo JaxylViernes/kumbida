@@ -109,7 +109,7 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   bills: '18 Bills',
   toasts: '18 Toasts',
   names: 'The Guest List',
-  board: 'Who’s Coming',
+  board: 'Her Guest Book',
   program: 'The Royal Evening',
   film: 'The Film',
   venue: 'The Venue',

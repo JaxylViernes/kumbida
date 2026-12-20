@@ -18,7 +18,8 @@ returns jsonb language plpgsql stable security definer set search_path = public 
 declare i public.invitations;
 begin
   select * into i from public.invitations where slug = lower(p_slug);
-  if not found or not public.invitation_live(i) then return null; end if;
+  -- same rule as invitation_live(), written out so this works whether or not that helper exists
+  if not found or not (i.status = 'published' or (i.published_at is not null and i.status in ('draft', 'in_review'))) then return null; end if;
   if coalesce(i.config -> 'board' ->> 'public', 'false') <> 'true' then return null; end if;
   return jsonb_build_object(
     'rsvps', coalesce((
