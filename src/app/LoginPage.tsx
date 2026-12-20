@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from './auth';
-import { usePageTitle } from '../site/ui';
+import { Art, usePageTitle } from '../site/ui';
 
 /** Passwordless sign-in: a magic link by email, or Google. */
 export default function LoginPage() {
@@ -35,8 +35,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center px-5 py-12">
-      <div className="paper w-full max-w-[400px] rounded-[6px] px-7 py-9 text-center shadow-[0_20px_40px_-24px_rgba(60,50,30,.5)]">
+    <div className="flex min-h-[70vh] items-center justify-center px-5 pb-12 pt-28">
+      <div className="paper relative w-full max-w-[400px] rounded-[6px] px-7 pb-9 pt-36 text-center shadow-[0_20px_40px_-24px_rgba(60,50,30,.5)]">
+        <Art name="login-envelope" className="absolute left-1/2 top-0 w-[230px] -translate-x-1/2 -translate-y-[40%] drop-shadow-[0_14px_18px_rgba(60,50,30,.18)]" />
         <p className="font-script text-[46px] leading-none text-olive">Kumbida</p>
         <p className="mt-1 font-caps text-[11px] uppercase tracking-[0.3em] text-olive/60">Sign in to your invitations</p>
 

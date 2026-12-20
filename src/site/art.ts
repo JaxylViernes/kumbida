@@ -15,4 +15,15 @@ export type ArtName =
   | 'cta-florals'
   | 'login-envelope';
 
-export const READY = new Set<ArtName>([]);
+export const READY = new Set<ArtName>([
+  'hero-left',
+  'hero-right',
+  'meaning-seal',
+  'steps-flatlay',
+  'feature-seal',
+  'feature-film',
+  'feature-qr',
+  'feature-phone',
+  'cta-florals',
+  'login-envelope',
+]);
