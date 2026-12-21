@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react';
 import { asset } from '../invitation/config/types';
 import type { TemplateDef } from '../templates/registry';
 import { useAuth } from '../app/auth';
@@ -30,7 +30,7 @@ const NAV = [
 export function Logo({ className = '' }: { className?: string }) {
   return (
     <Link to="/" className={`group inline-flex flex-col leading-none ${className}`} aria-label="Kumbida home">
-      <span className="font-script text-[34px] leading-none text-olive sm:text-[38px]">Kumbida</span>
+      <span className="font-script text-[34px] leading-none text-olive transition-transform duration-500 group-hover:-rotate-2 sm:text-[38px]">Kumbida</span>
       <span className="-mt-0.5 pl-1 font-caps text-[8.5px] uppercase tracking-[0.42em] text-gold">Invitations</span>
     </Link>
   );
@@ -39,6 +39,7 @@ export function Logo({ className = '' }: { className?: string }) {
 function Header() {
   const { session } = useAuth();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const loc = useLocation();
   useEffect(() => {
     setOpen(false);
@@ -49,79 +50,92 @@ function Header() {
       document.documentElement.style.overflow = '';
     };
   }, [open]);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
 
   const account = session ? { to: '/dashboard', label: 'My account' } : { to: '/login', label: 'Sign in' };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-olive/10 bg-[#faf7f0]">
-      <div className="mx-auto flex h-[68px] max-w-[1160px] items-center justify-between px-5 sm:px-8">
-        <Logo />
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
-          {NAV.map((n) => (
-            <NavLink
-              key={n.to}
-              to={n.to}
-              className={({ isActive }) =>
-                `font-caps text-[11.5px] uppercase tracking-[0.2em] transition-colors ${isActive ? 'text-olive' : 'text-ink/60 hover:text-olive'}`
-              }
-            >
-              {n.label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="hidden items-center gap-5 lg:flex">
-          <Link to={account.to} className="font-caps text-[11.5px] uppercase tracking-[0.2em] text-ink/60 hover:text-olive">
-            {account.label}
-          </Link>
-          <ButtonLink to="/templates" size="sm">
-            Browse designs
-          </ButtonLink>
-        </div>
-        <button
-          type="button"
-          className="-mr-2 flex h-11 w-11 items-center justify-center text-olive lg:hidden"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
-        >
-          {open ? <X size={24} strokeWidth={1.5} /> : <Menu size={24} strokeWidth={1.5} />}
-        </button>
-      </div>
-
-      {open && (
-        <div className="fixed inset-x-0 bottom-0 top-[68px] z-40 overflow-y-auto bg-[#faf7f0] px-6 pb-10 pt-4 lg:hidden">
-          <nav className="flex flex-col" aria-label="Main">
-            {[...NAV, account].map((n) => (
+    <>
+      <header className={`kb-header sticky top-0 z-40 ${open ? 'is-menu' : scrolled ? 'is-scrolled' : ''}`}>
+        <div className="mx-auto flex h-[64px] max-w-[1160px] items-center justify-between px-5 sm:h-[68px] sm:px-8">
+          <Logo />
+          <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
+            {NAV.map((n) => (
               <NavLink
                 key={n.to}
                 to={n.to}
                 className={({ isActive }) =>
-                  `border-b border-olive/10 py-4 font-serif text-[24px] ${isActive ? 'text-olive' : 'text-ink/80'}`
+                  `kb-navlink font-caps text-[11.5px] uppercase tracking-[0.2em] transition-colors ${isActive ? 'is-active text-olive' : 'text-ink/60 hover:text-olive'}`
                 }
               >
                 {n.label}
               </NavLink>
             ))}
           </nav>
-          <ButtonLink to="/templates" className="mt-8 w-full">
-            Browse designs
-          </ButtonLink>
+          <div className="hidden items-center gap-5 lg:flex">
+            <Link to={account.to} className="font-caps text-[11.5px] uppercase tracking-[0.2em] text-ink/60 hover:text-olive">
+              {account.label}
+            </Link>
+            <ButtonLink to="/templates" size="sm">
+              Browse designs
+            </ButtonLink>
+          </div>
+          <button
+            type="button"
+            className={`kb-burger -mr-2 flex h-11 w-11 items-center justify-center lg:hidden ${open ? 'is-open text-[#faf7f0]' : 'text-olive'}`}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? <X size={26} strokeWidth={1.4} /> : <Menu size={26} strokeWidth={1.4} />}
+          </button>
+        </div>
+      </header>
+
+      {open && (
+        <div className="kb-menu fixed inset-0 z-30 overflow-y-auto px-6 pb-10 pt-[88px] lg:hidden">
+          <nav className="flex flex-col" aria-label="Main">
+            {[...NAV, account].map((n, i) => (
+              <NavLink
+                key={n.to}
+                to={n.to}
+                style={{ animationDelay: `${80 + i * 55}ms` }}
+                className={({ isActive }) => `kb-menu-link ${isActive ? 'is-active' : ''}`}
+              >
+                <span className="kb-menu-n">{String(i + 1).padStart(2, '0')}</span>
+                {n.label}
+                <ArrowUpRight size={22} strokeWidth={1.3} className="ml-auto opacity-60" />
+              </NavLink>
+            ))}
+          </nav>
+          <p className="mt-10 font-script text-[44px] leading-none text-[#e6d3a8]">Kumbida</p>
+          <p className="mt-2 font-caps text-[10px] uppercase tracking-[0.3em] text-[#faf7f0]/55">Digital wedding &amp; debut invitations</p>
         </div>
       )}
-    </header>
+    </>
   );
 }
 
 function Footer() {
   return (
-    <footer className="border-t border-olive/10 bg-[#f1ebdf]">
-      <div className="mx-auto grid max-w-[1160px] gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="kb-footer relative overflow-hidden bg-[#f1ebdf] pb-24 lg:pb-0">
+      <div className="mx-auto grid max-w-[1160px] gap-10 px-5 pb-6 pt-16 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <Logo />
-          <p className="mt-4 max-w-[300px] font-serif text-[16px] leading-relaxed text-ink/70">
+          <p className="font-serif text-[26px] italic leading-tight text-olive sm:text-[30px]">
+            Make the first page of your forever.
+          </p>
+          <p className="mt-4 max-w-[320px] font-serif text-[16px] leading-relaxed text-ink/70">
             <span className="italic">Kumbida</span> is Ilocano for “invitation”. We make digital wedding invitations your guests will
             want to keep.
           </p>
+          <ButtonLink to="/templates" size="sm" className="mt-6">
+            Browse designs
+          </ButtonLink>
         </div>
         <FooterCol
           title="Explore"
@@ -149,7 +163,10 @@ function Footer() {
           ]}
         />
       </div>
-      <div className="border-t border-olive/10 py-5 text-center font-caps text-[10.5px] uppercase tracking-[0.22em] text-ink/45">
+      <p className="kb-wordmark kb-foil select-none text-center font-script" aria-hidden="true">
+        Kumbida
+      </p>
+      <div className="relative border-t border-olive/10 py-5 text-center font-caps text-[10.5px] uppercase tracking-[0.22em] text-ink/50">
         © {new Date().getFullYear()} Kumbida · Made with love in the Philippines
       </div>
     </footer>
@@ -187,6 +204,31 @@ function ScrollToTop() {
   return null;
 }
 
+/** A floating call to action for phones, once the first screen has scrolled by. */
+function MobileCta() {
+  const { pathname } = useLocation();
+  const [show, setShow] = useState(false);
+  const wanted = pathname === '/' || pathname === '/how-it-works' || pathname === '/faq';
+  useEffect(() => {
+    if (!wanted) return;
+    const on = () => setShow(window.scrollY > 520);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, [wanted]);
+  if (!wanted) return null;
+  return (
+    <div className={`kb-cta-bar lg:hidden ${show ? 'is-on' : ''}`} aria-hidden={!show}>
+      <Link to="/templates" tabIndex={show ? 0 : -1}>
+        <span>Browse designs</span>
+        <i>
+          <ArrowRight size={18} strokeWidth={1.8} />
+        </i>
+      </Link>
+    </div>
+  );
+}
+
 /** Header + page + footer for every storefront page. */
 export function SiteLayout() {
   return (
@@ -197,6 +239,7 @@ export function SiteLayout() {
         <Outlet />
       </main>
       <Footer />
+      <MobileCta />
     </div>
   );
 }
@@ -243,19 +286,26 @@ export function SectionHeading({
   dark?: boolean;
 }) {
   return (
-    <div className={center ? 'mx-auto max-w-[680px] text-center' : 'max-w-[680px]'}>
-      {eyebrow && <Eyebrow className={dark ? '!text-[#e6d3a8]' : ''}>{eyebrow}</Eyebrow>}
-      <h2 className={`mt-3 font-serif text-[38px] font-medium leading-[1.05] sm:text-[54px] ${dark ? 'text-[#faf7f0]' : 'text-olive'}`}>{title}</h2>
-      <Flourish className={`mt-5 ${center ? 'mx-auto' : ''} ${dark ? 'text-[#e6d3a8]' : 'text-gold'}`} />
-      {intro && <p className={`mt-5 font-serif text-[18px] leading-relaxed sm:text-[20px] ${dark ? 'text-[#faf7f0]/75' : 'text-ink/70'}`}>{intro}</p>}
+    <div className={`kb-sh ${center ? 'mx-auto max-w-[720px] text-center' : 'max-w-[720px]'}`}>
+      {eyebrow && (
+        <p className={`kb-eyebrow ${center ? 'justify-center' : ''} ${dark ? 'is-dark' : ''}`}>
+          <i aria-hidden="true" />
+          {eyebrow}
+          <i aria-hidden="true" className={center ? '' : 'hidden'} />
+        </p>
+      )}
+      <h2 className={`kb-h mt-4 font-serif font-medium ${dark ? 'is-dark text-[#faf7f0]' : 'text-olive'}`}>{title}</h2>
+      {intro && (
+        <p className={`mt-5 font-serif text-[19px] leading-relaxed sm:text-[21px] ${dark ? 'text-[#faf7f0]/75' : 'text-ink/70'}`}>{intro}</p>
+      )}
     </div>
   );
 }
 
 const btn = {
-  base: 'inline-flex items-center justify-center gap-2 rounded-full font-caps uppercase transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
-  solid: 'bg-olive text-[#faf7f0] hover:bg-[#2f3328]',
-  ghost: 'border border-olive/30 text-olive hover:border-olive hover:bg-olive/5',
+  base: 'kb-btn inline-flex items-center justify-center gap-2 rounded-full font-caps uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
+  solid: 'is-solid text-[#faf7f0]',
+  ghost: 'border border-olive/30 bg-white/40 text-olive hover:border-olive hover:bg-white/80',
   md: 'min-h-[50px] px-7 text-[12px] tracking-[0.22em]',
   sm: 'min-h-[40px] px-5 text-[11px] tracking-[0.2em]',
 };
@@ -277,13 +327,19 @@ export function ButtonLink({
   external?: boolean;
 }) {
   const cls = `${btn.base} ${btn[variant]} ${btn[size]} ${className}`;
+  const inner = (
+    <>
+      {children}
+      {variant === 'solid' && <ArrowRight size={size === 'sm' ? 15 : 17} strokeWidth={1.8} className="kb-btn-arrow" />}
+    </>
+  );
   return external ? (
     <a href={img(to)} className={cls}>
-      {children}
+      {inner}
     </a>
   ) : (
     <Link to={to} className={cls}>
-      {children}
+      {inner}
     </Link>
   );
 }
@@ -302,10 +358,14 @@ export function Swatches({ colors, size = 14 }: { colors: string[]; size?: numbe
 export const tint = (t: TemplateDef) =>
   `radial-gradient(120% 90% at 50% 0%, ${t.swatches[0]}, transparent 70%), linear-gradient(160deg, ${t.swatches[1]}55, ${t.swatches[2]}33)`;
 
-export function TemplateCard({ t, fromPrice }: { t: TemplateDef; fromPrice?: number }) {
+export function TemplateCard({ t, fromPrice, index }: { t: TemplateDef; fromPrice?: number; index?: number }) {
   return (
     <Link to={`/templates/${t.slug}`} className="group block">
-      <div className="relative overflow-hidden rounded-[14px] px-[14%] pb-0 pt-[12%] sm:rounded-[18px]" style={{ background: tint(t) }}>
+      <div className="kb-cardimg relative overflow-hidden rounded-[18px] px-[14%] pb-0 pt-[12%] sm:rounded-[22px]" style={{ background: tint(t) }}>
+        {index !== undefined && <span className="kb-cardno">{String(index + 1).padStart(2, '0')}</span>}
+        <span className="kb-cardgo" aria-hidden="true">
+          <ArrowUpRight size={18} strokeWidth={1.6} />
+        </span>
         <img
           src={img(t.preview)}
           alt={`${t.name} invitation design`}
