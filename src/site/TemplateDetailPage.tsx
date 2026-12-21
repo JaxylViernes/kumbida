@@ -15,10 +15,10 @@ function LiveDemo({ slug, name }: { slug: string; name: string }) {
     <div>
       <PhoneFrame>
         {on ? (
-          <iframe src={src} title={`${name} live demo`} className="h-full w-full border-0 pt-[34px]" allow="autoplay; fullscreen" />
+          <iframe src={src} title={`${name} live demo`} className="h-full w-full border-0" allow="autoplay; fullscreen" />
         ) : (
           <button type="button" onClick={() => setOn(true)} className="group relative block h-full w-full" aria-label={`Play the ${name} live demo`}>
-            <img src={img(`/previews/${slug}.jpg`)} alt="" className="absolute inset-0 h-full w-full object-cover object-top pt-[38px]" />
+            <img src={img(`/previews/${slug}.jpg`)} alt="" className="absolute inset-0 h-full w-full object-cover" />
             <span className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/30" />
             <span className="absolute inset-x-0 bottom-[12%] flex flex-col items-center gap-3">
               <span className="flex h-16 w-16 items-center justify-center rounded-full bg-olive/90 text-[#faf7f0] shadow-lg transition-transform group-hover:scale-105">
@@ -67,7 +67,7 @@ export default function TemplateDetailPage() {
           <Link to="/templates" className="inline-flex items-center gap-1 font-caps text-[11px] uppercase tracking-[0.2em] text-ink/55 hover:text-olive">
             <ChevronLeft size={15} /> All designs
           </Link>
-          <div className="mt-8 grid items-start gap-12 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-16">
+          <div className="mt-8 grid items-start gap-12 lg:grid-cols-[minmax(0,400px)_1fr] lg:gap-16">
             <div className="lg:sticky lg:top-24">
               <LiveDemo slug={t.slug} name={t.name} />
             </div>

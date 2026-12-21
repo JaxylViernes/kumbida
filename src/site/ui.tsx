@@ -361,7 +361,7 @@ export const tint = (t: TemplateDef) =>
 export function TemplateCard({ t, fromPrice, index }: { t: TemplateDef; fromPrice?: number; index?: number }) {
   return (
     <Link to={`/templates/${t.slug}`} className="group block">
-      <div className="kb-cardimg relative overflow-hidden rounded-[18px] px-[14%] pb-0 pt-[12%] sm:rounded-[22px]" style={{ background: tint(t) }}>
+      <div className="kb-cardimg relative overflow-hidden rounded-[18px] px-[9%] pb-0 pt-[9%] sm:rounded-[22px]" style={{ background: tint(t) }}>
         {index !== undefined && <span className="kb-cardno">{String(index + 1).padStart(2, '0')}</span>}
         <span className="kb-cardgo" aria-hidden="true">
           <ArrowUpRight size={18} strokeWidth={1.6} />
@@ -389,14 +389,13 @@ export function TemplateCard({ t, fromPrice, index }: { t: TemplateDef; fromPric
   );
 }
 
-/** A phone-shaped frame for screenshots and live demos. */
+/** A phone-shaped frame that matches the screenshots (540 × 876), so nothing is cropped. */
 export function PhoneFrame({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`relative mx-auto aspect-[9/19] w-full max-w-[320px] rounded-[44px] bg-[#23261f] p-[10px] shadow-[0_40px_80px_-30px_rgba(40,35,25,.55)] ${className}`}
+      className={`relative mx-auto w-full max-w-[400px] rounded-[40px] bg-[#23261f] p-[9px] shadow-[0_40px_80px_-30px_rgba(40,35,25,.55)] ring-1 ring-white/10 ${className}`}
     >
-      <div className="relative h-full w-full overflow-hidden rounded-[35px] bg-[#ece4d5]">{children}</div>
-      <span className="pointer-events-none absolute left-1/2 top-[18px] h-[22px] w-[86px] -translate-x-1/2 rounded-full bg-[#23261f]" />
+      <div className="relative aspect-[540/876] w-full overflow-hidden rounded-[32px] bg-[#ece4d5]">{children}</div>
     </div>
   );
 }
