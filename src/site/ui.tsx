@@ -29,9 +29,14 @@ const NAV = [
 
 export function Logo({ className = '' }: { className?: string }) {
   return (
-    <Link to="/" className={`group inline-flex flex-col leading-none ${className}`} aria-label="Kumbida home">
-      <span className="font-script text-[34px] leading-none text-olive transition-transform duration-500 group-hover:-rotate-2 sm:text-[38px]">Kumbida</span>
-      <span className="-mt-0.5 pl-1 font-caps text-[8.5px] uppercase tracking-[0.42em] text-gold">Invitations</span>
+    <Link to="/" className={`group inline-flex items-center ${className}`} aria-label="Kumbida home">
+      <img
+        src="/brand/kumbida-header.svg"
+        alt="Kumbida Invitation"
+        width={750}
+        height={240}
+        className="kb-logo h-[56px] w-auto transition-transform duration-500 group-hover:scale-[1.03] sm:h-[62px]"
+      />
     </Link>
   );
 }
@@ -163,6 +168,7 @@ function Footer() {
           ]}
         />
       </div>
+      <img src="/brand/kumbida-emblem.svg" alt="" width={96} height={96} className="mx-auto mb-2 h-20 w-20 sm:h-24 sm:w-24" />
       <p className="kb-wordmark kb-foil select-none text-center font-script" aria-hidden="true">
         Kumbida
       </p>

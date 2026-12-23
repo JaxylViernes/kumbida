@@ -296,7 +296,7 @@ a:hover > .kb-cardimg .kb-cardgo {
 /* ── Footer ──────────────────────────────────────────────────────────── */
 
 .kb-wordmark {
-  font-size: clamp(110px, 31vw, 360px);
+  font-size: clamp(80px, 24vw, 300px);
   line-height: 1.05;
   padding: 0 0.1em 0.04em;
   margin-top: 8px;
@@ -315,3 +315,5 @@ a:hover > .kb-cardimg .kb-cardgo {
   background: radial-gradient(circle at 14px 0, var(--sc, #faf7f0) 13px, transparent 13.6px) 0 0 / 28px 14px repeat-x;
   pointer-events: none;
 }
+
+.kb-header.is-menu .kb-logo{filter:brightness(0) invert(1);opacity:.92}
