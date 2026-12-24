@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:0;background:#f3ede2;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f3ede2;padding:32px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#faf7f0;border:1px solid #e6dcc4;border-radius:6px;">
+            <tr>
+              <td align="center" style="padding:32px 32px 4px;">
+                <img src="https://kumbidainvitations.com/brand/kumbida-email.png" width="260" alt="Kumbida" style="display:block;border:0;height:auto;max-width:100%;font-family:Georgia,serif;font-size:34px;color:#414638;" />
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:20px 36px 0;font-family:Georgia,'Times New Roman',serif;color:#414638;">
+                <h1 style="margin:0;font-size:26px;font-weight:normal;line-height:1.25;">Welcome to Kumbida</h1>
+                <p style="margin:14px 0 0;font-size:17px;line-height:1.6;color:#5a5d50;">
+                  Thank you for joining us. Confirm your email below and we’ll take you straight back to where you were — your designs, your order and your invitations.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:28px 36px 8px;">
+                <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#414638;color:#faf7f0;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:13px;letter-spacing:2.5px;text-transform:uppercase;padding:16px 34px;border-radius:4px;">
+                  Confirm my email
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:14px 36px 0;font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.6;color:#7a7c70;font-style:italic;">
+                This link works once and expires shortly. After confirming, you’re signed in.
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:26px 36px 0;"><div style="height:1px;background:#e6dcc4;"></div></td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:18px 36px 34px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#8a8c80;">
+                Button not working? Copy this link into your browser:<br />
+                <a href="{{ .ConfirmationURL }}" style="color:#a8853f;word-break:break-all;">{{ .ConfirmationURL }}</a><br /><br />
+                Didn’t create a Kumbida account? You can safely ignore this email.<br />
+                Kumbida · Digital wedding &amp; debut invitations · Philippines
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
