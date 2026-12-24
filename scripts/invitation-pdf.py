@@ -14,7 +14,7 @@ Setup (once):
 
 Usage:
     python scripts/invitation-pdf.py generose
-    python scripts/invitation-pdf.py generose --base https://kumbida.onrender.com
+    python scripts/invitation-pdf.py generose --base https://kumbidainvitations.com
     python scripts/invitation-pdf.py demo/lumiere --out lumiere.pdf
     python scripts/invitation-pdf.py "generose-guests?g=TOKEN" --width 430 --height 932
 
