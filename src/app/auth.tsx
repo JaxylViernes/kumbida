@@ -78,6 +78,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+/**
+ * Did this page load come from an email/Google sign-in link? (Read before Supabase
+ * tidies the address bar.) If so and no session appears, the link wasn't usable here.
+ */
+const ARRIVED_BY_LINK = (() => {
+  if (typeof window === 'undefined') return false;
+  const q = new URLSearchParams(window.location.search);
+  const h = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  return q.has('code') || q.has('error_description') || h.has('access_token') || h.has('error_description');
+})();
+
+/** A friendly note when a sign-in link was opened but didn't sign the visitor in, else ''. */
+export function useLinkProblem(): string {
+  const { session, loading } = useAuth();
+  if (!ARRIVED_BY_LINK || loading || session) return '';
+  return 'That sign-in link couldn’t be completed here. Please open the email link in the same browser (not inside the Gmail app’s viewer) where you asked for it, or request a new link.';
+}
+
 const PENDING_KEY = 'kumbida:after-login';
 
 /** Remember where a signed-out visitor was heading (e.g. checkout), so sign-in can take them back. */

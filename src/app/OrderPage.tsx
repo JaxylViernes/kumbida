@@ -10,14 +10,15 @@ import { rpc as restRpc } from '../lib/rest';
 import { findTemplate } from '../templates/registry';
 import { FEATURED_PACKAGE, useCatalog } from '../site/data';
 import { Container, img, usePageTitle } from '../site/ui';
-import { rememberDestination, useAuth } from './auth';
+import { rememberDestination, useAuth, useLinkProblem } from './auth';
 import { Button, Field, Input, Textarea, Toaster, errMsg, peso, rpc, toast } from './kit';
 
 export default function OrderPage() {
   const { slug = '' } = useParams();
   const t = findTemplate(slug);
   const { packages, addons } = useCatalog();
-  const { session } = useAuth();
+  const { session, loading: authLoading } = useAuth();
+  const linkProblem = useLinkProblem();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   usePageTitle('Order');
@@ -213,8 +214,13 @@ export default function OrderPage() {
                 </Button>
               </div>
               {applied && couponMsg && <p className={`mt-2 font-serif text-[14.5px] ${discount > 0 ? 'text-[#3d5226]' : 'text-[#86322a]'}`}>{couponMsg}</p>}
-              <Button type="submit" busy={busy} className="mt-5 w-full">
-                {session ? 'Place order' : 'Sign in to continue'}
+              {linkProblem && (
+                <p role="alert" className="mt-4 rounded-[6px] bg-[#f6e4e0] px-3 py-2 font-serif text-[15px] italic leading-snug text-[#86322a]">
+                  {linkProblem}
+                </p>
+              )}
+              <Button type="submit" busy={busy || authLoading} className="mt-5 w-full">
+                {authLoading ? 'Checking your sign-in…' : session ? 'Place order' : 'Sign in to continue'}
               </Button>
               <p className="mt-3 text-center font-serif text-[14px] italic text-ink/55">Next, you’ll pay by GCash, Maya or bank transfer and upload your receipt. You can start adding your details right away.</p>
             </div>

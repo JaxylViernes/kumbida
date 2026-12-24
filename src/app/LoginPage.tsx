@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
-import { useAuth } from './auth';
+import { useAuth, useLinkProblem } from './auth';
 import { Art, usePageTitle } from '../site/ui';
 
 /** Passwordless sign-in: a magic link by email, or Google. */
 export default function LoginPage() {
   usePageTitle('Sign in');
   const { session, loading, signInWithEmail, signInWithGoogle } = useAuth();
+  const linkProblem = useLinkProblem();
   const [params] = useSearchParams();
   const next = params.get('next') || '/dashboard';
   const [email, setEmail] = useState('');
@@ -96,6 +97,11 @@ export default function LoginPage() {
           </>
         )}
 
+        {linkProblem && !error && (
+          <p role="alert" className="mt-4 font-serif text-[15px] italic text-[#8a4a42]">
+            {linkProblem}
+          </p>
+        )}
         {error && (
           <p role="alert" className="mt-4 font-serif text-[15px] italic text-[#8a4a42]">
             {error}
