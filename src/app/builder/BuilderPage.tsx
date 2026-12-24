@@ -15,6 +15,7 @@ import { AccountShell, Button, ErrorNote, Field, Input, InvitationBadge, Spinner
 import { BuilderCtx, isSampleMedia, setIn } from './fields';
 import { SECTIONS as WEDDING_SECTIONS, checklist, clearSampleMedia, countSampleMedia, derive } from './sections';
 import { DEBUT_SECTIONS, debutChecklist } from './debutSections';
+import { ADMIN } from '../adminPath';
 
 type Obj = Record<string, unknown>;
 type Loaded = Invitation & { order: Order };
@@ -99,7 +100,7 @@ function Editor({ inv, staff, reload }: { inv: Loaded; staff: boolean; reload: (
   if (!template || !sample) return <AccountShell><ErrorNote>This invitation uses a design that no longer exists ({inv.template_slug}).</ErrorNote></AccountShell>;
 
   const current = SECTIONS.find((s) => s.id === section);
-  const back = staff ? `/admin/orders/${inv.order_id}` : `/dashboard/orders/${inv.order_id}`;
+  const back = staff ? `${ADMIN}/orders/${inv.order_id}` : `/dashboard/orders/${inv.order_id}`;
   const go = (s: string) => {
     setParams({ s }, { replace: true });
     window.scrollTo({ top: 0 });

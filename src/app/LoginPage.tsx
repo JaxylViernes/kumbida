@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
-import { useAuth, useLinkProblem } from './auth';
+import { forgetDestination, useAuth, useLinkProblem } from './auth';
 import { Art, usePageTitle } from '../site/ui';
 
 /** Passwordless sign-in: a magic link by email, or Google. */
@@ -11,6 +11,10 @@ export default function LoginPage() {
   const linkProblem = useLinkProblem();
   const [params] = useSearchParams();
   const next = params.get('next') || '/dashboard';
+  // a sign-in that didn't start at checkout shouldn't be sent there later
+  useEffect(() => {
+    if (!params.get('next')?.startsWith('/order/')) forgetDestination();
+  }, [params]);
   const [email, setEmail] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState('');

@@ -10,6 +10,7 @@ import { supabase } from '../../lib/supabase';
 import { TEMPLATES } from '../../templates/registry';
 import { usePageTitle } from '../../site/ui';
 import { Badge, Button, Card, Empty, ErrorNote, Field, Input, Modal, PageTitle, Select, Spinner, TabLinks, Textarea, fmtDate, must, peso, useAction, useLoad } from '../kit';
+import { ADMIN } from '../adminPath';
 
 type Obj = Record<string, unknown>;
 
@@ -115,13 +116,13 @@ export default function Catalog() {
     <>
       <PageTitle eyebrow="Admin" title="Catalog" />
       <div className="mb-6">
-        <TabLinks tabs={DEFS.map((d) => ({ to: `/admin/catalog/${d.table}`, label: d.title }))} />
+        <TabLinks tabs={DEFS.map((d) => ({ to: `${ADMIN}/catalog/${d.table}`, label: d.title }))} />
       </div>
       <Routes>
         {DEFS.map((d) => (
           <Route key={d.table} path={d.table} element={<TableEditor def={d} />} />
         ))}
-        <Route path="*" element={<Navigate to="/admin/catalog/templates" replace />} />
+        <Route path="*" element={<Navigate to={`${ADMIN}/catalog/templates`} replace />} />
       </Routes>
     </>
   );

@@ -11,6 +11,7 @@ import { useAuth } from '../auth';
 import { uploadSiteAsset } from '../media';
 import { Badge, Button, Card, Empty, ErrorNote, Field, Input, PageTitle, Select, Spinner, Textarea, copyText, errMsg, fmtDate, must, toast, useAction, useLoad } from '../kit';
 import type { PaymentSettings } from '../orders';
+import { ADMIN } from '../adminPath';
 
 export default function People({ tab }: { tab: 'customers' | 'inbox' | 'settings' }) {
   if (tab === 'inbox') return <Inbox />;
@@ -128,7 +129,7 @@ function Customers() {
                       </td>
                       <td className="py-2.5 pr-3">
                         {s ? (
-                          <Link to={`/admin/orders?q=${encodeURIComponent(p.email ?? p.full_name ?? '')}`} className="hover:underline">
+                          <Link to={`${ADMIN}/orders?q=${encodeURIComponent(p.email ?? p.full_name ?? '')}`} className="hover:underline">
                             {s.n} · ₱{s.spent.toLocaleString('en-PH')}
                           </Link>
                         ) : (
@@ -141,7 +142,6 @@ function Customers() {
                           <Select value={p.role} onChange={(e) => changeRole(p, e.target.value as Role)} className="!w-auto !py-1 !text-[15px]" aria-label={`Role of ${p.email}`}>
                             <option value="customer">Customer</option>
                             <option value="staff">Staff</option>
-                            <option value="admin">Admin</option>
                           </Select>
                         ) : (
                           <Badge tone={p.role === 'customer' ? 'gray' : 'blue'}>{p.role}</Badge>

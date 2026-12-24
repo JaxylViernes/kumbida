@@ -33,6 +33,7 @@ import {
   type Payment,
 } from '../kit';
 import { PaymentRow } from '../orders';
+import { ADMIN } from '../adminPath';
 
 const OrderAdmin = lazy(() => import('./OrderAdmin'));
 const Catalog = lazy(() => import('./Catalog'));
@@ -44,15 +45,15 @@ export const CUSTOMER = 'customer:profiles!orders_customer_id_fkey(email, full_n
 function AdminShell({ children }: { children: React.ReactNode }) {
   const { isAdmin } = useAuth();
   const nav = [
-    { to: '/admin', label: 'Overview', end: true },
-    { to: '/admin/orders', label: 'Orders' },
-    { to: '/admin/payments', label: 'Payments' },
-    { to: '/admin/customers', label: 'Customers' },
-    { to: '/admin/inbox', label: 'Inbox' },
+    { to: ADMIN, label: 'Overview', end: true },
+    { to: `${ADMIN}/orders`, label: 'Orders' },
+    { to: `${ADMIN}/payments`, label: 'Payments' },
+    { to: `${ADMIN}/customers`, label: 'Customers' },
+    { to: `${ADMIN}/inbox`, label: 'Inbox' },
     ...(isAdmin
       ? [
-          { to: '/admin/catalog', label: 'Catalog' },
-          { to: '/admin/settings', label: 'Settings' },
+          { to: `${ADMIN}/catalog`, label: 'Catalog' },
+          { to: `${ADMIN}/settings`, label: 'Settings' },
         ]
       : []),
   ];
@@ -82,7 +83,7 @@ export default function Admin() {
               <Route path="inbox" element={lazyPage(<People tab="inbox" />)} />
               <Route path="catalog/*" element={lazyPage(<Catalog />)} />
               <Route path="settings" element={lazyPage(<People tab="settings" />)} />
-              <Route path="*" element={<Navigate to="/admin" replace />} />
+              <Route path="*" element={<Navigate to={ADMIN} replace />} />
             </Routes>
           </AdminShell>
         }
@@ -131,14 +132,14 @@ function Overview() {
     <>
       <PageTitle eyebrow="Kumbida" title="Overview" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Link to="/admin/payments">
+        <Link to={`${ADMIN}/payments`}>
           <Stat label="Payments to verify" value={data.pending} sub={data.pending ? 'Tap to review' : 'All clear'} />
         </Link>
-        <Link to="/admin/orders?status=in_review">
+        <Link to={`${ADMIN}/orders?status=in_review`}>
           <Stat label="Invitations to review" value={data.review} sub={data.review ? 'Waiting for the team' : 'All clear'} />
         </Link>
         <Stat label={`Revenue · ${month}`} value={peso(data.revenue)} sub="Verified payments" />
-        <Link to="/admin/inbox">
+        <Link to={`${ADMIN}/inbox`}>
           <Stat label="Unread messages" value={data.inbox} sub="Contact form" />
         </Link>
       </div>
@@ -150,7 +151,7 @@ function Overview() {
             <ul className="divide-y divide-olive/10">
               {data.upcoming.map((o) => (
                 <li key={o.id}>
-                  <Link to={`/admin/orders/${o.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:bg-olive/[.03]">
+                  <Link to={`${ADMIN}/orders/${o.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:bg-olive/[.03]">
                     <span>
                       <span className="block font-serif text-[17px] text-ink">{o.customer?.full_name || o.customer?.email}</span>
                       <span className="font-caps text-[9.5px] uppercase tracking-[0.14em] text-ink/45">
@@ -167,7 +168,7 @@ function Overview() {
             </ul>
           )}
         </Card>
-        <Card title="Latest orders" action={<Link to="/admin/orders" className="font-caps text-[10px] uppercase tracking-[0.16em] text-olive underline decoration-gold/50 underline-offset-4">All orders</Link>}>
+        <Card title="Latest orders" action={<Link to={`${ADMIN}/orders`} className="font-caps text-[10px] uppercase tracking-[0.16em] text-olive underline decoration-gold/50 underline-offset-4">All orders</Link>}>
           {data.recent.length === 0 ? <Empty>No orders yet.</Empty> : <OrderTable rows={data.recent} compact />}
         </Card>
       </div>
@@ -246,9 +247,9 @@ function OrderTable({ rows, compact }: { rows: OrderRow[]; compact?: boolean }) 
           {rows.map((o) => {
             const inv = one(o.invitation);
             return (
-              <tr key={o.id} onClick={() => navigate(`/admin/orders/${o.id}`)} className="cursor-pointer border-b border-olive/8 last:border-0 hover:bg-olive/[.035]">
+              <tr key={o.id} onClick={() => navigate(`${ADMIN}/orders/${o.id}`)} className="cursor-pointer border-b border-olive/8 last:border-0 hover:bg-olive/[.035]">
                 <td className="py-2.5 pr-3">
-                  <Link to={`/admin/orders/${o.id}`} className="text-olive hover:underline" onClick={(e) => e.stopPropagation()}>
+                  <Link to={`${ADMIN}/orders/${o.id}`} className="text-olive hover:underline" onClick={(e) => e.stopPropagation()}>
                     {o.order_no}
                   </Link>
                   <span className="block font-caps text-[9px] uppercase tracking-[0.12em] text-ink/40">{fmtDate(o.created_at)}</span>
@@ -313,13 +314,13 @@ function PaymentsQueue() {
             <li key={p.id} className="rounded-[10px] border border-olive/10 bg-white/70 p-3">
               {p.order && (
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
-                  <Link to={`/admin/orders/${p.order.id}`} className="font-serif text-[17px] text-olive hover:underline">
+                  <Link to={`${ADMIN}/orders/${p.order.id}`} className="font-serif text-[17px] text-olive hover:underline">
                     {p.order.order_no} · {p.order.customer?.full_name || p.order.customer?.email}
                   </Link>
                   <span className="flex items-center gap-2 font-serif text-[15px] text-ink/65">
                     Order total {peso(p.order.total)}
                     {Number(p.amount) !== Number(p.order.total) && <Badge tone="amber">Amount differs</Badge>}
-                    <Link to={`/admin/orders/${p.order.id}`} aria-label="Open order" className="text-olive/60 hover:text-olive">
+                    <Link to={`${ADMIN}/orders/${p.order.id}`} aria-label="Open order" className="text-olive/60 hover:text-olive">
                       <ArrowRight size={15} />
                     </Link>
                   </span>

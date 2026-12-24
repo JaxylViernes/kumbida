@@ -39,6 +39,7 @@ import {
 } from '../kit';
 import { GuestbookPanel, GuestsPanel, PaymentsPanel, RsvpPanel, Thread, Timeline } from '../orders';
 import { CUSTOMER } from './Admin';
+import { ADMIN } from '../adminPath';
 
 type Row = Order & { customer: { email: string | null; full_name: string | null; phone: string | null } | null; invitation: Invitation | Invitation[] | null };
 
@@ -49,7 +50,7 @@ export default function OrderAdmin() {
   if (error) return <ErrorNote>{error}</ErrorNote>;
   if (!data) return <Spinner />;
   const inv = one(data.invitation);
-  const base = `/admin/orders/${id}`;
+  const base = `${ADMIN}/orders/${id}`;
   const cfg = (inv?.draft_config ?? inv?.config ?? {}) as { couple?: { one?: { first?: string }; two?: { first?: string } } };
   const names = cfg.couple?.one?.first ? (cfg.couple.two?.first ? `${cfg.couple.one.first} & ${cfg.couple.two.first}` : cfg.couple.one.first) : data.customer?.full_name || data.customer?.email || data.order_no;
 
@@ -169,7 +170,7 @@ function InvitationAdmin({ order, inv, reload }: { order: Order; inv: Invitation
         {pendingEdits && live && <p className="italic text-[#7a531a]">The working copy has changes guests don’t see yet. Publish to push them live.</p>}
       </div>
       <div className="flex flex-wrap gap-2">
-        <LinkButton to={`/admin/invitations/${inv.id}/edit`} size="sm">
+        <LinkButton to={`${ADMIN}/invitations/${inv.id}/edit`} size="sm">
           <PenLine size={13} /> Open in builder
         </LinkButton>
         <LinkButton to={previewUrl(inv)} external size="sm" variant="ghost">

@@ -1,8 +1,9 @@
 import type { Session } from '@supabase/supabase-js';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { supabase, type Profile } from '../lib/supabase';
+import { ADMIN } from './adminPath';
 
 interface AuthState {
   session: Session | null;
@@ -13,6 +14,8 @@ interface AuthState {
   isAdmin: boolean;
   signInWithEmail: (email: string, redirectTo?: string) => Promise<string | null>;
   signInWithGoogle: (redirectTo?: string) => Promise<string | null>;
+  /** email + password, for the team (customers use the email link) */
+  signInWithPassword: (email: string, password: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -67,6 +70,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: absolute(redirectTo) } });
         return error ? error.message : null;
       },
+      signInWithPassword: async (email, password) => {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        // one message for every failure, so it never reveals which emails have accounts
+        return error ? 'That email and password don’t match.' : null;
+      },
       signOut: async () => {
         await supabase.auth.signOut();
       },
@@ -107,16 +115,34 @@ export function rememberDestination(path: string) {
   }
 }
 
+/** Forget a saved destination (a fresh sign-in that didn't start at checkout shouldn't use it). */
+export function forgetDestination() {
+  try {
+    localStorage.removeItem(PENDING_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 /**
- * After signing in or signing up, continue to the page the visitor was heading
- * to — even when the email link or Google brings them back somewhere else.
+ * After signing in or signing up *from checkout*, continue to the checkout —
+ * even when the email link or Google brings the visitor back somewhere else.
+ * It only acts on a sign-in that happens during this visit (or arrives by a
+ * sign-in link), never on someone who was already signed in.
  */
 export function ResumeAfterLogin() {
-  const { session } = useAuth();
+  const { session, loading } = useAuth();
   const navigate = useNavigate();
   const loc = useLocation();
+  const sawSignedOut = useRef(false);
   useEffect(() => {
-    if (!session) return;
+    if (loading) return;
+    if (!session) {
+      sawSignedOut.current = true;
+      return;
+    }
+    if (!sawSignedOut.current && !ARRIVED_BY_LINK) return;
+    sawSignedOut.current = false;
     let pending: { path?: string; at?: number } | null = null;
     try {
       pending = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
@@ -124,11 +150,11 @@ export function ResumeAfterLogin() {
     } catch {
       return;
     }
-    const fresh = pending?.at && Date.now() - pending.at < 60 * 60 * 1000; // an hour
+    const fresh = pending?.at && Date.now() - pending.at < 30 * 60 * 1000; // half an hour
     const path = pending?.path;
-    if (fresh && path && path.startsWith('/') && !path.startsWith('//') && path !== loc.pathname + loc.search) navigate(path, { replace: true });
+    if (fresh && path && path.startsWith('/order/') && path !== loc.pathname + loc.search) navigate(path, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session]);
+  }, [session, loading]);
   return null;
 }
 
@@ -158,9 +184,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 /** Staff/admin only. (The database enforces this too — this just hides the UI.) */
 export function RequireStaff({ children }: { children: ReactNode }) {
   const { session, profile, loading, isStaff } = useAuth();
-  const loc = useLocation();
   if (loading || (session && !profile)) return <Checking />;
-  if (!session) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname)}`} replace />;
+  if (!session) return <Navigate to={`${ADMIN}/login`} replace />;
   if (!isStaff) return <Navigate to="/dashboard" replace />;
   return <>{children}</>;
 }

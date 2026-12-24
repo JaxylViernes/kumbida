@@ -6,6 +6,7 @@ import { ButtonLink, Container, SiteLayout, usePageTitle } from '../site/ui';
 import HomePage from '../site/HomePage';
 import PricingPage from '../site/PricingPage';
 import FaqPage from '../site/FaqPage';
+import { ADMIN } from './adminPath';
 
 const page = <T,>(load: () => Promise<T>, pick: (m: T) => React.ComponentType) => lazy(() => load().then((m) => ({ default: pick(m) })));
 
@@ -21,6 +22,7 @@ const RefundsPage = page(info, (m) => m.RefundsPage);
 const LoginPage = lazy(() => import('./LoginPage'));
 const Dashboard = lazy(() => import('./dashboard/Dashboard'));
 const Admin = lazy(() => import('./admin/Admin'));
+const AdminLogin = lazy(() => import('./admin/AdminLogin'));
 
 /** The Kumbida platform: storefront, sign-in, customer dashboard and admin. */
 function NotFound() {
@@ -74,8 +76,9 @@ export default function PlatformApp() {
                 </RequireAuth>
               }
             />
+            <Route path={`${ADMIN}/login`} element={<AdminLogin />} />
             <Route
-              path="/admin/*"
+              path={`${ADMIN}/*`}
               element={
                 <RequireStaff>
                   <Admin />
