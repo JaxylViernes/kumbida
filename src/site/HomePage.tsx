@@ -153,7 +153,6 @@ function Hero() {
         <i />
         <i />
       </div>
-      <Art name="hero-left" className="kb-hero-art is-left" />
       <Art name="hero-right" className="kb-hero-art is-right" />
       <Container className="relative grid items-center gap-6 pb-14 pt-9 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pb-28 lg:pt-20">
         <div className="kb-hero-copy text-center lg:text-left">
@@ -172,8 +171,7 @@ function Hero() {
             </span>
           </h1>
           <p className="mx-auto mt-5 max-w-[520px] font-serif text-[19px] leading-relaxed text-ink/70 sm:text-[21px] lg:mx-0">
-            A wax seal to break, a bottle washed ashore, a pop-up card that stands up. RSVPs come straight to you, all in one link
-            your guests open on their phone.
+            Wax seals, pop-up cards and RSVPs that come straight to you, all in one link your guests open on their phone.
           </p>
           <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
             <ButtonLink to="/templates" className="kb-shine w-full sm:w-auto">
@@ -214,7 +212,6 @@ function Hero() {
           <p className="kb-name" key={cur.slug}>
             <span>{cur.name}</span>
           </p>
-          <Postmark className="kb-stamp-hero" />
           <div className="kb-chip is-rsvp" aria-hidden="true">
             <span className="kb-chip-dot">
               <Check size={13} strokeWidth={2.4} />
@@ -223,16 +220,6 @@ function Hero() {
               <b>Tita Marites</b> is coming
               <small>2 seats · just now</small>
             </span>
-          </div>
-          <div className="kb-chip is-count" aria-hidden="true">
-            <small>The big day in</small>
-            <b>
-              <span>173</span>d <span>19</span>h <span>04</span>m
-            </b>
-          </div>
-          <div className="kb-chip is-wish" aria-hidden="true">
-            <span className="font-script text-[24px] leading-none text-gold">“</span>
-            <span>So happy for you both! See you on the dance floor.</span>
           </div>
         </div>
       </Container>

@@ -1,7 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { supabase, type Profile } from '../lib/supabase';
 
 interface AuthState {
@@ -76,6 +76,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+const PENDING_KEY = 'kumbida:after-login';
+
+/** Remember where a signed-out visitor was heading (e.g. checkout), so sign-in can take them back. */
+export function rememberDestination(path: string) {
+  try {
+    localStorage.setItem(PENDING_KEY, JSON.stringify({ path, at: Date.now() }));
+  } catch {
+    /* private mode: the ?next= link still works */
+  }
+}
+
+/**
+ * After signing in or signing up, continue to the page the visitor was heading
+ * to — even when the email link or Google brings them back somewhere else.
+ */
+export function ResumeAfterLogin() {
+  const { session } = useAuth();
+  const navigate = useNavigate();
+  const loc = useLocation();
+  useEffect(() => {
+    if (!session) return;
+    let pending: { path?: string; at?: number } | null = null;
+    try {
+      pending = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+      localStorage.removeItem(PENDING_KEY);
+    } catch {
+      return;
+    }
+    const fresh = pending?.at && Date.now() - pending.at < 60 * 60 * 1000; // an hour
+    const path = pending?.path;
+    if (fresh && path && path.startsWith('/') && !path.startsWith('//') && path !== loc.pathname + loc.search) navigate(path, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session]);
+  return null;
 }
 
 export function useAuth() {

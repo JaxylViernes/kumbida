@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { AuthProvider, RequireAuth, RequireStaff } from './auth';
+import { AuthProvider, RequireAuth, RequireStaff, ResumeAfterLogin } from './auth';
 import { ButtonLink, Container, SiteLayout, usePageTitle } from '../site/ui';
 // home (and the pricing/FAQ blocks it shows) load with the app; other pages on demand
 import HomePage from '../site/HomePage';
@@ -48,6 +48,7 @@ export default function PlatformApp() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <AuthProvider>
+        <ResumeAfterLogin />
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route element={<SiteLayout />}>

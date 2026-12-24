@@ -10,7 +10,7 @@ import { rpc as restRpc } from '../lib/rest';
 import { findTemplate } from '../templates/registry';
 import { FEATURED_PACKAGE, useCatalog } from '../site/data';
 import { Container, img, usePageTitle } from '../site/ui';
-import { useAuth } from './auth';
+import { rememberDestination, useAuth } from './auth';
 import { Button, Field, Input, Textarea, Toaster, errMsg, peso, rpc, toast } from './kit';
 
 export default function OrderPage() {
@@ -83,6 +83,7 @@ export default function OrderPage() {
     e.preventDefault();
     if (!session) {
       const here = `/order/${slug}?${new URLSearchParams({ ...Object.fromEntries(params), package: pkg.slug, ...(date ? { date } : {}) })}`;
+      rememberDestination(here);
       navigate(`/login?next=${encodeURIComponent(here)}`);
       return;
     }
