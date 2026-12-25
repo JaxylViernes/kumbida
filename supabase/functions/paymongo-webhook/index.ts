@@ -4,8 +4,10 @@
 //
 // Secrets:
 //   PAYMONGO_WEBHOOK_SECRET   whsk_... (shown when you create the webhook)
+//   RESEND_API_KEY            for the receipt email (see _shared/receipt.ts)
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { sendReceiptsForOrder } from '../_shared/receipt.ts';
 
 const enc = new TextEncoder();
 
@@ -68,6 +70,14 @@ Deno.serve(async (req) => {
   if (error) {
     console.error('record_paymongo_payment failed', error);
     return new Response('error', { status: 500 }); // PayMongo will retry
+  }
+  // email the customer their receipt; a mail problem must never make PayMongo retry the payment
+  if (data === 'paid') {
+    try {
+      await sendReceiptsForOrder(db, orderId);
+    } catch (e) {
+      console.error('receipt email failed', e);
+    }
   }
   return new Response(String(data), { status: 200 });
 });

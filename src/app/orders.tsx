@@ -73,6 +73,15 @@ const WALLET: Record<string, string> = {
   card: 'Card', dob: 'Online banking', billease: 'BillEase',
 };
 
+/** Email the customer a receipt for what was just confirmed. Never blocks or fails the action. */
+async function emailReceipt(orderId: string) {
+  const { error } = await supabase.functions.invoke('send-receipt', { body: { order_id: orderId } });
+  if (error) {
+    console.warn('[receipt] not sent', error);
+    toast('Payment saved, but the receipt email could not be sent. Check the send-receipt setup.', true);
+  } else toast('Receipt emailed to the customer');
+}
+
 /** Hands the customer to PayMongo's hosted checkout. */
 function PayOnline({ order }: { order: Order }) {
   const { busy, run } = useAction();
@@ -179,6 +188,7 @@ export function PaymentRow({ p, staff, onChange }: { p: Payment; staff: boolean;
   const review = (approve: boolean) =>
     run(async () => {
       await rpc('review_payment', { p_payment_id: p.id, p_approve: approve, p_reason: approve ? null : reason.trim() || null });
+      if (approve) void emailReceipt(p.order_id);
       setRejecting(false);
       onChange();
     }, approve ? 'Payment verified' : 'Payment rejected');
@@ -282,6 +292,7 @@ function RecordPayment({ order, due, onDone }: { order: Order; due: number; onDo
               onClick={() =>
                 run(async () => {
                   await rpc('record_payment', { p_order_id: order.id, p_method: method, p_amount: n, p_reference: ref.trim() || null, p_paid_at: new Date(`${day}T12:00:00+08:00`).toISOString() });
+                  void emailReceipt(order.id);
                   setOpen(false);
                   setRef('');
                   onDone();
