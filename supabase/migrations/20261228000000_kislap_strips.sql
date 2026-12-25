@@ -42,7 +42,8 @@ declare
   v_ok boolean;
 begin
   select * into i from public.invitations where slug = lower(p_slug);
-  if not found or not public.invitation_live(i) then raise exception 'Invitation not found.'; end if;
+  -- same rule as invitation_live(), written out so this works whether or not that helper exists
+  if not found or not (i.status = 'published' or (i.published_at is not null and i.status in ('draft', 'in_review'))) then raise exception 'Invitation not found.'; end if;
   if v_key = '' then raise exception 'Please write your full name.'; end if;
 
   -- only a guest who said yes can send a strip
@@ -74,7 +75,8 @@ create or replace function public.approved_strips(p_slug text)
 returns table (name text, image text) language sql stable security definer set search_path = public as $$
   select s.name, s.image
   from public.rsvp_strips s join public.invitations i on i.id = s.invitation_id
-  where i.slug = lower(p_slug) and s.approved and public.invitation_live(i)
+  where i.slug = lower(p_slug) and s.approved
+    and (i.status = 'published' or (i.published_at is not null and i.status in ('draft', 'in_review')))
   order by s.created_at desc limit 24;
 $$;
 revoke all on function public.approved_strips(text) from public;
