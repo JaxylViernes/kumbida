@@ -6,3 +6,6 @@ dist
 
 # original artwork (optimised copies live in public/templates)
 art-source
+
+# browser-test output
+kislap-e2e-out/

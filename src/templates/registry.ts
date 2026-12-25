@@ -15,8 +15,9 @@ import { enchantedEighteenthSample } from './enchanted-eighteenth/sample';
 import { metamorphosisSample } from './metamorphosis/sample';
 import { papelSample } from './papel/sample';
 import { islaSample } from './isla/sample';
+import { kislapSample } from './kislap/sample';
 
-export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis' | 'papel' | 'isla';
+export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis' | 'papel' | 'isla' | 'kislap';
 
 /** Layouts that use the debut content model (and the debut builder). */
 export const isDebutLayout = (l?: LayoutKey) => l === 'debut' || l === 'metamorphosis';
@@ -171,6 +172,19 @@ export const TEMPLATES: TemplateDef[] = [
     features: ['Holographic invitation pass that tilts and opens into wings', 'Scroll-scrubbed metamorphosis: chrysalis to butterfly to her name', 'Her story as a butterfly specimen diagram', 'Years that glide sideways as you scroll', 'Odometer countdown', '“The Eighteen”: every tradition as a grid of butterflies', 'Personal “You are Rose No. 08” highlights', 'Hour-by-hour program clock', 'Drawn route to the venue, map on demand', 'Palette as a flower of wings', 'Wishes released as butterflies', 'RSVP with a burst of wings', 'Butterfly cursor on desktop', 'No photos needed'],
     preview: '/previews/metamorphosis.jpg',
     sample: metamorphosisSample,
+  },
+  {
+    slug: 'kislap',
+    name: 'Kislap',
+    layout: 'kislap',
+    tagline: 'A photobooth that prints your invitation',
+    description:
+      'Guests step into a photobooth. The curtain opens, the countdown ticks 3, 2, 1, the flash pops and your invitation prints out as a photo strip. A playful, glossy design for couples and celebrants who want a first impression people screenshot and share.',
+    tags: ['Playful', 'Modern', 'Debut'],
+    swatches: ['#C81E3A', '#FFE9A3', '#A9D3F5', '#1B1719'],
+    features: ['Photobooth curtain opening and a printed photo strip', 'Digicam countdown and thermal-paper tickets', 'Contact sheet story, pile of prints and a film in a viewfinder', 'Guests can make their own photo strip as their RSVP', 'Wedding, debut and birthday versions in Taglish or English', 'Three colorways'],
+    preview: '/previews/kislap.jpg',
+    sample: kislapSample,
   },
 ];
 

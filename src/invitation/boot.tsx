@@ -16,6 +16,7 @@ const LAYOUTS: Record<LayoutKey, () => Promise<{ default: React.ComponentType }>
   metamorphosis: () => import('../templates/metamorphosis/MetamorphosisApp'),
   papel: () => import('../templates/papel/PapelApp'),
   isla: () => import('../templates/isla/IslaApp'),
+  kislap: () => import('../templates/kislap/KislapApp'),
 };
 
 /** Device hints used by the CSS to keep phones smooth, plus the ?fps=1 debug meter. */
