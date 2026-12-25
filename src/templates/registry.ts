@@ -16,8 +16,9 @@ import { metamorphosisSample } from './metamorphosis/sample';
 import { papelSample } from './papel/sample';
 import { islaSample } from './isla/sample';
 import { kislapSample } from './kislap/sample';
+import { hiyawanSample } from './hiyawan/sample';
 
-export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis' | 'papel' | 'isla' | 'kislap';
+export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis' | 'papel' | 'isla' | 'kislap' | 'hiyawan';
 
 /** Layouts that use the debut content model (and the debut builder). */
 export const isDebutLayout = (l?: LayoutKey) => l === 'debut' || l === 'metamorphosis';
@@ -185,6 +186,19 @@ export const TEMPLATES: TemplateDef[] = [
     features: ['Photobooth curtain opening and a printed photo strip', 'Digicam countdown and thermal-paper tickets', 'Contact sheet story, pile of prints and a film in a viewfinder', 'Guests can make their own photo strip as their RSVP', 'Wedding, debut and birthday versions in Taglish or English', 'Three colorways'],
     preview: '/previews/kislap.jpg',
     sample: kislapSample,
+  },
+  {
+    slug: 'hiyawan',
+    name: 'Hiyawan',
+    layout: 'hiyawan',
+    tagline: 'Your day, the main event',
+    description:
+      'The celebration as a sold-out concert, and you are the headliner. Guests tear a foil ticket to enter, a crowd of light sticks switches on and the LED wall spells your name. Then the story is a tour poster, the countdown a stage monitor, the entourage a festival lineup, and every guest who says yes gets a light stick that joins the crowd, and can turn their phone into one. For weddings, debuts and birthdays.',
+    tags: ['Playful', 'Modern', 'Debut'],
+    swatches: ['#0B0C10', '#FF4F3A', '#D6FF3D', '#6FE3FF'],
+    features: ['Tear-the-ticket opening on a foil concert ticket', 'A crowd of light sticks that switches on, back to front', 'Your name on an LED wall, under slow stage beams', 'Wedding, debut and birthday tours in Taglish or English', 'Backstage passes, a setlist, a lineup poster and a merch booth', 'Guests pick a light stick and topper, join the crowd, and get a shareable ticket', 'Three colorways: Coral, Bughaw and Rosas'],
+    preview: '/previews/hiyawan.jpg',
+    sample: hiyawanSample,
   },
 ];
 
