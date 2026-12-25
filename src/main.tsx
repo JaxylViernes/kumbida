@@ -25,6 +25,8 @@ interface PublicInvitation {
   status: string;
   /** false when opened with a preview token (replies aren't saved) */
   live?: boolean;
+  /** false while the order behind a preview hasn't been paid (the page is then watermarked) */
+  paid?: boolean;
   guest: { name: string; seats: number } | null;
 }
 
@@ -73,6 +75,7 @@ async function startLive(slug: string) {
   const base = client && client.template === inv.template_slug ? deepMerge(template.sample, client.config) : template.sample;
   const config = deepMerge(base, inv.config);
   // drafts opened with a preview token stay in demo mode (replies aren't saved)
+  if (inv.paid === false) (await import('./invitation/guard')).armPaymentGuard();
   const meta = (inv.live ?? inv.status === 'published') ? { id: inv.id, slug: inv.slug, guestToken, guest: inv.guest } : null;
   return bootInvitation(root, config, meta, template.layout);
 }
@@ -85,6 +88,7 @@ async function startPreview(slug: string) {
   try {
     const saved = JSON.parse(localStorage.getItem('kumbida-preview') || 'null');
     if (saved?.template === slug) config = saved.config;
+    if (saved?.template === slug && saved.paid === false) (await import('./invitation/guard')).armPaymentGuard();
   } catch {
     /* fall back to the sample */
   }

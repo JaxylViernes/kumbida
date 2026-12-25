@@ -4,6 +4,8 @@
 //
 // Secrets:
 //   PAYMONGO_WEBHOOK_SECRET   whsk_... (shown when you create the webhook)
+//   PAYMONGO_SECRET_KEY       optional here: when it starts with sk_live, TEST-mode events are refused,
+//                             so play-money payments can never mark a real order paid
 //   RESEND_API_KEY            for the receipt email (see _shared/receipt.ts)
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
@@ -46,6 +48,8 @@ Deno.serve(async (req) => {
   if (!parts.t || !given || !safeEqual(await hmacHex(secret, `${parts.t}.${raw}`), given)) {
     return new Response('Invalid signature', { status: 401 });
   }
+  // a live account only accepts live money
+  if ((Deno.env.get('PAYMONGO_SECRET_KEY') ?? '').startsWith('sk_live') && !live) return new Response('test event ignored', { status: 200 });
   // Ignore replays older than 10 minutes.
   if (Math.abs(Date.now() / 1000 - Number(parts.t)) > 600) return new Response('Stale', { status: 400 });
 
@@ -56,6 +60,8 @@ Deno.serve(async (req) => {
   const orderId = session?.attributes?.metadata?.order_id;
   const payment = session?.attributes?.payments?.[0];
   if (!orderId || !payment) return new Response('ignored: no order', { status: 200 });
+  // only a payment PayMongo marks as paid, in pesos, counts
+  if (payment.attributes?.status !== 'paid' || (payment.attributes?.currency ?? 'PHP') !== 'PHP') return new Response('ignored: not a paid PHP payment', { status: 200 });
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { persistSession: false },

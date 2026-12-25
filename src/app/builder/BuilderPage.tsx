@@ -24,6 +24,8 @@ type Loaded = Invitation & { order: Order };
 
 /** The preview iframe reads the content from here (same origin). */
 export const PREVIEW_KEY = 'kumbida-preview';
+/** order states that mean the money is in; before these every preview is watermarked */
+const PAID_STATES = ['paid', 'in_review', 'changes_requested', 'published', 'completed'];
 
 export default function BuilderPage({ staff = false }: { staff?: boolean }) {
   const { id = '' } = useParams();
@@ -54,12 +56,12 @@ function Editor({ inv, staff, reload }: { inv: Loaded; staff: boolean; reload: (
   // ── preview ──
   const pushPreview = useCallback(() => {
     try {
-      localStorage.setItem(PREVIEW_KEY, JSON.stringify({ template: inv.template_slug, config: latest.current }));
+      localStorage.setItem(PREVIEW_KEY, JSON.stringify({ template: inv.template_slug, config: latest.current, paid: staff || PAID_STATES.includes(inv.order.status) }));
     } catch {
       /* storage full: preview keeps the last version */
     }
     setPreviewKey((k) => k + 1);
-  }, [inv.template_slug]);
+  }, [inv.template_slug, inv.order.status, staff]);
   useEffect(pushPreview, [pushPreview]);
 
   // ── autosave ──
