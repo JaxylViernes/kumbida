@@ -7,13 +7,20 @@
  *
  * Every word is live text. Every picture has a drawn stand-in until its file arrives (see art.tsx).
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as RPointerEvent, ReactNode } from 'react';
+import { ChevronDown, Volume2, VolumeX } from 'lucide-react';
 import { useFonts } from '../../invitation/kit';
 import { BackStandIn, FrontStandIn, JarStandIn, LidStandIn, Layer, MiddleStandIn, MoonStandIn, OrchidStandIn, Pic, artSrc } from './art';
-import { A, dateParts, dayPhase, fmt, guest, inv, nameLines, slug } from './config';
+import { A, dateParts, dayPhase, fmt, foundCreatures, guest, inv, nameLines, slug, useStore } from './config';
 import { Forest } from './Fireflies';
+import { forestSound } from './sound';
+import { applyTestData } from './testHook';
+import { Dialog } from './ui';
 import './alitaptap.css';
+
+const Sections = lazy(() => import('./Sections'));
+if (import.meta.env.DEV) applyTestData();
 
 type Ph = 'ask' | 'answer' | 'jar' | 'free' | 'write' | 'awake' | 'done';
 
@@ -63,6 +70,7 @@ export default function AlitaptapApp() {
   const fresh = new URLSearchParams(location.search).has('fresh');
   const [ph, setPh] = useState<Ph>(() => {
     if (fresh) return 'ask';
+    if (dayPhase === 'day') return 'done'; // on the day itself the forest is already awake
     try {
       return localStorage.getItem(seenKey) ? 'done' : 'ask';
     } catch {
@@ -85,8 +93,18 @@ export default function AlitaptapApp() {
   const lineEls = useRef<(HTMLSpanElement | null)[]>([]);
   const forest = useRef<Forest | null>(null);
   const run = useRef(0); // a number that changes whenever the opening is cancelled (Skip, unmount)
-  const mode = useRef<'none' | 'jar' | 'rest' | 'script'>('none');
+  const mode = useRef<'none' | 'jar' | 'rest' | 'follow' | 'script'>('none');
   const finger = useRef<{ x: number; y: number } | null>(null);
+  const rootEl = useRef<HTMLDivElement>(null);
+  const hitEl = useRef<HTMLButtonElement>(null);
+  const tagEl = useRef<HTMLSpanElement>(null);
+  const target = useRef({ x: 0, y: 0 });
+  const pickAt = useRef(0);
+  const tagUntil = useRef(0);
+  const dawnAt = useRef(0);
+  const lastInput = useRef(performance.now());
+  const scrollV = useRef(0);
+  const lastTop = useRef(0);
   const [turn, setTurn] = useState(0); // 0..1: how far the lid has been turned
 
   const rel = useCallback((el: Element | null) => {
@@ -138,8 +156,8 @@ export default function AlitaptapApp() {
         const r = rel(last);
         f.guide.x = r.x + r.w + 6;
         f.guide.y = r.y + r.h * 0.18;
-        f.guide.glow = still ? 0.9 : 1;
-        mode.current = 'rest';
+        f.guide.glow = still ? 0 : 1;
+        mode.current = still ? 'none' : 'follow';
       }
     });
   }, [rel, still]);
@@ -175,11 +193,76 @@ export default function AlitaptapApp() {
         g.size = 1;
         g.trail = !still;
         g.glow += (1 - g.glow) * 0.05;
+      } else if (mode.current === 'follow') {
+        // the guide leads the walk: it drifts to whatever matters next, rests there, and sleeps when you stop
+        const vh = window.innerHeight;
+        if (now - pickAt.current > 160) {
+          pickAt.current = now;
+          let best = Infinity;
+          document.querySelectorAll<HTMLElement>('[data-guide]').forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.bottom < 60 || r.top > vh - 60 || !r.width) return;
+            const score = Math.abs((r.top + r.bottom) / 2 - vh * 0.42);
+            if (score < best) {
+              best = score;
+              const s = stage.current!.getBoundingClientRect();
+              target.current = { x: Math.min(window.innerWidth - 46, Math.max(30, r.right + 18)) - s.left, y: Math.min(vh - 70, Math.max(70, r.top + 2)) - s.top };
+            }
+          });
+        }
+        const sleeping = now - lastInput.current > 20000;
+        const k = sleeping ? 0.02 : 0.028 + Math.min(60, Math.abs(scrollV.current)) * 0.004;
+        const tx = target.current.x + (sleeping ? 0 : Math.sin(t * 0.9) * 6);
+        const ty = target.current.y + (sleeping ? 0 : Math.sin(t * 0.7 + 1) * 5);
+        const dx = tx - g.x;
+        const dy = ty - g.y;
+        const bend = Math.sin(t * 0.8) * 0.03; // the path curves, it never goes straight
+        g.x += dx * k - dy * bend * k * 10;
+        g.y += dy * k + dx * bend * k * 10;
+        g.size = 1;
+        g.trail = Math.hypot(dx, dy) > 14 && !sleeping;
+        g.glow += ((sleeping ? 0.3 : 1) - g.glow) * 0.04;
+      }
+      if (phRef.current === 'done' && !still) {
+        if (hitEl.current) hitEl.current.style.transform = `translate(${g.x - 24}px, ${g.y - 24}px)`;
+        if (tagEl.current) {
+          const w = tagEl.current.offsetWidth || 120;
+          const left = g.x + 16 + w > window.innerWidth - 6;
+          tagEl.current.style.opacity = now < tagUntil.current ? '1' : '0';
+          tagEl.current.style.transform = `translate(${left ? g.x - w - 16 : g.x + 16}px, ${g.y + 8}px)`;
+        }
+      }
+      // scroll speed, and the dawn that arrives as the clearing comes into view
+      const root = rootEl.current;
+      if (root) {
+        scrollV.current = scrollV.current * 0.8 + (root.scrollTop - lastTop.current) * 0.2;
+        lastTop.current = root.scrollTop;
+        if (now - dawnAt.current > 100) {
+          dawnAt.current = now;
+          const c = document.querySelector('.al-closing');
+          const d = c ? Math.min(1, Math.max(0, 1.15 - c.getBoundingClientRect().top / window.innerHeight)) : 0;
+          root.style.setProperty('--dawn', d.toFixed(2));
+          root.style.setProperty('--away', Math.min(1, root.scrollTop / (window.innerHeight * 0.6)).toFixed(2));
+        }
       }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [rel, still]);
+
+  // any sign of life wakes the sleeping guide
+  useEffect(() => {
+    const wake = () => (lastInput.current = performance.now());
+    const root = rootEl.current!;
+    const evs = ['scroll', 'pointerdown', 'keydown', 'touchstart', 'wheel'] as const;
+    evs.forEach((e) => root.addEventListener(e, wake, { passive: true }));
+    window.addEventListener('keydown', wake);
+    return () => {
+      evs.forEach((e) => root.removeEventListener(e, wake));
+      window.removeEventListener('keydown', wake);
+    };
+  }, []);
+
 
   // ── the opening, beat by beat ─────────────────────────────────────────────
 
@@ -197,6 +280,24 @@ export default function AlitaptapApp() {
       requestAnimationFrame(step);
     });
   }, []);
+
+  /** Tap the guide: it circles once. */
+  const circleGuide = useCallback(async () => {
+    const f = forest.current;
+    if (!f || mode.current !== 'follow') return;
+    lastInput.current = performance.now();
+    tagUntil.current = performance.now() + 5000;
+    mode.current = 'script';
+    const g = f.guide;
+    const c = { x: g.x, y: g.y - 26 };
+    const token = run.current;
+    g.trail = true;
+    await tween(1100, (k) => {
+      g.x = c.x + Math.sin(k * TAU) * 30;
+      g.y = c.y + 26 - Math.cos(k * TAU) * 26 + 0;
+    }, token);
+    if (run.current === token) mode.current = 'follow';
+  }, [tween]);
 
   const finish = useCallback(() => {
     try {
@@ -285,7 +386,7 @@ export default function AlitaptapApp() {
       }, token))) return;
     }
     // it rests beside the last word; hundreds of fireflies answer
-    mode.current = 'rest';
+    mode.current = 'follow';
     go('awake');
     f.setAmbient(f.capacity, 2800);
     await wait(2400);
@@ -342,9 +443,25 @@ export default function AlitaptapApp() {
   const guideName = guest.name ? fmt(A.words.guideOf, { name: guest.name }) : '';
   const venue = [inv.wedding.venueShort, inv.wedding.cityShort].filter(Boolean).join(' · ');
   const hero = ph === 'awake' || ph === 'done';
+  const [sound, setSound] = useState(false);
+  const toggleSound = () => void forestSound.toggle().then(setSound);
+  useEffect(() => () => { if (forestSound.on) void forestSound.toggle(); }, []);
+  /** the secrets ask the forest to swirl the fireflies round a circle the guest drew */
+  const swirl = useCallback((x: number, y: number, r: number) => forest.current?.swirl(x, y, r), []);
+  useEffect(() => {
+    if (ph !== 'done') return;
+    const root = rootEl.current!;
+    root.classList.add('is-scroll');
+    tagUntil.current = performance.now() + 7000;
+    void import('./Sections');
+    return () => root.classList.remove('is-scroll');
+  }, [ph]);
+  useEffect(() => {
+    if (ph === 'jar') void import('./Sections'); // fetch the rest of the forest while they turn the lid
+  }, [ph]);
 
   return (
-    <div className="al-root is-scroll" data-ph={ph} data-cw={A.colorway} data-still={still ? 1 : 0} lang={A.lang === 'en' ? 'en' : 'fil'}>
+    <div className="al-root" ref={rootEl} data-ph={ph} data-cw={A.colorway} data-still={still ? 1 : 0} lang={A.lang === 'en' ? 'en' : 'fil'}>
       <div className="al-stage" ref={stage}>
         <div className="al-layer al-back" aria-hidden="true">
           <Layer name="forest-back" fallback={<BackStandIn />} />
@@ -407,9 +524,13 @@ export default function AlitaptapApp() {
 
         <Split cls="al-front">{() => <Layer name="forest-front" fallback={<FrontStandIn />} />}</Split>
         <div className="al-grade" aria-hidden="true" />
+        <div className="al-dawn" aria-hidden="true" />
         <div className="al-dark" aria-hidden="true" />
         <div className="al-vignette" aria-hidden="true" />
 
+      </div>
+
+      <div className="al-page" data-on={ph === 'done'}>
         <main className="al-hero" aria-hidden={!hero && ph !== 'write'}>
           <p className="al-kicker al-fade">{A.words.kicker}</p>
           <h1 className="al-names" style={css({ '--n': Math.max(5, longestLine) })} aria-label={lines.join(' ')}>
@@ -419,11 +540,25 @@ export default function AlitaptapApp() {
               </span>
             ))}
           </h1>
-          <p className="al-date al-fade">{A.lang === 'en' ? dp.en : dp.tl}</p>
+          <p className="al-date al-fade" data-guide>{A.lang === 'en' ? dp.en : dp.tl}</p>
           <p className="al-venue al-fade">{venue}</p>
           {dayLine && <p className="al-dayline al-fade">{dayLine}</p>}
           {guideName && <p className="al-tag al-fade">{guideName}</p>}
+          {ph === 'done' && (
+            <a className="al-more" href="#al-moon" onClick={(e) => { e.preventDefault(); document.getElementById('al-moon')?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); }}>
+              <span>{A.words.scrollOn}</span>
+              <ChevronDown size={22} aria-hidden="true" />
+            </a>
+          )}
         </main>
+        {ph === 'done' && (
+          <Suspense fallback={null}>
+            <Sections onSwirl={swirl} />
+          </Suspense>
+        )}
+      </div>
+
+      <div className="al-stage-ui">
 
         <div className="al-ui">
           <div className="al-ask" data-show={ph === 'ask'}>
@@ -450,6 +585,22 @@ export default function AlitaptapApp() {
           </button>
         )}
       </div>
+
+      {ph === 'done' && !still && (
+        <>
+          <button type="button" ref={hitEl} className="al-ghit" onClick={() => void circleGuide()} aria-label={A.words.guideLabel} />
+          {guideName && (
+            <span className="al-gtag" ref={tagEl} aria-hidden="true">
+              {guideName}
+            </span>
+          )}
+        </>
+      )}
+      {ph === 'done' && (
+        <button type="button" className="al-sound" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? A.words.soundOff : A.words.soundOn}>
+          {sound ? <Volume2 size={22} aria-hidden="true" /> : <VolumeX size={22} aria-hidden="true" />}
+        </button>
+      )}
     </div>
   );
 }

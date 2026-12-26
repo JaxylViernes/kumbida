@@ -210,7 +210,7 @@ export const TEMPLATES: TemplateDef[] = [
       'An enchanted Philippine forest at night, woken by your guest. They politely ask permission (tabi-tabi po), free a firefly from a jar, and that same firefly writes your names in light and guides them through the whole invitation. Quiet, warm and a little mischievous. For weddings, debuts and birthdays.',
     tags: ['Night', 'Romantic', 'Debut'],
     swatches: ['#06201E', '#1F5A4A', '#F3EBD3', '#E6F27A'],
-    features: ['Ask the forest for permission, then free a firefly from a jar', 'The firefly writes your names in light and guides the walk', 'Hundreds of fireflies answer; leaves and orchids glow as it passes', 'Wedding, debut and birthday modes in Taglish or English', 'Three colorways: Gubat, Bukang-liwayway and Asul na Buwan'],
+    features: ['Ask the forest for permission, then free a firefly from a jar', 'The firefly writes your names in light and guides guests from section to section', 'A moon that grows toward the day, a story on river stones, photos in water drops', 'Two lit bahay kubo for ceremony and reception, with directions', 'RSVP across a river: each yes sends the guest’s own firefly across, with a shareable card', 'Wishes become floating lanterns; hidden creatures unlock a secret note', 'Wedding, debut and birthday modes in Taglish or English, three colorways'],
     preview: '/previews/alitaptap.jpg',
     sample: alitaptapSample,
   },

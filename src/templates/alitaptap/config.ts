@@ -45,3 +45,56 @@ export function dateParts() {
     evening: hh >= 16,
   };
 }
+
+export const up = (s: string) => s.toLocaleUpperCase('fil-PH');
+
+// ── small persisted stores: the colour the guest picked, the creatures found, their own firefly ──
+function store<T>(key: string, init: T) {
+  const full = `alitaptap:${key}:${slug()}`;
+  const listeners = new Set<(v: T) => void>();
+  let cur: T = (() => {
+    try {
+      const raw = localStorage.getItem(full);
+      return raw === null ? init : (JSON.parse(raw) as T);
+    } catch {
+      return init;
+    }
+  })();
+  return {
+    get: () => cur,
+    set(v: T) {
+      cur = v;
+      try {
+        localStorage.setItem(full, JSON.stringify(v));
+      } catch {
+        /* private mode */
+      }
+      listeners.forEach((f) => f(v));
+    },
+    subscribe(f: (v: T) => void) {
+      listeners.add(f);
+      return () => {
+        listeners.delete(f);
+      };
+    },
+  };
+}
+/** the dress-code colour the guest tapped (tints the flowers) */
+export const petalTint = store<string | null>('petal', null);
+/** which hidden creatures were found */
+export const foundCreatures = store<number[]>('creatures', []);
+/** the guest's own firefly: set once they've said yes */
+export const myFirefly = store<{ shuffle: number } | null>('mine', null);
+
+/** A small stable number from a name, so a guest keeps the same firefly. */
+export function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+import { useSyncExternalStore } from 'react';
+/** Read a persisted store in a component. */
+export function useStore<T>(s: { get: () => T; subscribe: (f: (v: T) => void) => () => void }): T {
+  return useSyncExternalStore((cb) => s.subscribe(() => cb()), s.get, s.get);
+}

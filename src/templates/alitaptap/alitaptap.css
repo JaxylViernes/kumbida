@@ -19,7 +19,7 @@
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
-.al-root.is-scroll { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+.al-root.is-scroll { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scroll-behavior: auto; }
 /* Bukang-liwayway: a misty dawn in peach and sage */
 .al-root[data-cw='liwayway'] { --al-night: #1d2a24; --al-fern: #6f8f78; --al-ivory: #fbf1e3; --al-fly: #fff0a8; --al-lamp: #f5b47a; }
 /* Asul na Buwan: silver blue */
@@ -27,7 +27,10 @@
 .al-root *, .al-root *::before, .al-root *::after { box-sizing: border-box; }
 .al-root :focus-visible { outline: 3px solid var(--al-fly); outline-offset: 3px; border-radius: 6px; }
 
-.al-stage { position: relative; width: 100%; height: 100%; min-height: 100svh; overflow: hidden; container-type: size; }
+.al-stage { position: fixed; inset: 0; overflow: hidden; }
+.al-stage-ui { position: fixed; inset: 0; z-index: 12; pointer-events: none; }
+.al-page { position: relative; z-index: 11; pointer-events: none; }
+.al-page[data-on='true'] { pointer-events: auto; }
 .al-layer, .al-split, .al-fx, .al-grade, .al-vignette, .al-mist { position: absolute; inset: 0; pointer-events: none; }
 .al-img, .al-svg { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
 .al-svg { overflow: visible; }
@@ -48,9 +51,6 @@
 .al-front { z-index: 9; }
 .al-grade { z-index: 10; }
 .al-vignette { z-index: 10; }
-.al-hero { z-index: 11; }
-.al-ui { z-index: 12; }
-.al-skip { z-index: 13; }
 
 /* ── the moon: it opens like an eye ── */
 .al-moonwrap { position: absolute; left: 50%; top: 5.5%; width: var(--moon); height: var(--moon); --moon: min(48vmin, 380px); transform: translateX(-50%); pointer-events: none; }
@@ -130,10 +130,10 @@
 .al-answer { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); margin: 0; text-align: center; font: italic 400 clamp(1.6rem, 7.4vw, 2.7rem) / 1.2 var(--f-note); color: var(--al-ivory); text-shadow: 0 0 22px rgba(230, 242, 122, 0.4); opacity: 0; transition: opacity 1.1s ease; padding: 0 24px; }
 .al-answer[data-show='true'] { opacity: 1; transition: opacity 1.4s ease 0.4s; }
 
-.al-skip { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; min-height: 44px; min-width: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(243, 235, 211, 0.5); background: rgba(3, 18, 16, 0.55); color: var(--al-ivory); font: 700 0.8rem / 1 var(--f-body); letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
+.al-skip { position: absolute; pointer-events: auto; top: max(14px, env(safe-area-inset-top)); right: 14px; min-height: 44px; min-width: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(243, 235, 211, 0.5); background: rgba(3, 18, 16, 0.55); color: var(--al-ivory); font: 700 0.8rem / 1 var(--f-body); letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
 
 /* ── the hero: names written in light ── */
-.al-hero { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 0; text-align: center; padding: 28vh 20px 12vh; pointer-events: none; }
+.al-hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 0; text-align: center; padding: 28vh 20px 12vh; pointer-events: none; }
 .al-hero > * { margin: 0; }
 .al-kicker { font: italic 400 clamp(1.15rem, 4.8vw, 1.6rem) / 1.2 var(--f-note); color: var(--al-ivory); text-shadow: 0 0 16px rgba(3, 18, 16, 0.9); }
 .al-names { display: grid; justify-items: center; word-spacing: 0.14em; margin: 0.05em 0 0.1em; font: 400 min(calc(84vw / (var(--n) * 0.4)), 21vh, 190px) / 1 var(--f-name); font-weight: 400; color: var(--al-ivory); }

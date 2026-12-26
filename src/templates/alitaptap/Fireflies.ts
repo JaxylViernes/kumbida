@@ -65,6 +65,7 @@ export class Forest {
   private lx = -1;
   private ly = -1;
   private frameGap: number;
+  private swirlState: { cx: number; cy: number; r: number; t0: number; ms: number } | null = null;
 
   constructor(private canvas: HTMLCanvasElement, private opt: { lite: boolean; still: boolean; tint?: [number, number, number] }) {
     this.ctx = canvas.getContext('2d')!;
@@ -137,6 +138,11 @@ export class Forest {
   /** Fireflies that can be awake at most. */
   get capacity() {
     return this.flies.length;
+  }
+
+  /** Fireflies gather and circle where the guest drew a circle with a finger. */
+  swirl(cx: number, cy: number, r: number, ms = 4500) {
+    this.swirlState = { cx, cy, r, t0: performance.now(), ms };
   }
 
   /** A lamp tied to real elements (an orchid): their CSS variable --lit follows its glow. */
@@ -212,8 +218,18 @@ export class Forest {
       // each switches on at its own moment of the ramp
       const on = Math.min(1, Math.max(0, (awake - i) * 1));
       if (on <= 0) continue;
-      const x = (f.bx + (still ? 0 : f.ax * Math.sin(t * f.wx * 6 + f.px))) * w;
-      const y = (f.by + (still ? 0 : f.ay * Math.sin(t * f.wy * 6 + f.py))) * h;
+      let x = (f.bx + (still ? 0 : f.ax * Math.sin(t * f.wx * 6 + f.px))) * w;
+      let y = (f.by + (still ? 0 : f.ay * Math.sin(t * f.wy * 6 + f.py))) * h;
+      const sw = this.swirlState;
+      if (sw && i < 70) {
+        // follow the drawn circle: ease in, orbit slowly, ease out
+        const k = Math.min(1, (now - sw.t0) / 900) * Math.min(1, Math.max(0, (sw.t0 + sw.ms - now) / 900));
+        if (k <= 0 && now > sw.t0 + sw.ms) this.swirlState = null;
+        const a = t * 0.55 + (i / 70) * TAU;
+        const rr = sw.r * (0.8 + 0.35 * ((i * 7) % 10) / 10);
+        x += (sw.cx + Math.cos(a) * rr - x) * k;
+        y += (sw.cy + Math.sin(a) * rr - y) * k;
+      }
       // slow glow and dim: never a blink
       const k = still ? 0.7 : 0.5 + 0.5 * Math.sin(t * f.rate + f.phase);
       const a = (0.06 + 0.94 * k * k) * (0.4 + 0.6 * f.size) * on;
