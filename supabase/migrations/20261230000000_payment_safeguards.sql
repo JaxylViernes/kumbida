@@ -63,6 +63,12 @@ end $$;
 
 -- ── 3. manual payments ─────────────────────────────────────────────────────
 -- one reference number, one order (rejected payments don't count, so a mistyped number can be retried)
+-- (the PayMongo migration adds these columns too; adding them here keeps this file independent of it)
+alter table public.payments
+  add column if not exists provider            text,
+  add column if not exists provider_payment_id text,
+  add column if not exists provider_method     text;
+
 do $$ begin
   create unique index if not exists payments_reference_once
     on public.payments (method, lower(btrim(reference_no)))
