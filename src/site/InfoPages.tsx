@@ -14,7 +14,7 @@ const NEED = [
   'Your love story (a few short moments) and photos',
   'Entourage and principal sponsors',
   'Dress code and color palette',
-  'Your song and, for Luxe, your intro video clips',
+  'Your song and, for Unli Edit and Customized, your intro video clips',
 ];
 
 export function HowItWorksPage() {

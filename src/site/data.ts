@@ -10,6 +10,8 @@ export interface Package {
   name: string;
   description: string | null;
   price: number;
+  /** the crossed-out "was" price while a sale is on */
+  compare_price?: number | null;
   features: string[];
   revision_limit: number;
   includes_video: boolean;
@@ -28,7 +30,8 @@ const FALLBACK_PACKAGES: Package[] = [
     slug: 'essential',
     name: 'Essential',
     description: 'Everything you need to invite and collect RSVPs.',
-    price: 1499,
+    price: 749,
+    compare_price: 1499,
     features: ['Live invitation link', 'RSVP tracking', 'Personal guest links', 'Save-the-date calendar', '1 revision after publishing'],
     revision_limit: 1,
     includes_video: false,
@@ -38,7 +41,8 @@ const FALLBACK_PACKAGES: Package[] = [
     slug: 'premium',
     name: 'Premium',
     description: 'Our most loved package: your story, photos and guestbook.',
-    price: 2499,
+    price: 1249,
+    compare_price: 2499,
     features: ['Everything in Essential', 'Photo scrapbook & film strip', 'Digital guestbook', 'Background music', '3 revisions after publishing'],
     revision_limit: 3,
     includes_video: false,
@@ -46,10 +50,22 @@ const FALLBACK_PACKAGES: Package[] = [
   },
   {
     slug: 'luxe',
-    name: 'Luxe',
-    description: 'The full cinematic keepsake.',
-    price: 3999,
-    features: ['Everything in Premium', 'Cinematic intro video', 'Hidden secret notes', 'Wedding-day & thank-you modes', 'Unlimited revisions until the event'],
+    name: 'Unli Edit',
+    description: 'Edit as often as you like until your big day, plus the cinematic keepsake.',
+    price: 2000,
+    compare_price: 3999,
+    features: ['Everything in Premium', 'Unlimited edits until the event', 'Cinematic intro video', 'Hidden secret notes', 'Wedding-day & thank-you modes'],
+    revision_limit: 99,
+    includes_video: true,
+    includes_guestbook: true,
+  },
+  {
+    slug: 'custom',
+    name: 'Customized',
+    description: 'A design made around your story, with our designer.',
+    price: 3000,
+    compare_price: 4999,
+    features: ['Everything in Unli Edit', 'A layout customized for you', 'Your colors, wording and photos styled by our designer', 'Unlimited edits until the event'],
     revision_limit: 99,
     includes_video: true,
     includes_guestbook: true,
@@ -63,6 +79,10 @@ const FALLBACK_ADDONS: Addon[] = [
   { slug: 'video-edit', name: 'Intro video editing', description: 'We edit your clips into a 10–20 second intro film.', price: 1200 },
 ];
 
+/** The percentage off while a sale is on (the crossed-out price is higher than the price), else null. */
+export const saleOff = (p: { price: number; compare_price?: number | null }) =>
+  p.compare_price && p.compare_price > p.price ? Math.round((1 - p.price / p.compare_price) * 100) : null;
+
 /** The package we highlight as most popular. */
 export const FEATURED_PACKAGE = 'premium';
 
@@ -70,11 +90,11 @@ export const FEATURED_PACKAGE = 'premium';
 let catalog: Promise<{ packages: Package[]; addons: Addon[] }> | null = null;
 function loadCatalog() {
   catalog ??= Promise.all([
-    select<Package>('packages', 'select=slug,name,description,price,features,revision_limit,includes_video,includes_guestbook&active=eq.true&order=sort'),
+    select<Package>('packages', 'select=*&active=eq.true&order=sort'),
     select<Addon>('addons', 'select=slug,name,description,price&active=eq.true&order=sort'),
   ])
     .then(([packages, addons]) => ({
-      packages: packages.length ? packages.map((p) => ({ ...p, price: Number(p.price) })) : FALLBACK_PACKAGES,
+      packages: packages.length ? packages.map((p) => ({ ...p, price: Number(p.price), compare_price: p.compare_price ? Number(p.compare_price) : null })) : FALLBACK_PACKAGES,
       addons: addons.length ? addons.map((a) => ({ ...a, price: Number(a.price) })) : FALLBACK_ADDONS,
     }))
     .catch(() => ({ packages: FALLBACK_PACKAGES, addons: FALLBACK_ADDONS }));
@@ -114,7 +134,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Can I change things after it’s published?',
-    a: 'Yes. Each package includes revisions after publishing (Luxe is unlimited until the event). Extra revisions can be added anytime.',
+    a: 'Yes. Each package includes revisions after publishing (Unli Edit and Customized are unlimited until the event). Extra revisions can be added anytime.',
   },
   {
     q: 'Can each guest get a personal invitation?',

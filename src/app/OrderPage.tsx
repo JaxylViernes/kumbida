@@ -8,7 +8,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Check, Tag } from 'lucide-react';
 import { rpc as restRpc } from '../lib/rest';
 import { findTemplate } from '../templates/registry';
-import { FEATURED_PACKAGE, useCatalog } from '../site/data';
+import { FEATURED_PACKAGE, saleOff, useCatalog } from '../site/data';
 import { Container, img, usePageTitle } from '../site/ui';
 import { rememberDestination, useAuth, useLinkProblem } from './auth';
 import { Button, Field, Input, Textarea, Toaster, errMsg, peso, rpc, toast } from './kit';
@@ -124,7 +124,7 @@ export default function OrderPage() {
           <div className="space-y-9">
             <fieldset>
               <legend className="mb-3 font-serif text-[24px] text-olive">1 · Choose a package</legend>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 {packages.map((p) => {
                   const on = p.slug === pkg.slug;
                   return (
@@ -132,7 +132,11 @@ export default function OrderPage() {
                       <input type="radio" name="package" className="sr-only" checked={on} onChange={() => update({ package: p.slug })} />
                       {p.slug === FEATURED_PACKAGE && <span className="absolute -top-2.5 right-3 rounded-full bg-gold px-2 py-0.5 font-caps text-[8.5px] uppercase tracking-[0.16em] text-white">Most loved</span>}
                       <span className="block font-serif text-[21px] text-olive">{p.name}</span>
-                      <span className="block font-serif text-[26px] text-ink">{peso(p.price)}</span>
+                      <span className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="font-serif text-[26px] text-ink">{peso(p.price)}</span>
+                        {saleOff(p) && <span className="font-serif text-[16px] text-ink/45 line-through decoration-[#b3472f] decoration-2">{peso(p.compare_price!)}</span>}
+                      </span>
+                      {saleOff(p) && <span className="mt-0.5 inline-block rounded-full bg-[#b3472f] px-2 py-0.5 font-caps text-[9px] uppercase tracking-[0.16em] text-white">Sale · {saleOff(p)}% off</span>}
                       <ul className="mt-2 space-y-1">
                         {p.features.map((f) => (
                           <li key={f} className="flex gap-1.5 font-serif text-[14.5px] leading-snug text-ink/70">

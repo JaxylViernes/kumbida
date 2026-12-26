@@ -1,6 +1,6 @@
 import { Check, Minus } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { FEATURED_PACKAGE, peso, useCatalog, type Package } from './data';
+import { FEATURED_PACKAGE, peso, saleOff, useCatalog, type Package } from './data';
 import { ClosingCta } from './HomePage';
 import { Container, SectionHeading, usePageTitle } from './ui';
 
@@ -8,9 +8,10 @@ import { Container, SectionHeading, usePageTitle } from './ui';
 export function PackageCards({ orderFor }: { orderFor?: string }) {
   const { packages } = useCatalog();
   return (
-    <div className="mx-auto grid max-w-[1040px] gap-6 md:grid-cols-3">
+    <div className="mx-auto grid max-w-[1200px] gap-6 md:grid-cols-2 lg:grid-cols-4">
       {packages.map((p) => {
         const featured = p.slug === FEATURED_PACKAGE;
+        const off = saleOff(p);
         const to = orderFor ? `/order/${orderFor}?package=${p.slug}` : `/templates?package=${p.slug}`;
         return (
           <div
@@ -26,7 +27,13 @@ export function PackageCards({ orderFor }: { orderFor?: string }) {
             )}
             <h3 className={`font-serif text-[28px] font-medium ${featured ? '' : 'text-olive'}`}>{p.name}</h3>
             <p className={`mt-1 font-serif text-[16.5px] italic ${featured ? 'text-[#faf7f0]/75' : 'text-ink/65'}`}>{p.description}</p>
-            <p className="mt-5 flex items-baseline gap-2">
+            {off && (
+              <p className="mt-5 flex items-center gap-2.5">
+                <span className={`font-serif text-[20px] line-through decoration-[#b3472f] decoration-2 ${featured ? 'text-[#faf7f0]/60' : 'text-ink/45'}`}>{peso(p.compare_price!)}</span>
+                <span className="rounded-full bg-[#b3472f] px-2.5 py-1 font-caps text-[10px] uppercase tracking-[0.16em] text-white">Sale · {off}% off</span>
+              </p>
+            )}
+            <p className={`${off ? 'mt-1' : 'mt-5'} flex flex-wrap items-baseline gap-x-2`}>
               <span className={`font-serif text-[46px] font-medium leading-none ${featured ? 'text-[#e6d3a8]' : 'text-olive'}`}>{peso(p.price)}</span>
               <span className={`font-caps text-[10.5px] uppercase tracking-[0.2em] ${featured ? 'text-[#faf7f0]/60' : 'text-ink/50'}`}>one time</span>
             </p>
@@ -62,7 +69,7 @@ const ROWS: { label: string; has: (p: Package) => boolean | string }[] = [
   { label: 'Digital guestbook', has: (p) => p.includes_guestbook },
   { label: 'Background music', has: (p) => p.slug !== 'essential' },
   { label: 'Cinematic intro video', has: (p) => p.includes_video },
-  { label: 'Secret notes & wedding-day mode', has: (p) => p.slug === 'luxe' },
+  { label: 'Secret notes & wedding-day mode', has: (p) => p.slug === 'luxe' || p.slug === 'custom' },
   { label: 'Revisions after publishing', has: (p) => (p.revision_limit >= 99 ? 'Unlimited' : String(p.revision_limit)) },
 ];
 
@@ -133,7 +140,7 @@ export default function PricingPage() {
           <SectionHeading
             eyebrow="Pricing"
             title="Simple, one-time pricing"
-            intro="Pay once. No subscriptions, no per-guest fees. Your invitation stays online through your wedding and after, so guests can revisit it."
+            intro="Sale on now: up to 50% off every package. Pay once. No subscriptions, no per-guest fees. Your invitation stays online through your wedding and after, so guests can revisit it."
           />
           <div className="mt-14">
             <PackageCards />
