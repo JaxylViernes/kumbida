@@ -5,6 +5,9 @@ import { ADMIN } from '../adminPath';
 import { useAuth } from '../auth';
 import { usePageTitle } from '../../site/ui';
 
+/** Team usernames are stored as <username>@this-domain in Supabase Auth (it needs an email-shaped login). */
+const TEAM_DOMAIN = 'team.kumbida.app';
+
 /**
  * Team sign-in: email + password, on its own page. Customers never see this
  * (they use /login with an email link), and customer accounts can't use it
@@ -25,9 +28,12 @@ export default function AdminLogin() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!/^\S+@\S+\.\S+$/.test(email.trim()) || !password) return setError('Enter your email and password.');
+    const who = email.trim().toLowerCase();
+    // a plain username is the part before @ of a team address (see docs/make-admin.sql)
+    const address = who.includes('@') ? who : /^[a-z0-9._-]{2,40}$/.test(who) ? `${who}@${TEAM_DOMAIN}` : '';
+    if (!address || !password) return setError('Enter your username (or email) and password.');
     setBusy(true);
-    const err = await signInWithPassword(email.trim(), password);
+    const err = await signInWithPassword(address, password);
     if (err) setError(err);
     setBusy(false);
   };
@@ -52,9 +58,9 @@ export default function AdminLogin() {
         ) : (
           <form onSubmit={submit} className="mt-7 space-y-3 text-left" noValidate>
             <label htmlFor="t-email" className={label}>
-              Email
+              Username or email
             </label>
-            <input id="t-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+            <input id="t-email" type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
             <label htmlFor="t-password" className={`${label} pt-1`}>
               Password
             </label>
