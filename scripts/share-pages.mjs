@@ -56,6 +56,9 @@ const write = (file, html) => {
 write('dist/index.html', render(cfg.site, SITE));
 for (const p of cfg.pages) {
   const path = p.path.replace(/^\/|\/$/g, '');
-  write(join('dist', path, 'index.html'), render(p, `${SITE}${path}/`));
+  const html = render(p, `${SITE}${path}/`);
+  write(join('dist', path, 'index.html'), html); // /demo/x/
+  // /demo/x (no slash, the way most links are pasted) would otherwise fall through to the site's catch-all page and show the home page's picture
+  write(join('dist', `${path}.html`), html);
 }
 console.log(`share pages: ${cfg.pages.length} written for ${SITE}`);
