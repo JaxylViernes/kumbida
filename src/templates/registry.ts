@@ -18,11 +18,12 @@ import { islaSample } from './isla/sample';
 import { kislapSample } from './kislap/sample';
 import { hiyawanSample } from './hiyawan/sample';
 import { alitaptapSample } from './alitaptap/sample';
+import { sayaSample } from './saya/sample';
 
-export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis' | 'papel' | 'isla' | 'kislap' | 'hiyawan' | 'alitaptap';
+export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis' | 'papel' | 'isla' | 'kislap' | 'hiyawan' | 'alitaptap' | 'saya';
 
 /** Layouts that use the debut content model (and the debut builder). */
-export const isDebutLayout = (l?: LayoutKey) => l === 'debut' || l === 'metamorphosis';
+export const isDebutLayout = (l?: LayoutKey) => l === 'debut' || l === 'metamorphosis' || l === 'saya';
 
 export interface TemplateDef {
   slug: string;
@@ -213,6 +214,19 @@ export const TEMPLATES: TemplateDef[] = [
     features: ['Ask the forest for permission, then free a firefly from a jar', 'The firefly writes your names in light and guides guests from section to section', 'A moon that grows toward the day, a story on river stones, photos in water drops', 'Two lit bahay kubo for ceremony and reception, with directions', 'RSVP across a river: each yes sends the guest’s own firefly across, with a shareable card', 'Wishes become floating lanterns; hidden creatures unlock a secret note', 'Wedding, debut and birthday modes in Taglish or English, three colorways'],
     preview: '/previews/alitaptap.jpg',
     sample: alitaptapSample,
+  },
+  {
+    slug: 'saya',
+    name: 'Saya',
+    layout: 'saya',
+    tagline: 'A gown that blooms with everyone you love',
+    description:
+      'A debut where the whole invitation is one enormous gown made of flowers. A peony bud tied with a cherry ribbon blooms open to reveal the debutante, the petals turn out to be her skirt, and the page follows its train all the way down. Every guest who replies sews one flower onto the gown. Romantic and floral, but fresh, bold and styled like a fashion magazine.',
+    tags: ['Floral', 'Modern', 'Debut'],
+    swatches: ['#F6A9BE', '#FFE3E8', '#C9D9A3', '#B9152F'],
+    features: ['Pull the cherry ribbon, hold to bloom a giant peony into a gown', 'The page is one continuous floral train from hero to footer', 'Eighteen buttons that fasten as the date gets closer', 'The 18 Roses, Candles and more as ruffles of unique flowers', 'Guests sew their own flower onto the gown when they reply, and get a share card', 'Four colorways in Taglish or English'],
+    preview: '/previews/saya.jpg',
+    sample: sayaSample,
   },
 ];
 

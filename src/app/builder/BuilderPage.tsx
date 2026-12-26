@@ -16,6 +16,7 @@ import { BuilderCtx, isSampleMedia, setIn } from './fields';
 import { SECTIONS as WEDDING_SECTIONS, checklist, clearSampleMedia, countSampleMedia, derive } from './sections';
 import { DEBUT_SECTIONS, debutChecklist } from './debutSections';
 import { ALITAPTAP_SECTION } from './alitaptapSection';
+import { SAYA_SECTION } from './sayaSection';
 import { HIYAWAN_SECTION } from './hiyawanSection';
 import { KISLAP_SECTION } from './kislapSection';
 import { ADMIN } from '../adminPath';
@@ -43,7 +44,7 @@ export default function BuilderPage({ staff = false }: { staff?: boolean }) {
 function Editor({ inv, staff, reload }: { inv: Loaded; staff: boolean; reload: () => void }) {
   const template = findTemplate(inv.template_slug);
   const sample = template?.sample;
-  const SECTIONS = isDebutLayout(template?.layout) ? DEBUT_SECTIONS : template?.layout === 'kislap' ? [WEDDING_SECTIONS[0], KISLAP_SECTION, ...WEDDING_SECTIONS.slice(1)] : template?.layout === 'hiyawan' ? [WEDDING_SECTIONS[0], HIYAWAN_SECTION, ...WEDDING_SECTIONS.slice(1)] : template?.layout === 'alitaptap' ? [WEDDING_SECTIONS[0], ALITAPTAP_SECTION, ...WEDDING_SECTIONS.slice(1)] : WEDDING_SECTIONS;
+  const SECTIONS = template?.layout === 'saya' ? [DEBUT_SECTIONS[0], SAYA_SECTION, ...DEBUT_SECTIONS.slice(1)] : isDebutLayout(template?.layout) ? DEBUT_SECTIONS : template?.layout === 'kislap' ? [WEDDING_SECTIONS[0], KISLAP_SECTION, ...WEDDING_SECTIONS.slice(1)] : template?.layout === 'hiyawan' ? [WEDDING_SECTIONS[0], HIYAWAN_SECTION, ...WEDDING_SECTIONS.slice(1)] : template?.layout === 'alitaptap' ? [WEDDING_SECTIONS[0], ALITAPTAP_SECTION, ...WEDDING_SECTIONS.slice(1)] : WEDDING_SECTIONS;
   const [params, setParams] = useSearchParams();
   const section = params.get('s') || SECTIONS[0].id;
   const [value, setValue] = useState<InvitationConfig>(() => derive(deepMerge(sample!, inv.draft_config ?? inv.config ?? {})));

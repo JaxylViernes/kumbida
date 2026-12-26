@@ -285,7 +285,7 @@ function Designs({ fromPrice }: { fromPrice: number }) {
           eyebrow="The collection"
           title={
             <>
-              Twelve little <em>worlds</em>, <br className="hidden sm:block" />
+              Fourteen little <em>worlds</em>, <br className="hidden sm:block" />
               pick yours
             </>
           }
