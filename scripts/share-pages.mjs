@@ -7,20 +7,24 @@
  * Facebook refuse to build a preview card for a 404. A real file at
  * /i/generose/index.html answers 200 with the right title and picture.
  *
- * The tags need absolute addresses: SITE_URL, else Render's RENDER_EXTERNAL_URL, else the live domain (kumbidainvitations.com).
+ * The tags need absolute addresses: SITE_URL, else the live domain (kumbidainvitations.com).
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-// SITE_URL if set; Render sets RENDER_EXTERNAL_URL during its builds (so the onrender.com copy keeps working); else the live domain
-const SITE = (process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://kumbidainvitations.com/').replace(/\/?$/, '/');
+// (the live domain is the default even on Render, so previews always point at kumbidainvitations.com, not the onrender.com copy)
+const SITE = (process.env.SITE_URL || 'https://kumbidainvitations.com/').replace(/\/?$/, '/');
 const cfg = JSON.parse(readFileSync('share-pages.json', 'utf8'));
 const shell = readFileSync('dist/index.html', 'utf8');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function render({ title, description, image, width, height, noindex }, url) {
-  const img = SITE + image.replace(/^\//, '');
+  // ?v=<hash of the picture>: Messenger and Facebook keep a picture for weeks by its address, so a changed picture needs a new address
+  const file = join('public', image.replace(/^\//, ''));
+  const v = existsSync(file) ? '?v=' + createHash('md5').update(readFileSync(file)).digest('hex').slice(0, 8) : '';
+  const img = SITE + image.replace(/^\//, '') + v;
   const tags = [
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="Kumbida" />`,
