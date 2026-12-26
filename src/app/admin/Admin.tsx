@@ -34,16 +34,19 @@ import {
 } from '../kit';
 import { PaymentRow } from '../orders';
 import { ADMIN } from '../adminPath';
+import AlertsPage, { useAlerts } from './Alerts';
 
 const OrderAdmin = lazy(() => import('./OrderAdmin'));
 const Catalog = lazy(() => import('./Catalog'));
 const People = lazy(() => import('./People'));
+const Analytics = lazy(() => import('./Analytics'));
 const BuilderPage = lazy(() => import('../builder/BuilderPage'));
 
 export const CUSTOMER = 'customer:profiles!orders_customer_id_fkey(email, full_name, phone)';
 
-function AdminShell({ children }: { children: React.ReactNode }) {
+function AdminShell({ children }: { children: (feed: ReturnType<typeof useAlerts>) => React.ReactNode }) {
   const { isAdmin } = useAuth();
+  const feed = useAlerts(isAdmin);
   const nav = [
     { to: ADMIN, label: 'Overview', end: true },
     { to: `${ADMIN}/orders`, label: 'Orders' },
@@ -52,6 +55,8 @@ function AdminShell({ children }: { children: React.ReactNode }) {
     { to: `${ADMIN}/inbox`, label: 'Inbox' },
     ...(isAdmin
       ? [
+          { to: `${ADMIN}/alerts`, label: feed.unread ? `Alerts (${feed.unread})` : 'Alerts' },
+          { to: `${ADMIN}/analytics`, label: 'Analytics' },
           { to: `${ADMIN}/catalog`, label: 'Catalog' },
           { to: `${ADMIN}/settings`, label: 'Settings' },
         ]
@@ -59,7 +64,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
   ];
   return (
     <AccountShell nav={nav} wide>
-      {children}
+      {children(feed)}
     </AccountShell>
   );
 }
@@ -74,17 +79,21 @@ export default function Admin() {
         path="*"
         element={
           <AdminShell>
+            {(feed) => (
             <Routes>
               <Route index element={<Overview />} />
               <Route path="orders" element={<OrdersList />} />
               <Route path="orders/:id/*" element={lazyPage(<OrderAdmin />)} />
               <Route path="payments" element={<PaymentsQueue />} />
               <Route path="customers" element={lazyPage(<People tab="customers" />)} />
+              <Route path="alerts" element={<AlertsPage feed={feed} />} />
+              <Route path="analytics" element={lazyPage(<Analytics />)} />
               <Route path="inbox" element={lazyPage(<People tab="inbox" />)} />
               <Route path="catalog/*" element={lazyPage(<Catalog />)} />
               <Route path="settings" element={lazyPage(<People tab="settings" />)} />
               <Route path="*" element={<Navigate to={ADMIN} replace />} />
             </Routes>
+            )}
           </AdminShell>
         }
       />

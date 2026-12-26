@@ -102,6 +102,7 @@ async function start() {
   if (demo) {
     const template = findTemplate(demo[1]);
     if (template) {
+      void import('./lib/track').then((m) => m.track('demo', path, { template: template.slug }));
       const { bootInvitation } = await import('./invitation/boot');
       return bootInvitation(root, template.sample, null, template.layout);
     }

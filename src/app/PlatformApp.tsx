@@ -1,5 +1,7 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { track, templateOf } from '../lib/track';
 import { AuthProvider, RequireAuth, RequireStaff, ResumeAfterLogin } from './auth';
 import { ButtonLink, Container, SiteLayout, usePageTitle } from '../site/ui';
 // home (and the pricing/FAQ blocks it shows) load with the app; other pages on demand
@@ -46,11 +48,37 @@ function Loading() {
   );
 }
 
+
+/** Counts storefront page views and clicks (anonymously). The admin, dashboard and sign-in pages are left out. */
+function Analytics() {
+  const { pathname } = useLocation();
+  const skip = (p: string) => p.startsWith(ADMIN) || p.startsWith('/dashboard') || p.startsWith('/login');
+  useEffect(() => {
+    if (!skip(pathname)) track('view', pathname, { template: templateOf(pathname) });
+  }, [pathname]);
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const here = location.pathname;
+      if (skip(here)) return;
+      const el = (e.target as HTMLElement | null)?.closest?.('a, button') as HTMLElement | null;
+      if (!el) return;
+      const label = (el.dataset.track || el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+      if (!label) return;
+      const href = el.getAttribute('href') || '';
+      track('click', here, { label: href && !href.startsWith('/') ? `${label} → ${href.replace(/^https?:\/\//, '').slice(0, 30)}` : label, template: templateOf(href) ?? templateOf(here) });
+    };
+    document.addEventListener('click', onClick, { capture: true });
+    return () => document.removeEventListener('click', onClick, { capture: true });
+  }, []);
+  return null;
+}
+
 export default function PlatformApp() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <AuthProvider>
         <ResumeAfterLogin />
+        <Analytics />
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route element={<SiteLayout />}>

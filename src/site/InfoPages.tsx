@@ -277,6 +277,7 @@ export function PrivacyPage() {
       <ul>
         <li>From you: your name, email, mobile number, order and payment details, and the content of your invitation.</li>
         <li>From your guests: the RSVP and guestbook details they choose to send.</li>
+        <li>From everyone who visits this website: anonymous usage counts (pages and designs viewed, buttons tapped) tied to a random id on your own device, never your name, email or IP address. Turn on “Do Not Track” in your browser and we don’t count you.</li>
       </ul>
       <h2>How we use it</h2>
       <ul>
