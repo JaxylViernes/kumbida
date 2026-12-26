@@ -41,6 +41,7 @@
     { "path": "demo/isla", "title": "Isla · a Kumbida invitation", "description": "A message in a bottle has washed ashore for you.", "image": "previews/isla-envelope.jpg" },
     { "path": "demo/kislap", "title": "Kislap · a Kumbida invitation", "description": "Step into the photobooth. Your invitation prints as a photo strip.", "image": "previews/kislap-envelope.jpg", "width": 1200, "height": 630 },
     { "path": "demo/hiyawan", "title": "Hiyawan · a Kumbida invitation", "description": "Tear your ticket. The crowd lights up. You are the headliner.", "image": "previews/hiyawan-envelope.jpg", "width": 1200, "height": 630 },
+    { "path": "demo/alitaptap", "title": "Alitaptap · a Kumbida invitation", "description": "Ask the forest for permission, then free a firefly to light the way.", "image": "previews/alitaptap-envelope.jpg", "width": 1200, "height": 630 },
     { "path": "demo/enchanted-eighteenth", "title": "The Enchanted Eighteenth · a Kumbida debut invitation", "description": "Break the wax seal and open a fairytale.", "image": "previews/enchanted-eighteenth-envelope.jpg" },
     { "path": "demo/metamorphosis", "title": "Metamorphosis · a Kumbida debut invitation", "description": "A modern debut told as a butterfly’s becoming.", "image": "previews/metamorphosis-envelope.jpg" }
   ]

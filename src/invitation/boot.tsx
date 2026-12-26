@@ -18,6 +18,7 @@ const LAYOUTS: Record<LayoutKey, () => Promise<{ default: React.ComponentType }>
   isla: () => import('../templates/isla/IslaApp'),
   kislap: () => import('../templates/kislap/KislapApp'),
   hiyawan: () => import('../templates/hiyawan/HiyawanApp'),
+  alitaptap: () => import('../templates/alitaptap/AlitaptapApp'),
 };
 
 /** Device hints used by the CSS to keep phones smooth, plus the ?fps=1 debug meter. */

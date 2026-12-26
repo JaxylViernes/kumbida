@@ -17,8 +17,9 @@ import { papelSample } from './papel/sample';
 import { islaSample } from './isla/sample';
 import { kislapSample } from './kislap/sample';
 import { hiyawanSample } from './hiyawan/sample';
+import { alitaptapSample } from './alitaptap/sample';
 
-export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis' | 'papel' | 'isla' | 'kislap' | 'hiyawan';
+export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis' | 'papel' | 'isla' | 'kislap' | 'hiyawan' | 'alitaptap';
 
 /** Layouts that use the debut content model (and the debut builder). */
 export const isDebutLayout = (l?: LayoutKey) => l === 'debut' || l === 'metamorphosis';
@@ -199,6 +200,19 @@ export const TEMPLATES: TemplateDef[] = [
     features: ['Tear-the-ticket opening on a foil concert ticket', 'A crowd of light sticks that switches on, back to front', 'Your name on an LED wall, under slow stage beams', 'Wedding, debut and birthday tours in Taglish or English', 'Backstage passes, a setlist, a lineup poster and a merch booth', 'Guests pick a light stick and topper, join the crowd, and get a shareable ticket', 'Three colorways: Coral, Bughaw and Rosas'],
     preview: '/previews/hiyawan.jpg',
     sample: hiyawanSample,
+  },
+  {
+    slug: 'alitaptap',
+    name: 'Alitaptap',
+    layout: 'alitaptap',
+    tagline: 'A forest that lights the way to your day',
+    description:
+      'An enchanted Philippine forest at night, woken by your guest. They politely ask permission (tabi-tabi po), free a firefly from a jar, and that same firefly writes your names in light and guides them through the whole invitation. Quiet, warm and a little mischievous. For weddings, debuts and birthdays.',
+    tags: ['Night', 'Romantic', 'Debut'],
+    swatches: ['#06201E', '#1F5A4A', '#F3EBD3', '#E6F27A'],
+    features: ['Ask the forest for permission, then free a firefly from a jar', 'The firefly writes your names in light and guides the walk', 'Hundreds of fireflies answer; leaves and orchids glow as it passes', 'Wedding, debut and birthday modes in Taglish or English', 'Three colorways: Gubat, Bukang-liwayway and Asul na Buwan'],
+    preview: '/previews/alitaptap.jpg',
+    sample: alitaptapSample,
   },
 ];
 
