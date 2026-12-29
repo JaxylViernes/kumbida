@@ -84,7 +84,7 @@ function Gate({ onOpen, leaving }: { onOpen: () => void; leaving: boolean }) {
         <span className="gr-env-flap" />
         <Heart className="gr-env-seal" />
       </button>
-      <p className="gr-gate-hint">pindutin mo para buksan</p>
+      <p className="gr-gate-hint">pindot!</p>
     </div>
   );
 }
@@ -110,7 +110,7 @@ function Hero({ burst }: { burst: Burst }) {
         <span className="gr-leak" />
         <figcaption className="gr-note">mahal ko &lt;3</figcaption>
       </figure>
-      <p className="gr-hero-sub">May ginawa ako para sa&rsquo;yo. Dahan-dahan lang ang scroll, ha.</p>
+      <p className="gr-hero-sub"></p>
       <span className="gr-scrollcue" aria-hidden />
     </header>
   );
@@ -122,7 +122,7 @@ function Roll({ burst }: { burst: Burst }) {
   return (
     <Scene className="gr-roll">
       <h2 className="gr-h">Mga paborito kong frames mo</h2>
-      <p className="gr-p">Pwede mo iswipe. I-tap ang litrato kung gusto mo.</p>
+      <p className="gr-p">Swipe mo bebe</p>
       <div className="gr-track">
         {SLICES.map((s, i) => {
           const cap = s.title.includes('·') ? s.title.split('·').slice(1).join('·').trim() : s.title;
