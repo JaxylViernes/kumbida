@@ -430,7 +430,7 @@ function End({ onReplay, burst }: { onReplay: () => void; burst: Burst }) {
       <h2 className="gr-end-t">
         Mahal na mahal
         <br />
-        kita, {NAME}.
+        kita, Baket ko.
       </h2>
       <button
         className="gr-btn"
