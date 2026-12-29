@@ -36,25 +36,35 @@ export const HER = {
   /** e.g. 'Happy birthday', 'Happy anniversary', or '' for none */
   occasion: 'Happy birthday',
   /** how you sign off */
-  from: 'Your person',
+  from: 'Ang person mo',
   /** shown as the exam date; empty = today */
   date: '',
 };
 
 export const SLICES: Slice[] = [
-  { title: 'Slice 01 · golden hour', text: 'Your arm doing all the selfie work, me just trying to keep up. Best scan of the day.', icon: 'star', photo: photo('s1.jpg'), pos: '50% 38%' },
-  { title: 'Slice 02 · the smile', text: 'A whole tree of pink flowers behind you, and you’re still the prettiest thing in the frame.', icon: 'heart', photo: photo('s2.jpg'), pos: '50% 62%' },
-  { title: 'Slice 03 · the orchidarium', text: 'Surrounded by orchids and you’re the one I couldn’t stop looking at.', icon: 'cup', photo: photo('s3.jpg'), pos: '45% 70%' },
-  { title: 'Slice 04 · the red gate', text: 'You, walking out like the day was made for you. Iced drink in hand, as always.', icon: 'pager', photo: photo('s4.jpg'), pos: '50% 66%' },
-  { title: 'Slice 05 · us, plus elephants', text: 'Two of us, a family of elephants and a hillside of yellow flowers. Matching energy.', icon: 'home', photo: photo('s5.jpg'), pos: '50% 56%' },
-  { title: 'Slice 06 · home', text: 'Sun through the leaves, my arm around you. Pretty sure this is what home looks like.', icon: 'moon', photo: photo('s6.jpg'), pos: '45% 38%' },
+  { title: 'Slice 01 · golden hour', text: 'Ikaw na ang nag-selfie, ako taga-sunod lang. Pinakamagandang scan ng araw.', icon: 'star', photo: photo('s1.jpg'), pos: '50% 38%' },
+  { title: 'Slice 02 · ang ngiti mo', text: 'Buong puno ng pink na bulaklak sa likod mo, pero ikaw pa rin ang pinakamaganda sa picture.', icon: 'heart', photo: photo('s2.jpg'), pos: '50% 62%' },
+  { title: 'Slice 03 · orchidarium', text: 'Andaming orchids, pero ikaw \u2019yung hindi ko matigilang tingnan.', icon: 'cup', photo: photo('s3.jpg'), pos: '45% 70%' },
+  { title: 'Slice 04 · ang pulang gate', text: 'Ang cute mo palabas ng gate, may hawak na iced drink gaya ng lagi.', icon: 'pager', photo: photo('s4.jpg'), pos: '50% 66%' },
+  { title: 'Slice 05 · tayo, plus mga elepante', text: 'Tayong dalawa, pamilya ng mga elepante, at bundok ng dilaw na bulaklak. Bagay na bagay.', icon: 'home', photo: photo('s5.jpg'), pos: '50% 56%' },
+  { title: 'Slice 06 · home', text: 'Sikat ng araw sa mga dahon, nakaakbay ako sa\u2019yo. Siguro ganito ang itsura ng \u201chome\u201d.', icon: 'moon', photo: photo('s6.jpg'), pos: '45% 38%' },
 ];
 
 /** what shows up as "hidden findings" under the flashlight */
 export const HIDDEN = [
-  'You’re my person.',
+  'Ikaw ang person ko.',
   'Pick me. Choose me. Love me.',
-  'Dark and twisty? Maybe. Mine? Absolutely.',
-  'It’s a beautiful day to be loved by me.',
-  'Right person. Right side. Right time.',
+  'Dark and twisty? Pwede. Basta akin.',
+  'Maganda ang araw para mahalin ka.',
+  'Tamang tao. Tamang side. Tamang panahon.',
+];
+
+/** the love letter near the end. Each string is a paragraph. */
+export const LETTER = [
+  'Shane,',
+  'Hindi ko alam kung paano ipapaliwanag \u2019yung ginagawa mo sa puso ko. Kahit ikaw pa ang magaling magbasa ng scan, hindi \u2019yan lalabas sa kahit anong film.',
+  'Sa lahat ng taong puwede kong makilala, ikaw ang pinili ko. At pipiliin kita ulit, bukas, sa makalawa, at sa lahat ng araw na darating.',
+  'Ikaw \u2019yung tahanan na hindi ko na gustong lisanin. \u2019Yung person ko, \u2019yung una kong iisipin paggising, at \u2019yung huli bago ako matulog.',
+  'Happy birthday, mahal ko. Salamat sa pagiging ikaw.',
+  'Mahal na mahal kita.',
 ];

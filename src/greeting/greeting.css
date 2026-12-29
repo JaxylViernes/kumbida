@@ -55,14 +55,14 @@
 :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 
 /* ── the top ── */
-.gr-top { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 70px 24px 40px; scroll-snap-align: start; animation: grFadeUp 1.2s .9s both; position: relative; }
+.gr-top { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 70px 24px 40px; scroll-snap-align: start; animation: grFadeUp 1.2s .9s both; position: relative; }
 .gr-title { font: 400 clamp(46px, 12.5vw, 104px)/1 var(--serif); margin: 16px 0 14px; color: #f3fbff; text-shadow: 0 0 50px rgba(150, 215, 245, .3); }
 .gr-sub { font: italic 400 clamp(18px, 4.6vw, 24px)/1.4 var(--serif); color: #8fb7cb; max-width: 380px; }
 .gr-chev { position: absolute; bottom: 26px; font-size: 30px; color: #6fa9c2; animation: grBob 1.8s ease-in-out infinite; }
 @keyframes grBob { 50% { transform: translateY(8px); } }
 @keyframes grFadeUp { from { opacity: 0; transform: translateY(18px); } }
 
-.gr-scene { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 64px 0 56px; scroll-snap-align: start; position: relative; }
+.gr-scene { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 64px 0 56px; scroll-snap-align: start; position: relative; }
 .gr-scene > .gr-kicker, .gr-scene > .gr-h, .gr-scene > .gr-hint { padding: 0 20px; }
 
 /* ── the lightbox + film ── */
@@ -163,7 +163,11 @@
 
 @media (min-width: 900px) {
   .gr-scene { padding: 80px 0; }
-  .gr-box, .gr-defib { width: 420px; }
+}
+/* made for phones: on a big screen it stays a phone-wide column in the middle */
+@media (min-width: 700px) {
+  .gr-root { inset: 0 calc(50% - 215px); box-shadow: 0 0 0 100vmax #020406; }
+  .gr-sound { right: calc(50% - 201px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .gr-flicker, .gr-chev, .gr-cord b, .gr-scrollcue, .gr-hearts i, .gr-pager.is-ring { animation: none !important; }
@@ -171,3 +175,19 @@
   .gr-top { animation: none; }
   .gr-root { scroll-snap-type: none; }
 }
+
+/* ── the letter: warm candlelight after all that cold blue ── */
+.gr-letter-scene { background: radial-gradient(90% 60% at 50% 40%, #3a1a26 0%, #1b0d14 60%, transparent 100%); overflow: hidden; }
+.gr-letter { position: relative; z-index: 2; width: min(86vw, 420px); margin: 18px auto 0; padding: 30px 26px 26px; text-align: left; color: #5a2a3a; background: #fff3ea; border-radius: 6px; box-shadow: 0 30px 70px -20px #000, 0 0 90px rgba(255, 140, 170, .25); background-image: repeating-linear-gradient(transparent 0 33px, rgba(190, 110, 130, .16) 33px 34px); transform: rotate(-.8deg); }
+.gr-letter p { margin: 0 0 14px; font: 500 clamp(22px, 6vw, 26px)/34px var(--hand); opacity: 0; transform: translateY(10px); transition: opacity 1s calc(var(--i) * 1.1s + .3s), transform 1s calc(var(--i) * 1.1s + .3s); }
+.in .gr-letter p { opacity: 1; transform: none; }
+.gr-letter p.is-last { font-size: clamp(26px, 7vw, 32px); color: #c2335f; }
+.gr-from { display: block; text-align: right; font: 500 22px/1 var(--hand); color: #8a4a5e; opacity: 0; transition: opacity 1s 7.6s; }
+.in .gr-from { opacity: 1; }
+.gr-polaroids { position: relative; z-index: 2; display: flex; gap: 16px; width: 100%; margin-top: 34px; padding: 10px 7vw 18px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.gr-polaroids figure { flex: 0 0 auto; width: min(54vw, 220px); margin: 0; padding: 10px 10px 8px; background: #fffaf4; border-radius: 3px; scroll-snap-align: center; box-shadow: 0 14px 30px -10px #000a; transform: rotate(var(--r)); }
+.gr-polaroids img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 2px; filter: saturate(1.05) contrast(1.03); }
+.gr-polaroids figcaption { margin-top: 8px; text-align: center; font: 500 20px/1 var(--hand); color: #7a3a4e; min-height: 20px; }
+.gr-petals { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.gr-petals i { position: absolute; bottom: -30px; font-style: normal; color: #ff7aa0; opacity: 0; font-size: 18px; animation: grRise linear infinite; filter: drop-shadow(0 0 6px #ff3d6e); }
+@media (prefers-reduced-motion: reduce) { .gr-petals i { animation: none !important; } .gr-letter p, .gr-from { transition-duration: .01s; transition-delay: 0s; } }

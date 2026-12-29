@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as RPointerEvent, ReactNode } from 'react';
-import { HER, HIDDEN, SLICES, type Slice } from './config';
+import { HER, HIDDEN, LETTER, SLICES, type Slice } from './config';
 import * as sfx from './audio';
 import './greeting.css';
 
@@ -150,7 +150,7 @@ function Film({ say }: { say: (s: string) => void }) {
   const [bpm, setBpm] = useState(72);
   const [beat, setBeat] = useState(0);
   const [bubbles, setBubbles] = useState<{ id: number; x: number; t: string }[]>([]);
-  const [msg, setMsg] = useState('Tap the heart. Go on. It likes it.');
+  const [msg, setMsg] = useState('Pindutin mo \u2019yung puso. Sige na, gusto niya \u2019yan.');
   const [charge, setCharge] = useState(0);
   const [phase, setPhase] = useState<'idle' | 'charging' | 'shock'>('idle');
   const raf = useRef(0);
@@ -179,11 +179,11 @@ function Film({ say }: { say: (s: string) => void }) {
     vibrate(18);
     setBpm((b) => {
       const n = Math.min(168, b + 11);
-      setMsg(n >= 150 ? 'Tachycardia. Cause: you. Treatment: also you.' : n >= 110 ? 'Heart rate climbing. Subject is flustered.' : 'Normal sinus rhythm. For now.');
+      setMsg(n >= 150 ? 'Tachycardia. Sanhi: ikaw. Gamot: ikaw din.' : n >= 110 ? 'Bumibilis ang tibok. Kinikilig si ate.' : 'Normal sinus rhythm. Sa ngayon.');
       return n;
     });
     const k = ++id.current;
-    setBubbles((b) => [...b.slice(-6), { id: k, x: 30 + Math.random() * 40, t: ['♥', '+1 you', 'aww', 'stat!', '♥♥'][k % 5] }]);
+    setBubbles((b) => [...b.slice(-6), { id: k, x: 30 + Math.random() * 40, t: ['♥', '+1 ikaw', 'aww', 'stat!', '♥♥'][k % 5] }]);
     setTimeout(() => setBubbles((b) => b.filter((x) => x.id !== k)), 1300);
   };
 
@@ -197,7 +197,7 @@ function Film({ say }: { say: (s: string) => void }) {
     e.preventDefault();
     if (phase === 'shock') return;
     setPhase('charging');
-    setMsg('Charging…');
+    setMsg('Nagcha-charge…');
     sfx.startWhine();
     vibrate([30, 60, 30, 60]);
     t0.current = performance.now();
@@ -210,7 +210,7 @@ function Film({ say }: { say: (s: string) => void }) {
     if (chargeRef.current < 0.6) {
       setPhase('idle');
       setCharge(0);
-      setMsg('Charge aborted. Hold longer, doctor. Seriously.');
+      setMsg('Hindi umabot ang charge. Hawakan mo nang mas matagal, babe.');
       return;
     }
     setPhase('shock');
@@ -220,8 +220,8 @@ function Film({ say }: { say: (s: string) => void }) {
     setBpm(30);
     setTimeout(() => {
       setBpm(72);
-      setMsg('Pulse restored. (It was never in danger. I just wanted you to hold the button.)');
-      say('Sinus rhythm restored.');
+      setMsg('Bumalik na ang pulso. (Hindi naman talaga siya nawala. Gusto ko lang pahawakan sa\u2019yo \u2019yung button.)');
+      say('Bumalik na ang pulso.');
     }, 1100);
     setTimeout(() => {
       setPhase('idle');
@@ -235,14 +235,14 @@ function Film({ say }: { say: (s: string) => void }) {
     const s = titleTaps.current;
     s.n = now - s.t < 600 ? s.n + 1 : 1;
     s.t = now;
-    if (s.n === 3) say('It’s a beautiful day to be loved.');
+    if (s.n === 3) say('Maganda ang araw ngayon para mahalin ka. Palagi.');
   };
 
   return (
     <section className="gr-scene gr-film-scene" aria-label="The film">
       <p className="gr-kicker">Reading room 3 · Thorax PA · Love study</p>
       <h2 className="gr-h" onClick={titleTap}>
-        Patient: <em>{NAME}</em>
+        Pasyente: <em>{NAME}</em>
       </h2>
       <div className={`gr-box gr-lightbox${phase === 'shock' ? ' is-shock' : ''}`}>
         <div className="gr-film">
@@ -263,7 +263,7 @@ function Film({ say }: { say: (s: string) => void }) {
             <br />
             SpO₂ 100%
           </div>
-          <button className="gr-heart-hit" aria-label="Tap the heart" onPointerDown={tapHeart}>
+          <button className="gr-heart-hit" aria-label="Pindutin ang puso" onPointerDown={tapHeart}>
             <span key={beat} className="gr-pulse" />
           </button>
           {bubbles.map((b) => (
@@ -282,12 +282,12 @@ function Film({ say }: { say: (s: string) => void }) {
         onPointerLeave={release}
         onPointerCancel={release}
         onContextMenu={(e) => e.preventDefault()}
-        aria-label="Hold to charge the defibrillator, release to shock"
+        aria-label="Hawakan para i-charge ang defibrillator, bitawan para i-shock"
       >
         <span className="gr-defib-bar" style={{ transform: `scaleX(${charge})` }} />
-        <span className="gr-defib-t">{phase === 'shock' ? 'CLEAR!' : phase === 'charging' ? `${Math.round(charge * 200)} J · release to shock` : 'Hold to charge · 200 J'}</span>
+        <span className="gr-defib-t">{phase === 'shock' ? 'CLEAR!' : phase === 'charging' ? `${Math.round(charge * 200)} J · bitawan para i-shock` : 'Hawakan para i-charge · 200 J'}</span>
       </button>
-      <p className="gr-hint">tap the heart · hold the button</p>
+      <p className="gr-hint">pindutin ang puso · hawakan ang button</p>
     </section>
   );
 }
@@ -295,38 +295,38 @@ function Film({ say }: { say: (s: string) => void }) {
 /* ─────────────────────────────── scene: the report ─────────────────────────────── */
 
 const FINDINGS: { head: string; body: string; more: string }[] = [
-  { head: 'HEART', body: 'Cardiomegaly. Enlarged in the presence of the subject. Dose-dependent.', more: 'Enlarges further on sight of her smile. Not responsive to treatment. Treatment not desired.' },
-  { head: 'LUNGS', body: 'Clear. Occasionally taken away.', more: 'Technologist asked her to breathe in and hold. Technologist then forgot to breathe, too.' },
-  { head: 'BONES', body: 'No acute fractures. Several old ones, fully remodeled.', more: 'Bone heals stronger at the break. So does she. Please see: everything she’s survived.' },
-  { head: 'SOFT TISSUE', body: 'Unreasonably soft toward the referring party.', more: 'Referring party (me) has no objections and also no notes.' },
-  { head: 'INCIDENTAL', body: 'An unreasonable amount of love. ALARA does not apply.', more: 'As Low As Reasonably Achievable is not the plan here. Exposure limit exceeded since day one. Lead apron declined.' },
+  { head: 'PUSO', body: 'Cardiomegaly. Lumalaki kapag nandiyan ka. Dose-dependent.', more: 'Mas lumalaki kapag ngumingiti ka. Hindi na tumatalab ang gamot. Ayoko na rin namang gumaling.' },
+  { head: 'BAGA', body: 'Clear. Minsan nawawalan ng hangin kapag nakikita ka.', more: 'Sabi ng tech: “huminga, tapos hold.” Nakalimutan ding huminga ni tech.' },
+  { head: 'BUTO', body: 'Walang acute fracture. May mga luma, buo na ulit.', more: 'Mas tumitibay ang buto sa parteng nabali. Ganyan ka rin. Tingnan mo lahat ng nalagpasan mo.' },
+  { head: 'SOFT TISSUE', body: 'Sobrang lambot kapag ako ang kaharap.', more: 'Walang reklamo si referring party (ako). Walang notes din.' },
+  { head: 'INCIDENTAL', body: 'Sobrang daming pagmamahal. Hindi umuubra ang ALARA.', more: '“As Low As Reasonably Achievable”? Hindi \u2019yan ang plano dito. Lampas na sa exposure limit mula pa noong una. Hindi na kailangan ng lead apron.' },
 ];
 
 function Report() {
   const [ref, on] = useIn<HTMLElement>(0.2);
   const [open, setOpen] = useState<number | null>(null);
-  const impression = `1. Right person. Right side. Right time.\n2. Recommend follow-up: forever.\n3. ${HER.occasion ? HER.occasion + ', ' : ''}${NAME}. It’s a beautiful day to be loved.`;
+  const impression = `1. Tamang tao. Tamang side. Tamang panahon.\n2. Follow-up: habambuhay.\n3. ${HER.occasion ? HER.occasion + ', ' : ''}${NAME}. Maganda ang araw para mahalin ka.`;
   const typed = useType(impression, on, 26);
   return (
     <section ref={ref} className={`gr-scene gr-report-scene${on ? ' in' : ''}`} aria-label="The report">
       <p className="gr-kicker">Radiology report · final</p>
       <div className="gr-paper gr-report">
         <dl className="gr-grid">
-          <dt>Patient</dt><dd>{NAME.toUpperCase()}</dd>
+          <dt>Pasyente</dt><dd>{NAME.toUpperCase()}</dd>
           <dt>Exam</dt><dd>Whole-body love study</dd>
           <dt>Date</dt><dd>{date()}</dd>
-          <dt>Referring</dt><dd>The Heart (Dr. H. Art)</dd>
+          <dt>Referring</dt><dd>Ang Puso (Dr. H. Art)</dd>
         </dl>
         <h3>Technique</h3>
-        <p>Patient positioned correctly. Metal, jewelry and emotional baggage removed. “Breathe in… and hold.” Technologist did not recover.</p>
+        <p>Maayos ang pwesto. Tinanggal na ang metal, alahas, at lahat ng drama. “Inhale… hold…” Ako &rsquo;yung nakalimutang huminga.</p>
         <h3>Comparison</h3>
-        <p>None. There is no one to compare her to.</p>
-        <h3>Findings <small>(tap each one)</small></h3>
+        <p>Wala. Walang pwedeng ikumpara sa&rsquo;yo.</p>
+        <h3>Findings <small>(pindutin ang bawat isa)</small></h3>
         <ul className="gr-findings">
           {FINDINGS.map((f, i) => (
             <li key={f.head} style={{ '--i': i } as CSSProperties}>
               <button aria-expanded={open === i} onClick={() => (sfx.click(), setOpen(open === i ? null : i))}>
-                <b>{f.head}:</b> {f.body} <span className="gr-more">{open === i ? '– less' : '+ see image'}</span>
+                <b>{f.head}:</b> {f.body} <span className="gr-more">{open === i ? '– isara' : '+ tingnan ang image'}</span>
               </button>
               {open === i && <p className="gr-detail">{f.more}</p>}
             </li>
@@ -337,7 +337,7 @@ function Report() {
           {typed}
           <span className="gr-caret" aria-hidden="true" />
         </p>
-        <p className="gr-sign">Electronically signed by {HER.from}</p>
+        <p className="gr-sign">Pirmado ni: {HER.from}</p>
       </div>
     </section>
   );
@@ -451,7 +451,7 @@ function Stack() {
   return (
     <section ref={ref} className={`gr-scene gr-stack-scene${on ? ' in' : ''}`} aria-label="The CT stack">
       <p className="gr-kicker">CT · axial · {n} slices · 5.0 mm</p>
-      <h2 className="gr-h">Scroll the <em>stack</em></h2>
+      <h2 className="gr-h">I-scroll ang <em>stack</em></h2>
       <div
         className="gr-ct"
         onPointerDown={down}
@@ -463,7 +463,7 @@ function Stack() {
         {s.photo && !bad[idx] ? (
           <div className={`gr-photo${developed ? ' is-dev' : ''}`}>
             <img src={s.photo} alt="" draggable={false} style={{ objectPosition: s.pos }} onError={() => setBad((b) => ({ ...b, [idx]: true }))} />
-            <span>{developed ? '' : 'tap to develop'}</span>
+            <span>{developed ? '' : 'pindutin para i-develop'}</span>
           </div>
         ) : (
           <SliceArt idx={idx + (pos - idx) * 0.9} s={s} />
@@ -471,7 +471,7 @@ function Stack() {
         <div className="gr-hud tl">AXIAL<br />W 400 · L 40</div>
         <div className="gr-hud tr">Im: {String(idx + 1).padStart(2, '0')}/{String(n).padStart(2, '0')}<br />SL 5.0</div>
         <div className="gr-hud bl">{HER.name.toUpperCase()}</div>
-        <div className="gr-hud br">⌀ 1 you<br />(measured)</div>
+        <div className="gr-hud br">⌀ 1 ikaw<br />(sinukat)</div>
         <div className="gr-scrollcue" aria-hidden="true">⇅</div>
       </div>
       <input
@@ -488,7 +488,7 @@ function Stack() {
         <b>{s.title}</b>
         <p>{s.text}</p>
       </div>
-      <p className="gr-hint">drag up and down · or use the slider</p>
+      <p className="gr-hint">i-drag pataas at pababa · o gamitin ang slider</p>
     </section>
   );
 }
@@ -505,7 +505,7 @@ function Pager() {
     setRing(true);
     sfx.page();
     vibrate([200, 100, 200, 100, 200]);
-    const msg = ['STAT  ·  03:17', 'FROM: ME (your person)', `TO: DR. ${(HER.doc || NAME).toUpperCase()}`, 'CODE: LOVE', 'REPORT TO: MY ARMS', 'ETA: ASAP, PLEASE'];
+    const msg = ['STAT  ·  03:17', 'FROM: AKO (yung person mo)', `TO: ${(HER.doc || NAME).toUpperCase()}`, 'CODE: LOVE', 'PUMUNTA KA SA: YAKAP KO', 'ETA: NGAYON NA, PLEASE'];
     msg.forEach((m, i) => timers.current.push(window.setTimeout(() => setLines((l) => [...l, m]), 700 + i * 520)));
     timers.current.push(window.setTimeout(() => setRing(false), 1000));
   }, []);
@@ -527,16 +527,16 @@ function Pager() {
   }, [send]);
   return (
     <section className="gr-scene gr-pager-scene" aria-label="The pager">
-      <p className="gr-kicker">On call</p>
-      <h2 className="gr-h">You’re being <em>paged</em></h2>
+      <p className="gr-kicker">Naka-duty ka</p>
+      <h2 className="gr-h"><em>Pina-page</em> ka</h2>
       <div className={`gr-pager${ring ? ' is-ring' : ''}`}>
         <div className="gr-lcd" aria-live="polite">
-          {lines.length === 0 ? <span className="gr-dim">— no new pages —</span> : lines.map((l, i) => <div key={i}>{l}</div>)}
+          {lines.length === 0 ? <span className="gr-dim">— walang bagong page —</span> : lines.map((l, i) => <div key={i}>{l}</div>)}
         </div>
         <div className="gr-pager-btns" aria-hidden="true"><i /><i /><i /></div>
       </div>
-      <button className="gr-btn" onClick={send}>Page me</button>
-      <p className="gr-hint">or shake your phone</p>
+      <button className="gr-btn" onClick={send}>Tingnan ang page</button>
+      <p className="gr-hint">o iyugyog ang phone mo</p>
     </section>
   );
 }
@@ -584,8 +584,8 @@ function DarkFilm() {
   const lines = HIDDEN.slice(0, SPOTS.length);
   return (
     <section className="gr-scene gr-dark-scene" aria-label="Hidden findings">
-      <p className="gr-kicker">Underexposed · hidden findings</p>
-      <h2 className="gr-h">Shine a <em>light</em></h2>
+      <p className="gr-kicker">Underexposed · may nakatago</p>
+      <h2 className="gr-h">Ilawan mo ang <em>film</em></h2>
       <div className="gr-dark" ref={ref} onPointerDown={move} onPointerMove={move}>
         <div className="gr-dark-base" aria-hidden="true">
           {lines.map((l, i) => (
@@ -599,7 +599,46 @@ function DarkFilm() {
         </div>
         <ul className="sr-only">{lines.map((l) => <li key={l}>{l}</li>)}</ul>
       </div>
-      <p className="gr-hint">drag the light across the film</p>
+      <p className="gr-hint">i-drag ang ilaw sa film</p>
+    </section>
+  );
+}
+
+
+/* ─────────────────────────────── scene: the letter ─────────────────────────────── */
+
+function Letter() {
+  const [ref, on] = useIn<HTMLElement>(0.18);
+  const [gone, setGone] = useState<Record<number, boolean>>({});
+  const shots = SLICES.filter((s, i) => s.photo && !gone[i]);
+  return (
+    <section ref={ref} className={`gr-scene gr-letter-scene${on ? ' in' : ''}`} aria-label="Sulat">
+      <p className="gr-kicker">Para sa&rsquo;yo · sulat</p>
+      <div className="gr-letter">
+        {LETTER.map((l, i) => (
+          <p key={i} style={{ '--i': i } as CSSProperties} className={i === LETTER.length - 1 ? 'is-last' : ''}>
+            {l}
+          </p>
+        ))}
+        <span className="gr-from">— {HER.from}</span>
+      </div>
+      {shots.length > 0 && (
+        <div className="gr-polaroids" aria-hidden="true">
+          {SLICES.map((s, i) =>
+            s.photo && !gone[i] ? (
+              <figure key={i} style={{ '--r': `${(i % 2 ? 1 : -1) * (2 + (i % 3))}deg` } as CSSProperties}>
+                <img src={s.photo} alt="" loading="lazy" draggable={false} style={{ objectPosition: s.pos }} onError={() => setGone((g) => ({ ...g, [i]: true }))} />
+                <figcaption>{s.title.split('·')[1]?.trim() || ''}</figcaption>
+              </figure>
+            ) : null,
+          )}
+        </div>
+      )}
+      <div className="gr-petals" aria-hidden="true">
+        {Array.from({ length: 14 }, (_, i) => (
+          <i key={i} style={{ left: `${(i * 29) % 100}%`, animationDelay: `${(i % 7) * 1.1}s`, animationDuration: `${9 + (i % 5)}s` }}>♥</i>
+        ))}
+      </div>
     </section>
   );
 }
@@ -622,16 +661,16 @@ function Discharge({ onDone }: { onDone: () => void }) {
       <p className="gr-kicker">Discharge summary</p>
       <div className="gr-paper gr-discharge">
         <h3>Diagnosis</h3>
-        <p>Chronic. Incurable. Mutual.</p>
+        <p>Chronic. Walang gamot. Mutual.</p>
         <h3>Medications</h3>
         <ul>
-          <li>Hugs, 3× daily, with food</li>
-          <li>Forehead kisses at bedtime</li>
-          <li>Grey’s marathon, no tapering</li>
-          <li>Unlimited “I’m proud of you,” PRN</li>
+          <li>Yakap, 3× isang araw, pagkatapos kumain</li>
+          <li>Halik sa noo bago matulog</li>
+          <li>Grey&rsquo;s marathon, walang tapering</li>
+          <li>Unlimited “proud ako sa&rsquo;yo,” kapag kailangan</li>
         </ul>
         <h3>Follow-up</h3>
-        <p>Forever. No appointment needed.</p>
+        <p>Habambuhay. Walang appointment.</p>
         <div className="gr-sigline">
           <svg viewBox="0 0 240 60" aria-hidden="true">
             <path className="gr-sig" d="M8 38 C26 8 40 8 38 34 C36 50 52 30 60 24 C66 20 70 34 78 36 C92 40 100 16 112 22 C122 28 108 44 124 38 C148 28 150 14 168 22 C182 28 176 44 196 36 C208 30 220 26 232 20" fill="none" stroke="#1d3b57" strokeWidth="2.4" strokeLinecap="round" pathLength="100" />
@@ -640,11 +679,11 @@ function Discharge({ onDone }: { onDone: () => void }) {
         </div>
       </div>
       {!signed ? (
-        <button className="gr-btn gr-btn-big" onClick={sign}>Sign &amp; accept discharge</button>
+        <button className="gr-btn gr-btn-big" onClick={sign}>Pirmahan at tanggapin ang discharge</button>
       ) : (
         <div className="gr-final">
-          <p className="gr-final-l">Discharged into my arms.</p>
-          <p className="gr-final-s">{HER.occasion ? HER.occasion + ', ' : ''}{NAME}. I love you. ♥</p>
+          <p className="gr-final-l">Discharged… sa mga yakap ko.</p>
+          <p className="gr-final-s">{HER.occasion ? HER.occasion + ', ' : ''}{NAME}. Mahal na mahal kita. ♥</p>
         </div>
       )}
       {signed && (
@@ -654,7 +693,7 @@ function Discharge({ onDone }: { onDone: () => void }) {
           ))}
         </div>
       )}
-      <p className="gr-credit">made with a lot of heart (cardiomegaly), by {HER.from}</p>
+      <p className="gr-credit">ginawa nang may sobrang laking puso (cardiomegaly), ni {HER.from}</p>
     </section>
   );
 }
@@ -730,37 +769,38 @@ export default function Greeting() {
       <Stack />
       <Pager />
       <DarkFilm />
-      <Discharge onDone={() => say('Patient discharged. Condition: loved.')} />
+      <Letter />
+      <Discharge onDone={() => say('Discharged na. Kondisyon: mahal na mahal.')} />
     </>
   );
 
   return (
     <div ref={root} className={`gr-root${lit ? ' is-lit' : ''}`}>
-      <button className="gr-sound" onClick={toggleSound} aria-pressed={mute} aria-label={mute ? 'Turn sound on' : 'Turn sound off'}>
+      <button className="gr-sound" onClick={toggleSound} aria-pressed={mute} aria-label={mute ? 'Buksan ang tunog' : 'Patayin ang tunog'}>
         {mute ? '🔇' : '🔊'}
       </button>
       {!lit && (
         <div className="gr-dark-room">
-          <div className="gr-cord" style={{ transform: `translateY(${pull}px)` }} onPointerDown={dDown} onPointerMove={dMove} onPointerUp={dUp} onPointerCancel={dUp} role="button" tabIndex={0} aria-label="Pull the cord to switch on the light" onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && switchOn()}>
+          <div className="gr-cord" style={{ transform: `translateY(${pull}px)` }} onPointerDown={dDown} onPointerMove={dMove} onPointerUp={dUp} onPointerCancel={dUp} role="button" tabIndex={0} aria-label="Hilahin ang tali para buksan ang ilaw" onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && switchOn()}>
             <i />
             <b />
           </div>
-          <p className="gr-intro-k">Reading room 3 · after hours</p>
+          <p className="gr-intro-k">Reading room 3 · wala nang tao</p>
           <h1 className="gr-intro-h">
-            For <em>{NAME}</em>
+            Para kay <em>{NAME}</em>
           </h1>
-          <p className="gr-intro-s">Someone left the lights off. Pull the cord.</p>
+          <p className="gr-intro-s">Walang ilaw dito, babe. Hilahin mo &rsquo;yung tali.</p>
         </div>
       )}
       {lit && (
         <>
           <div className="gr-flicker" aria-hidden="true" />
           <header className="gr-top">
-            <p className="gr-kicker">{HER.occasion || 'A little something'}</p>
+            <p className="gr-kicker">{HER.occasion || 'May regalo ako sa\u2019yo'}</p>
             <h1 className="gr-title">
-              For <em>{NAME}</em>, my person
+              Para sa&rsquo;yo, <em>{NAME}</em>, my person
             </h1>
-            <p className="gr-sub">A full-body study of how much I love you.</p>
+            <p className="gr-sub">Isang full-body scan kung gaano kita kamahal.</p>
             <span className="gr-chev" aria-hidden="true">⌄</span>
           </header>
           {scenes}
