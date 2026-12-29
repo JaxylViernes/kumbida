@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { HER, HIDDEN, LETTER, SLICES } from './config';
+import { HER, HIDDEN, LETTER, SCRATCH, SLICES } from './config';
 import * as sfx from './audio';
 import './greeting.css';
 
@@ -275,6 +275,85 @@ function Garden({ burst }: { burst: Burst }) {
   );
 }
 
+/* ---------- scratch-off notes ---------- */
+function Scratch({ text, idx, burst }: { text: string; idx: number; burst: Burst }) {
+  const cv = useRef<HTMLCanvasElement>(null);
+  const [done, setDone] = useState(false);
+  const down = useRef(false);
+  useEffect(() => {
+    const c = cv.current;
+    if (!c) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = c.offsetWidth * dpr;
+    c.height = c.offsetHeight * dpr;
+    const x = c.getContext('2d')!;
+    const g = x.createLinearGradient(0, 0, c.width, c.height);
+    g.addColorStop(0, '#f7d98b');
+    g.addColorStop(0.5, '#fff0b8');
+    g.addColorStop(1, '#e7b04a');
+    x.fillStyle = g;
+    x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = '#9a6a1f99';
+    x.font = `${24 * dpr}px Caveat, cursive`;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText(`kamutin mo (${idx + 1})`, c.width / 2, c.height / 2);
+  }, [idx]);
+  const scratch = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!down.current || done) return;
+    const c = cv.current!;
+    const r = c.getBoundingClientRect();
+    const k = c.width / r.width;
+    const x = c.getContext('2d')!;
+    x.globalCompositeOperation = 'destination-out';
+    x.beginPath();
+    x.arc((e.clientX - r.left) * k, (e.clientY - r.top) * k, 22 * k, 0, 7);
+    x.fill();
+  };
+  const check = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    down.current = false;
+    const c = cv.current!;
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+    let clear = 0;
+    for (let i = 3; i < d.length; i += 64) if (d[i] === 0) clear++;
+    if (clear / (d.length / 64) > 0.5 && !done) {
+      setDone(true);
+      sfx.beep();
+      vibrate([20, 40, 20]);
+      burst(e.clientX, e.clientY, 'heart', 10);
+    }
+  };
+  return (
+    <div className="gr-scr">
+      <p className="gr-note">{text}</p>
+      <canvas
+        ref={cv}
+        className={done ? 'gone' : ''}
+        onPointerDown={(e) => {
+          down.current = true;
+          (e.target as HTMLElement).setPointerCapture(e.pointerId);
+          scratch(e);
+        }}
+        onPointerMove={scratch}
+        onPointerUp={check}
+        onPointerCancel={() => (down.current = false)}
+      />
+    </div>
+  );
+}
+
+function Scratches({ burst }: { burst: Burst }) {
+  return (
+    <Scene className="gr-scratches">
+      <h2 className="gr-h">May nakatago dito</h2>
+      <p className="gr-p">Kamutin mo ang ginto gamit ang daliri mo.</p>
+      {SCRATCH.map((t, i) => (
+        <Scratch key={i} text={t} idx={i} burst={burst} />
+      ))}
+    </Scene>
+  );
+}
+
 /* ---------- 5. cake ---------- */
 function Cake({ burst }: { burst: Burst }) {
   const [out, setOut] = useState(false);
@@ -321,7 +400,7 @@ function Letter() {
         <span className="gr-tape t1" />
         <span className="gr-tape t2" />
         {LETTER.map((t, i) => (
-          <Line key={i} first={i === 0} last={i === LETTER.length - 1}>
+          <Line key={i} first={false} last={i === LETTER.length - 1}>
             {t}
           </Line>
         ))}
@@ -490,6 +569,7 @@ export default function Greeting() {
         <Roll burst={burst} />
         <Pulse burst={burst} />
         <Garden burst={burst} />
+        <Scratches burst={burst} />
         <Cake burst={burst} />
         <Letter />
         <End burst={burst} onReplay={() => root.current?.scrollTo({ top: 0, behavior: 'smooth' })} />

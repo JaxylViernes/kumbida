@@ -52,19 +52,21 @@ export const SLICES: Slice[] = [
 
 /** what shows up as "hidden findings" under the flashlight */
 export const HIDDEN = [
-  'Ikaw ang person ko.',
-  'Pick me. Choose me. Love me.',
-  'Dark and twisty? Pwede. Basta akin.',
-  'Maganda ang araw para mahalin ka.',
-  'Tamang tao. Tamang side. Tamang panahon.',
+  'Ikaw ang lahat sa akin.',
+  'Pasensya sa pagiging manyakis.',
+  'Pangako, never kitang sasaktan.',
+  'Lahat ng kaya ko, ibibigay ko.',
+  'Mahal na mahal kita.',
 ];
 
 /** the love letter near the end. Each string is a paragraph. */
 export const LETTER = [
-  'Shane,',
-  'Hindi ko alam kung paano ipapaliwanag \u2019yung ginagawa mo sa puso ko. Kahit ikaw pa ang magaling magbasa ng scan, hindi \u2019yan lalabas sa kahit anong film.',
-  'Sa lahat ng taong puwede kong makilala, ikaw ang pinili ko. At pipiliin kita ulit, bukas, sa makalawa, at sa lahat ng araw na darating.',
-  'Ikaw \u2019yung tahanan na hindi ko na gustong lisanin. \u2019Yung person ko, \u2019yung una kong iisipin paggising, at \u2019yung huli bago ako matulog.',
-  'Happy birthday, mahal ko. Salamat sa pagiging ikaw.',
+  'Happy birthday, mahal ko. Pasensya na kung hindi ako masyadong sweet o romantic.',
+  'Basta ang lagi mong tatandaan, mahal kita palagi at araw-araw.',
+  'Maraming salamat sa lahat.',
+  'Sana lagi kang maging masaya, healthy, at mas maging successful pa.',
   'Mahal na mahal kita.',
 ];
+
+/** hidden under the gold foil: scratch to reveal */
+export const SCRATCH = ['Mahal kita palagi.', 'Mahal kita araw-araw.', 'Maraming salamat sa lahat.', 'Sana lagi kang masaya at healthy.'];
