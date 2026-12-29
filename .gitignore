@@ -9,3 +9,6 @@ art-source
 
 # browser-test output
 kislap-e2e-out/
+
+# private greeting photos: never commit
+public/greeting/
