@@ -30,7 +30,7 @@ export interface Slice {
 
 export const HER = {
   /** her first name, or what you call her */
-  name: 'Love',
+  name: 'Shane',
   /** shown in "Dr. ___" bits (empty = her name above) */
   doc: '',
   /** e.g. 'Happy birthday', 'Happy anniversary', or '' for none */
