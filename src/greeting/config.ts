@@ -36,7 +36,7 @@ export const HER = {
   /** e.g. 'Happy birthday', 'Happy anniversary', or '' for none */
   occasion: 'Happy birthday',
   /** how you sign off */
-  from: 'Ang person mo',
+  from: 'Jaxyl the Daks',
   /** shown as the exam date; empty = today */
   date: '',
 };
