@@ -418,6 +418,7 @@ function Stack() {
   const [pos, setPos] = useState(0);
   const drag = useRef<{ y: number; p: number; moved: boolean } | null>(null);
   const [dev, setDev] = useState<Record<number, boolean>>({});
+  const [bad, setBad] = useState<Record<number, boolean>>({}); // photos that didn't load fall back to the drawn scan
   const idx = Math.max(0, Math.min(n - 1, Math.round(pos)));
   const last = useRef(0);
   const s = SLICES[idx];
@@ -439,7 +440,7 @@ function Stack() {
   };
   const up = () => {
     // a plain tap on a photo slice "develops" the film
-    if (drag.current && !drag.current.moved && s.photo) {
+    if (drag.current && !drag.current.moved && s.photo && !bad[idx]) {
       sfx.click();
       setDev((d) => ({ ...d, [idx]: !d[idx] }));
     }
@@ -459,9 +460,9 @@ function Stack() {
         onPointerCancel={up}
         onWheel={(e) => setPos((p) => Math.max(0, Math.min(n - 1, p + Math.sign(e.deltaY) * 0.5)))}
       >
-        {s.photo ? (
+        {s.photo && !bad[idx] ? (
           <div className={`gr-photo${developed ? ' is-dev' : ''}`}>
-            <img src={s.photo} alt="" draggable={false} style={{ objectPosition: s.pos }} />
+            <img src={s.photo} alt="" draggable={false} style={{ objectPosition: s.pos }} onError={() => setBad((b) => ({ ...b, [idx]: true }))} />
             <span>{developed ? '' : 'tap to develop'}</span>
           </div>
         ) : (
