@@ -22,9 +22,10 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 
 function render({ title, description, image, width, height, noindex }, url) {
   // ?v=<hash of the picture>: Messenger and Facebook keep a picture for weeks by its address, so a changed picture needs a new address
+  const remote = /^https?:\/\//.test(image); // a full address (e.g. a photo kept in Supabase Storage) is used as is
   const file = join('public', image.replace(/^\//, ''));
-  const v = existsSync(file) ? '?v=' + createHash('md5').update(readFileSync(file)).digest('hex').slice(0, 8) : '';
-  const img = SITE + image.replace(/^\//, '') + v;
+  const v = !remote && existsSync(file) ? '?v=' + createHash('md5').update(readFileSync(file)).digest('hex').slice(0, 8) : '';
+  const img = remote ? image : SITE + image.replace(/^\//, '') + v;
   const tags = [
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="Kumbida" />`,
