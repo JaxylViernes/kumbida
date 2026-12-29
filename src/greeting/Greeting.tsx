@@ -122,7 +122,7 @@ function Roll({ burst }: { burst: Burst }) {
   return (
     <Scene className="gr-roll">
       <h2 className="gr-h">Mga paborito kong frames mo</h2>
-      <p className="gr-p">I-swipe pakaliwa. I-tap ang litrato kung gusto mo rin.</p>
+      <p className="gr-p">Pwede mo iswipe. I-tap ang litrato kung gusto mo.</p>
       <div className="gr-track">
         {SLICES.map((s, i) => {
           const cap = s.title.includes('·') ? s.title.split('·').slice(1).join('·').trim() : s.title;
