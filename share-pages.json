@@ -51,7 +51,9 @@
       "path": "baket-ko",
       "title": "Para sa’yo, mahal ko",
       "description": "May ginawa ako para sa’yo. Buksan mo.",
-      "image": "https://epuqoujdkoxruakawpvn.supabase.co/storage/v1/object/public/site-assets/s1.jpg",
+      "image": "share/baket-ko.jpg",
+      "width": 1200,
+      "height": 630,
       "noindex": true
     }
   ]
