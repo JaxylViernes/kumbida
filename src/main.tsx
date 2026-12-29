@@ -99,7 +99,7 @@ async function startPreview(slug: string) {
 
 async function start() {
   // a private page: not in the catalog, the sitemap or the link previews (see src/greeting/config.ts)
-  if (path === GREETING_PATH) {
+  if (path === GREETING_PATH || path === GREETING_PATH + '.html') {
     const { default: Greeting } = await import('./greeting/Greeting');
     return ReactDOM.createRoot(root).render(<Greeting />);
   }
