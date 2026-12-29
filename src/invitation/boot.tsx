@@ -18,6 +18,7 @@ const LAYOUTS: Record<LayoutKey, () => Promise<{ default: React.ComponentType }>
   isla: () => import('../templates/isla/IslaApp'),
   kislap: () => import('../templates/kislap/KislapApp'),
   hiyawan: () => import('../templates/hiyawan/HiyawanApp'),
+  saya: () => import('../templates/saya/SayaApp'),
   alitaptap: () => import('../templates/alitaptap/AlitaptapApp'),
 };
 
