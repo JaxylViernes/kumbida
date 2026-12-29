@@ -111,6 +111,13 @@ function Thorax({ beat, secs }: { beat: number; secs: number }) {
         />
         <ellipse cx="156" cy="168" rx="11" ry="9" fill="#ffd3e0" opacity=".7" filter="url(#grSoft)" />
       </g>
+      <g fill="none" stroke="#ffd166" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="gr-note">
+        <path className="gr-note-arrow" pathLength="100" d="M236 92 C264 134 246 184 214 208" />
+        <path className="gr-note-head" d="M214 208 L224 205 M214 208 L216 197" />
+      </g>
+      <text x="108" y="84" fill="#ffd166" fontFamily="Caveat, 'Segoe Script', cursive" fontSize="21" transform="rotate(-5 108 84)" className="gr-note-t">
+        dito ako nakatira
+      </text>
     </svg>
   );
 }
@@ -210,7 +217,7 @@ function Film({ say }: { say: (s: string) => void }) {
     if (chargeRef.current < 0.6) {
       setPhase('idle');
       setCharge(0);
-      setMsg('Hindi umabot ang charge. Hawakan mo nang mas matagal, babe.');
+      setMsg('Hindi umabot ang charge. Hawakan mo nang mas matagal, mahal ko.');
       return;
     }
     setPhase('shock');
@@ -240,7 +247,7 @@ function Film({ say }: { say: (s: string) => void }) {
 
   return (
     <section className="gr-scene gr-film-scene" aria-label="The film">
-      <p className="gr-kicker">Reading room 3 · Thorax PA · Love study</p>
+      <p className="gr-kicker">Thorax PA · Love study</p>
       <h2 className="gr-h" onClick={titleTap}>
         Pasyente: <em>{NAME}</em>
       </h2>
@@ -259,9 +266,9 @@ function Film({ say }: { say: (s: string) => void }) {
             120 kVp · 4 mAs
           </div>
           <div className="gr-film-meta bl">
-            HR <b>{bpm}</b>
+            HR <b>{bpm}</b> · CTR <b>{(0.5 + Math.min(0.45, Math.max(0, (bpm - 60) / 220))).toFixed(2)}</b>
             <br />
-            SpO₂ 100%
+            <span className="gr-warn">⚠ cardiomegaly (dahil sa&rsquo;yo)</span>
           </div>
           <button className="gr-heart-hit" aria-label="Pindutin ang puso" onPointerDown={tapHeart}>
             <span key={beat} className="gr-pulse" />
@@ -643,6 +650,73 @@ function Letter() {
   );
 }
 
+
+/* ─────────────────────────────── the opening frame ─────────────────────────────── */
+
+function Hero() {
+  const photo = SLICES[1]?.photo;
+  const [ok, setOk] = useState(true);
+  const [dev, setDev] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setDev(true), 2300);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <header className="gr-top">
+      <p className="gr-kicker">{HER.occasion || 'May regalo ako sa\u2019yo'} · {date()}</p>
+      <div className={`gr-box gr-hero-box${dev ? ' is-dev' : ''}`} onClick={() => setDev(true)}>
+        <div className="gr-film gr-hero-film">
+          {photo && ok ? <img src={photo} alt={`${NAME}, sa isang X-ray na nagiging kulay`} draggable={false} onError={() => setOk(false)} /> : <Thorax beat={0} secs={0.85} />}
+          <div className="gr-film-meta tl">{NAME.toUpperCase()}<br />MRN LOVE-1229</div>
+          <div className="gr-film-meta tr">PA ERECT<br />{date().split(',')[0]}</div>
+          <div className="gr-lead gr-lead-r" aria-hidden="true">R</div>
+          <i className="gr-scanline" aria-hidden="true" />
+          <span className="gr-id">{dev ? 'SUBJECT IDENTIFIED ✓' : 'SCANNING…'}</span>
+        </div>
+      </div>
+      <h1 className="gr-title">
+        Para sa&rsquo;yo,
+        <br />
+        <em>mahal ko</em>.
+      </h1>
+      <p className="gr-sub">Isang full-body scan kung gaano kita kamahal.</p>
+      <span className="gr-chev" aria-hidden="true">⌄</span>
+    </header>
+  );
+}
+
+/* ─────────────────────────────── scene: end credits ─────────────────────────────── */
+
+const CREDITS: [string, string][] = [
+  ['Bida', `${NAME}, ang person ko`],
+  ['Direktor', 'Ako, na laging nauuna sa\u2019yo sa lahat ng eksena'],
+  ['Technologist', 'Ako pa rin (hindi pa rin nakakarecover)'],
+  ['Radiologist', 'Ang puso ko'],
+  ['Musika', 'Ang tibok ko kapag nandiyan ka'],
+  ['Special thanks', 'Kay Meredith Grey, sa \u201cyou\u2019re my person\u201d'],
+];
+
+function Credits({ onReplay }: { onReplay: () => void }) {
+  const [ref, on] = useIn<HTMLElement>(0.25);
+  return (
+    <section ref={ref} className={`gr-scene gr-credits-scene${on ? ' in' : ''}`} aria-label="End credits">
+      <p className="gr-kicker">Mga gumanap</p>
+      <h2 className="gr-h">Isang pelikula ng <em>pagmamahal</em></h2>
+      <dl className="gr-credits">
+        {CREDITS.map(([r, n], i) => (
+          <div key={r} style={{ '--i': i } as CSSProperties}>
+            <dt>{r}</dt>
+            <dd>{n}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="gr-credit-fine">Walang pusong nasaktan sa paggawa ng pelikulang ito. Puro pinalaki lang.</p>
+      <p className="gr-big-love">Mahal kita,<br /><em>{NAME}</em>.</p>
+      <button className="gr-btn" onClick={onReplay}>↺ Ulitin</button>
+    </section>
+  );
+}
+
 /* ─────────────────────────────── scene: discharge ─────────────────────────────── */
 
 function Discharge({ onDone }: { onDone: () => void }) {
@@ -683,7 +757,7 @@ function Discharge({ onDone }: { onDone: () => void }) {
       ) : (
         <div className="gr-final">
           <p className="gr-final-l">Discharged… sa mga yakap ko.</p>
-          <p className="gr-final-s">{HER.occasion ? HER.occasion + ', ' : ''}{NAME}. Mahal na mahal kita. ♥</p>
+          <p className="gr-final-s">{HER.occasion ? HER.occasion + ', ' : ''}{NAME}. Mahal na mahal kita, mahal ko. ♥</p>
         </div>
       )}
       {signed && (
@@ -706,6 +780,7 @@ export default function Greeting() {
   const [toast, setToast] = useState('');
   const [pull, setPull] = useState(0);
   const root = useRef<HTMLDivElement>(null);
+  const prog = useRef<HTMLElement>(null);
   const drag = useRef<number | null>(null);
   const tt = useRef(0);
 
@@ -721,6 +796,21 @@ export default function Greeting() {
     document.head.appendChild(font);
     return () => (robots.remove(), font.remove());
   }, []);
+
+  // scroll progress draws the line at the top; each scene "develops" as it arrives
+  useEffect(() => {
+    const el = root.current;
+    if (!lit || !el) return;
+    const onScroll = () => {
+      const p = el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight);
+      prog.current?.style.setProperty('--p', String(Math.min(1, Math.max(0, p))));
+    };
+    onScroll();
+    el.addEventListener('scroll', onScroll, { passive: true });
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('is-seen')), { threshold: 0.12 });
+    el.querySelectorAll('.gr-scene').forEach((s) => io.observe(s));
+    return () => (el.removeEventListener('scroll', onScroll), io.disconnect());
+  }, [lit]);
 
   const say = useCallback((t: string) => {
     setToast(t);
@@ -771,6 +861,7 @@ export default function Greeting() {
       <DarkFilm />
       <Letter />
       <Discharge onDone={() => say('Discharged na. Kondisyon: mahal na mahal.')} />
+      <Credits onReplay={() => root.current?.scrollTo({ top: 0, behavior: 'smooth' })} />
     </>
   );
 
@@ -789,20 +880,21 @@ export default function Greeting() {
           <h1 className="gr-intro-h">
             Para kay <em>{NAME}</em>
           </h1>
-          <p className="gr-intro-s">Walang ilaw dito, babe. Hilahin mo &rsquo;yung tali.</p>
+          <p className="gr-intro-s">Walang ilaw dito, mahal ko. Hilahin mo &rsquo;yung tali.</p>
         </div>
       )}
       {lit && (
         <>
           <div className="gr-flicker" aria-hidden="true" />
-          <header className="gr-top">
-            <p className="gr-kicker">{HER.occasion || 'May regalo ako sa\u2019yo'}</p>
-            <h1 className="gr-title">
-              Para sa&rsquo;yo, <em>{NAME}</em>, my person
-            </h1>
-            <p className="gr-sub">Isang full-body scan kung gaano kita kamahal.</p>
-            <span className="gr-chev" aria-hidden="true">⌄</span>
-          </header>
+          <div className="gr-vignette" aria-hidden="true" />
+          <div className="gr-grain" aria-hidden="true" />
+          <div className="gr-bar" aria-hidden="true">
+            <span>{NAME.toUpperCase()} · MRN LOVE-1229</span>
+          </div>
+          <div className="gr-prog" aria-hidden="true">
+            <i ref={prog} />
+          </div>
+          <Hero />
           {scenes}
         </>
       )}

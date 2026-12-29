@@ -6,14 +6,14 @@
  Change the words, drop photos into public/greeting/ and name them below.
  */
 /**
- * Where her photos live. Her photos are NOT in the code (this repo is public). Upload s1.jpg ... s6.jpg to the
+ * Where her photos live (the files are uploaded to the bucket's top level for now: s1.jpg, s2.jpeg, s3.jpeg, s4.jpeg, s5.jpg, s6.jpg). Her photos are NOT in the code (this repo is public). Upload s1.jpg ... s6.jpg to the
  * Supabase Storage bucket "site-assets", inside a folder with this exact name. Anyone with the folder name can
  * see them, nobody else can find them. Leave empty to use local files in public/greeting/ (development only).
  */
-export const PHOTO_FOLDER = 'gr-e174a02ec2bdd841';
+export const PHOTO_FOLDER = '';
 const photo = (file: string) =>
-  PHOTO_FOLDER && import.meta.env.VITE_SUPABASE_URL
-    ? `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/site-assets/${PHOTO_FOLDER}/${file}`
+  import.meta.env.VITE_SUPABASE_URL
+    ? `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/site-assets/${PHOTO_FOLDER ? PHOTO_FOLDER + '/' : ''}${file}`
     : `/greeting/${file}`;
 
 export interface Slice {
@@ -43,9 +43,9 @@ export const HER = {
 
 export const SLICES: Slice[] = [
   { title: 'Slice 01 · golden hour', text: 'Ikaw na ang nag-selfie, ako taga-sunod lang. Pinakamagandang scan ng araw.', icon: 'star', photo: photo('s1.jpg'), pos: '50% 38%' },
-  { title: 'Slice 02 · ang ngiti mo', text: 'Buong puno ng pink na bulaklak sa likod mo, pero ikaw pa rin ang pinakamaganda sa picture.', icon: 'heart', photo: photo('s2.jpg'), pos: '50% 62%' },
-  { title: 'Slice 03 · orchidarium', text: 'Andaming orchids, pero ikaw \u2019yung hindi ko matigilang tingnan.', icon: 'cup', photo: photo('s3.jpg'), pos: '45% 70%' },
-  { title: 'Slice 04 · ang pulang gate', text: 'Ang cute mo palabas ng gate, may hawak na iced drink gaya ng lagi.', icon: 'pager', photo: photo('s4.jpg'), pos: '50% 66%' },
+  { title: 'Slice 02 · ang ngiti mo', text: 'Buong puno ng pink na bulaklak sa likod mo, pero ikaw pa rin ang pinakamaganda sa picture.', icon: 'heart', photo: photo('s2.jpeg'), pos: '50% 62%' },
+  { title: 'Slice 03 · orchidarium', text: 'Andaming orchids, pero ikaw \u2019yung hindi ko matigilang tingnan.', icon: 'cup', photo: photo('s3.jpeg'), pos: '45% 70%' },
+  { title: 'Slice 04 · ang pulang gate', text: 'Ang cute mo palabas ng gate, may hawak na iced drink gaya ng lagi.', icon: 'pager', photo: photo('s4.jpeg'), pos: '50% 66%' },
   { title: 'Slice 05 · tayo, plus mga elepante', text: 'Tayong dalawa, pamilya ng mga elepante, at bundok ng dilaw na bulaklak. Bagay na bagay.', icon: 'home', photo: photo('s5.jpg'), pos: '50% 56%' },
   { title: 'Slice 06 · home', text: 'Sikat ng araw sa mga dahon, nakaakbay ako sa\u2019yo. Siguro ganito ang itsura ng \u201chome\u201d.', icon: 'moon', photo: photo('s6.jpg'), pos: '45% 38%' },
 ];

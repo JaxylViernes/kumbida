@@ -122,7 +122,7 @@
 .gr-photo { position: absolute; inset: 0; background: #000; pointer-events: none; }
 .gr-photo img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) invert(1) contrast(1.2) brightness(.9) sepia(.3) hue-rotate(170deg); transition: filter 1.2s; }
 .gr-photo.is-dev img { filter: none; }
-.gr-photo span { position: absolute; bottom: 20%; left: 0; right: 0; font: 600 11px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #fff; text-shadow: 0 0 8px #000; }
+.gr-photo span { position: absolute; bottom: 34%; left: 0; right: 0; font: 600 11px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #fff; text-shadow: 0 0 8px #000; }
 
 /* ── pager ── */
 .gr-pager { width: min(78vw, 320px); padding: 22px 20px 18px; border-radius: 22px; background: linear-gradient(160deg, #3a4249, #1a1f24); box-shadow: 0 30px 50px -18px #000, inset 0 1px 0 #fff2, 0 0 0 2px #0008; margin: 6px 0 24px; }
@@ -191,3 +191,74 @@
 .gr-petals { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
 .gr-petals i { position: absolute; bottom: -30px; font-style: normal; color: #ff7aa0; opacity: 0; font-size: 18px; animation: grRise linear infinite; filter: drop-shadow(0 0 6px #ff3d6e); }
 @media (prefers-reduced-motion: reduce) { .gr-petals i { animation: none !important; } .gr-letter p, .gr-from { transition-duration: .01s; transition-delay: 0s; } }
+
+/* ═══════════ elevation pass ═══════════ */
+.gr-root { counter-reset: gr; }
+.gr-scene { counter-increment: gr; }
+.gr-scene > .gr-kicker::before { content: counter(gr, decimal-leading-zero) ' / 08   '; color: var(--heart); letter-spacing: .2em; }
+.gr-scene > .gr-kicker { position: relative; padding-bottom: 12px; }
+.gr-scene > .gr-kicker::after { content: ''; display: block; width: 44px; height: 1px; margin: 12px auto 0; background: linear-gradient(90deg, transparent, #6fa9c2, transparent); }
+
+/* scenes develop as they arrive, like film in the tray */
+.gr-scene > * { transition: opacity 1s ease, transform 1s cubic-bezier(.2, .7, .2, 1), filter 1s ease; }
+.gr-scene:not(.is-seen):not(.in) > * { opacity: 0; transform: translateY(28px) scale(.98); filter: blur(9px) contrast(1.6); }
+.gr-scene > *:nth-child(2) { transition-delay: .1s; } .gr-scene > *:nth-child(3) { transition-delay: .2s; } .gr-scene > *:nth-child(4) { transition-delay: .3s; } .gr-scene > *:nth-child(5) { transition-delay: .4s; }
+
+/* the chart bar: name, record number, and a line that draws itself as she scrolls */
+.gr-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 35; height: 52px; display: flex; align-items: center; padding: 0 70px 0 18px; font: 500 10.5px/1 var(--mono); letter-spacing: .2em; color: #7fb4cc; background: linear-gradient(#050a0e 55%, transparent); pointer-events: none; }
+.gr-prog { position: fixed; top: 44px; left: 18px; right: 18px; z-index: 36; height: 2px; background: rgba(120, 190, 225, .14); pointer-events: none; }
+.gr-prog i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, rgba(61, 255, 154, .15), var(--mon)); box-shadow: 0 0 10px var(--mon); }
+.gr-prog i::after { content: '♥'; position: absolute; right: -9px; top: -10px; font-size: 16px; line-height: 1; color: var(--heart); filter: drop-shadow(0 0 6px var(--heart)); animation: grBeatDot 1s ease-in-out infinite; }
+@keyframes grBeatDot { 50% { transform: scale(1.35); } }
+
+/* film grain + a darkened edge over everything, so it reads as one lit room */
+.gr-grain { position: fixed; inset: 0; z-index: 33; pointer-events: none; opacity: .07; mix-blend-mode: screen; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>"); animation: grGrain .9s steps(4) infinite; }
+.gr-vignette { position: fixed; inset: 0; z-index: 32; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, .55)); }
+@keyframes grGrain { 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -1%); } }
+
+/* the first frame: her portrait, a negative that develops into colour */
+.gr-top { gap: 0; justify-content: flex-start; padding-top: 74px; }
+.gr-hero-box { margin-top: 18px; width: min(72vw, 300px); padding: 12px 12px 10px; transform: rotate(-1.5deg); }
+.gr-hero-film { aspect-ratio: 4 / 5; }
+.gr-hero-film > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; filter: grayscale(1) invert(1) contrast(1.25) brightness(.85) sepia(.35) hue-rotate(172deg) saturate(1.4); transition: filter 2.6s cubic-bezier(.3, .6, .2, 1); }
+.is-dev .gr-hero-film > img { filter: none; }
+.gr-scanline { position: absolute; left: 0; right: 0; height: 60px; top: -60px; z-index: 3; background: linear-gradient(transparent, rgba(61, 255, 154, .45), transparent); animation: grScan 2.2s ease-in-out 1 both; }
+.is-dev .gr-scanline { opacity: 0; transition: opacity .6s; }
+@keyframes grScan { to { top: 100%; } }
+.gr-id { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 600 10.5px/1 var(--mono); letter-spacing: .24em; color: var(--mon); text-shadow: 0 0 10px var(--mon); z-index: 4; }
+.gr-title { font-size: clamp(50px, 14vw, 92px); margin: 26px 0 12px; line-height: .98; letter-spacing: -.02em; }
+.gr-title em { font-weight: 400; background: linear-gradient(100deg, #ff8fb0, #ffd0dc 45%, #ff6d97); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px rgba(255, 90, 140, .35)); }
+.gr-chev { position: static; margin-top: 22px; }
+
+/* handwritten note on the film, and the readout that proves it */
+.gr-note-arrow { stroke-dasharray: 100; stroke-dashoffset: 100; animation: grDraw 1.4s 1.2s ease-out forwards; }
+.gr-note-head, .gr-note-t { opacity: 0; animation: grFadeUp .6s 2.4s both; }
+.gr-warn { color: #ffd166; font-size: 9px; letter-spacing: .06em; }
+
+/* polaroids get tape */
+.gr-polaroids figure { position: relative; }
+.gr-polaroids figure::before { content: ''; position: absolute; top: -9px; left: 50%; width: 66px; height: 20px; transform: translateX(-50%) rotate(-3deg); background: rgba(255, 226, 170, .72); box-shadow: 0 1px 3px #0004; }
+
+/* the end credits */
+.gr-credits-scene { background: linear-gradient(transparent, #07090c 30%); }
+.gr-credits { width: min(86vw, 380px); margin: 8px 0 0; }
+.gr-credits > div { padding: 15px 0; border-top: 1px solid rgba(120, 190, 225, .14); opacity: 0; transform: translateY(14px); transition: opacity .9s calc(var(--i) * .35s + .3s), transform .9s calc(var(--i) * .35s + .3s); }
+.gr-credits > div:last-child { border-bottom: 1px solid rgba(120, 190, 225, .14); }
+.in .gr-credits > div { opacity: 1; transform: none; }
+.gr-credits dt { font: 500 10.5px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: #6fa9c2; }
+.gr-credits dd { margin: 8px 0 0; font: italic 400 20px/1.3 var(--serif); color: #e6f4fb; }
+.gr-credit-fine { margin: 26px 20px 0; max-width: 320px; font: 400 12px/1.6 var(--mono); letter-spacing: .06em; color: #5a8197; }
+.gr-big-love { margin: 40px 0 30px; font: 400 clamp(44px, 12vw, 72px)/1 var(--serif); color: #fff3f7; letter-spacing: -.02em; }
+.gr-big-love em { color: #ff8fb0; text-shadow: 0 0 40px rgba(255, 70, 120, .5); }
+
+@media (min-width: 700px) {
+  .gr-bar, .gr-prog { left: calc(50% - 215px); right: calc(50% - 215px); }
+  .gr-prog { left: calc(50% - 197px); right: calc(50% - 197px); }
+  .gr-grain, .gr-vignette { left: calc(50% - 215px); right: calc(50% - 215px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gr-grain, .gr-prog i::after, .gr-scanline { animation: none !important; }
+  .gr-scene:not(.is-seen):not(.in) > * { opacity: 1; transform: none; filter: none; }
+  .gr-note-arrow { animation-duration: .01s; }
+}
+.gr-hero-film .gr-lead { top: 52px; }
