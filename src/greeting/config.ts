@@ -44,9 +44,9 @@ export const HER = {
 export const SLICES: Slice[] = [
   { title: 'Slice 01 · golden hour', text: 'Ikaw na ang nag-selfie, ako taga-sunod lang. Pinakamagandang scan ng araw.', icon: 'star', photo: photo('s1.jpg'), pos: '50% 38%' },
   { title: 'Slice 02 · ang ngiti mo', text: 'Buong puno ng pink na bulaklak sa likod mo, pero ikaw pa rin ang pinakamaganda sa picture.', icon: 'heart', photo: photo('s2.jpeg'), pos: '50% 62%' },
-  { title: 'Slice 03 · orchidarium', text: 'Andaming orchids, pero ikaw \u2019yung hindi ko matigilang tingnan.', icon: 'cup', photo: photo('s3.jpeg'), pos: '45% 70%' },
-  { title: 'Slice 04 · ang pulang gate', text: 'Ang cute mo palabas ng gate, may hawak na iced drink gaya ng lagi.', icon: 'pager', photo: photo('s4.jpeg'), pos: '50% 66%' },
-  { title: 'Slice 05 · tayo, plus mga elepante', text: 'Tayong dalawa, pamilya ng mga elepante, at bundok ng dilaw na bulaklak. Bagay na bagay.', icon: 'home', photo: photo('s5.jpg'), pos: '50% 56%' },
+  { title: 'Slice 03 · orchidarium', text: 'Andaming orchids, pero ikaw \u2019yung hindi ko matigilang tingnan. Paamoy naman ng Rosas mo', icon: 'cup', photo: photo('s3.jpeg'), pos: '45% 70%' },
+  { title: 'Slice 04 · ang pulang gate', text: 'Galing ko talaga magpicture', icon: 'pager', photo: photo('s4.jpeg'), pos: '50% 66%' },
+  { title: 'Slice 05 · tayo, plus mga elepante', text: 'Bagay na bagay.', icon: 'home', photo: photo('s5.jpg'), pos: '50% 56%' },
   { title: 'Slice 06 · home', text: 'Sikat ng araw sa mga dahon, nakaakbay ako sa\u2019yo. Siguro ganito ang itsura ng \u201chome\u201d.', icon: 'moon', photo: photo('s6.jpg'), pos: '45% 38%' },
 ];
 
