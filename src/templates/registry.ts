@@ -19,8 +19,9 @@ import { kislapSample } from './kislap/sample';
 import { hiyawanSample } from './hiyawan/sample';
 import { alitaptapSample } from './alitaptap/sample';
 import { sayaSample } from './saya/sample';
+import { anghelSample } from './anghel/sample';
 
-export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis' | 'papel' | 'isla' | 'kislap' | 'hiyawan' | 'alitaptap' | 'saya';
+export type LayoutKey = 'garden' | 'capiz' | 'starlight' | 'editorial' | 'patisserie' | 'lumiere' | 'debut' | 'metamorphosis' | 'papel' | 'isla' | 'kislap' | 'hiyawan' | 'alitaptap' | 'saya' | 'anghel';
 
 /** Layouts that use the debut content model (and the debut builder). */
 export const isDebutLayout = (l?: LayoutKey) => l === 'debut' || l === 'metamorphosis' || l === 'saya';
@@ -227,6 +228,19 @@ export const TEMPLATES: TemplateDef[] = [
     features: ['Pull the cherry ribbon, hold to bloom a giant peony into a gown', 'The page is one continuous floral train from hero to footer', 'Eighteen buttons that fasten as the date gets closer', 'The 18 Roses, Candles and more as ruffles of unique flowers', 'Guests sew their own flower onto the gown when they reply, and get a share card', 'Four colorways in Taglish or English'],
     preview: '/previews/saya.jpg',
     sample: sayaSample,
+  },
+  {
+    slug: 'anghel',
+    name: 'Munting Anghel',
+    layout: 'anghel',
+    tagline: 'A nursery-soft christening, with your baby on every page',
+    description:
+      'A christening invitation that feels like a nursery. A sleeping baby lies under a blanket beneath a turning mobile of stars; guests tap the blanket, the baby wakes, the clouds part and the baby\u2019s name tumbles in on alphabet blocks. Then the baby\u2019s portrait, a month-by-month photo album, little moments on a clothesline, a count of sleeps, the church and the party, parents and godparents, and a reply that sends a balloon up. Warm, round and very cute, for christenings and baptisms.',
+    tags: ['Christening', 'Playful', 'Cute'],
+    swatches: ['#FFF6E8', '#FFD98A', '#FFB99A', '#BFE0F5'],
+    features: ['Tap the blanket to wake the baby and part the clouds', 'The baby\u2019s name on tumbling alphabet blocks', 'A big portrait in a stitched frame', 'Month-by-month photo album you swipe, with tap-to-enlarge', 'Little moments hung on a clothesline', 'A countdown in sleeps, on clouds', 'Church and party cards, godparents as stars', 'RSVP that lets a balloon float up', 'Wishes hung as stars on the mobile', 'Lullaby music box', 'Three colorways in Taglish or English'],
+    preview: '/previews/anghel.jpg',
+    sample: anghelSample,
   },
 ];
 

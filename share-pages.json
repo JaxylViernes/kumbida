@@ -47,6 +47,7 @@
     { "path": "demo/enchanted-eighteenth", "title": "The Enchanted Eighteenth · a Kumbida debut invitation", "description": "Break the wax seal and open a fairytale.", "image": "previews/enchanted-eighteenth-envelope.jpg", "width": 1200, "height": 630 },
     { "path": "demo/metamorphosis", "title": "Metamorphosis · a Kumbida debut invitation", "description": "A modern debut told as a butterfly’s becoming.", "image": "previews/metamorphosis-envelope.jpg", "width": 1200, "height": 630 },
     { "path": "demo/saya", "title": "Saya · a Kumbida invitation", "description": "Pull the ribbon, hold to bloom, and a gown of flowers opens. Every guest sews a flower onto it.", "image": "previews/saya-envelope.jpg", "width": 1200, "height": 630 },
+    { "path": "demo/anghel", "title": "Munting Anghel · a Kumbida invitation", "description": "Wake the baby, part the clouds, and the name tumbles in on alphabet blocks. A christening invitation made for baby photos.", "image": "previews/anghel-envelope.jpg", "width": 1200, "height": 630 },
     {
       "path": "baket-ko",
       "title": "Para sa’yo, mahal ko",
