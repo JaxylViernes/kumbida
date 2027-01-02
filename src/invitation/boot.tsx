@@ -20,6 +20,7 @@ const LAYOUTS: Record<LayoutKey, () => Promise<{ default: React.ComponentType }>
   hiyawan: () => import('../templates/hiyawan/HiyawanApp'),
   saya: () => import('../templates/saya/SayaApp'),
   alitaptap: () => import('../templates/alitaptap/AlitaptapApp'),
+  anghel: () => import('../templates/anghel/AnghelApp'),
 };
 
 /** Device hints used by the CSS to keep phones smooth, plus the ?fps=1 debug meter. */
